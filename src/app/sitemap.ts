@@ -13,7 +13,7 @@ import { createAdminSupabaseClient } from "@/lib/supabase/admin"
 export const revalidate = 3600
 
 /** Bump when the static pages change in a way worth recrawling. Real dates beat a fresh timestamp on every build. */
-const SITE_UPDATED = "2026-10-20"
+const SITE_UPDATED = "2026-11-29"
 
 type Entry = { path: string; priority: number; updated?: string }
 
