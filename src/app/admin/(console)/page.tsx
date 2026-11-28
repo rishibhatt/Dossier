@@ -1,157 +1,202 @@
 import Link from "next/link"
 
-import { BarList, LineChart, Stat } from "@/components/admin/Charts"
-import { getOverview, getRecentSignups, getRecentSubscriptions, RANGES } from "@/lib/admin/data"
+import { BarList, bucket, ColumnChart, Funnel, num, PageHead, Panel, pct, Segmented, Stat } from "@/components/admin/Charts"
 import { requireAdmin } from "@/lib/admin/auth"
-
-import { sendTestEmailsAction } from "../actions"
+import { getInbox, getOverview, getRecentSignups, getRecentSubscriptions, getSources, RANGES } from "@/lib/admin/data"
 
 export const dynamic = "force-dynamic"
 
-const pct = (n: number, d: number) => (d ? `${Math.round((n / d) * 100)}%` : "0%")
-const when = (iso: string) => iso.slice(0, 16).replace("T", " ")
+type Props = { searchParams: Promise<{ days?: string; test?: string; metric?: string }> }
 
-type Props = { searchParams: Promise<{ days?: string; test?: string }> }
-type Series = "signups" | "resumes" | "publishes" | "builds"
+const METRICS = [
+  { key: "signups", label: "Sign-ups" },
+  { key: "builds", label: "Resume uploads" },
+  { key: "resumes", label: "Resumes saved" },
+  { key: "publishes", label: "Sites published" },
+] as const
+type Metric = (typeof METRICS)[number]["key"]
+
+const ago = (iso: string) => {
+  const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000)
+  if (m < 60) return `${Math.max(1, m)}m ago`
+  if (m < 60 * 24) return `${Math.round(m / 60)}h ago`
+  return `${Math.round(m / 60 / 24)}d ago`
+}
+const rangeName = (d: number) => (d === 365 ? "1 year" : `${d} days`)
 
 export default async function AdminOverview({ searchParams }: Props) {
   const { admin } = await requireAdmin()
   const sp = await searchParams
   const days = RANGES.find((r) => String(r) === sp.days) ?? 30
   const includeTest = sp.test === "1"
-  const [o, signups, subs] = await Promise.all([getOverview(admin, days, includeTest), getRecentSignups(admin, 8, includeTest), getRecentSubscriptions(admin)])
+  const metric: Metric = METRICS.find((m) => m.key === sp.metric)?.key ?? "signups"
+
+  const [o, signups, subs, sources, inbox] = await Promise.all([
+    getOverview(admin, days, includeTest),
+    getRecentSignups(admin, 6, includeTest),
+    getRecentSubscriptions(admin, 6),
+    getSources(admin, days, includeTest),
+    getInbox(admin),
+  ])
   const t = o.totals
   const c = o.cohort
   const free = Math.max(0, t.users - t.paid)
-  const sum = (k: Series) => o.daily.reduce((s, d) => s + (d[k] ?? 0), 0)
-  const series = (k: Series) => o.daily.map((d) => ({ label: d.day, value: d[k] ?? 0 }))
-  const href = (next: { days?: number; test?: boolean }) =>
-    `/admin?${new URLSearchParams({ days: String(next.days ?? days), ...((next.test ?? includeTest) ? { test: "1" } : {}) })}`
+
+  const href = (next: { days?: number; test?: boolean; metric?: Metric }) => {
+    const q = new URLSearchParams()
+    const d = next.days ?? days
+    const m = next.metric ?? metric
+    if (d !== 30) q.set("days", String(d))
+    if (next.test ?? includeTest) q.set("test", "1")
+    if (m !== "signups") q.set("metric", m)
+    const s = q.toString()
+    return s ? `/admin?${s}` : "/admin"
+  }
+
+  const totalOf = (k: Metric) => o.daily.reduce((s, d) => s + (d[k] ?? 0), 0)
+  const { points, unit } = bucket(o.daily.map((d) => ({ label: d.day, value: d[metric] ?? 0 })))
+  const current = METRICS.find((m) => m.key === metric)!
+  const topSources = sources.slice(0, 7)
+  const otherSources = sources.slice(7).reduce((s, x) => s + x.value, 0)
+  const todo = [
+    inbox.messages ? { href: "/admin/messages", text: `${inbox.messages} unanswered message${inbox.messages === 1 ? "" : "s"}` } : null,
+    inbox.gallery ? { href: "/admin/gallery", text: `${inbox.gallery} site${inbox.gallery === 1 ? "" : "s"} waiting for gallery review` } : null,
+  ].filter((x): x is { href: string; text: string } => Boolean(x))
 
   return (
-    <div className="grid gap-12">
-      <div>
-        <p className="sp-data">Console / Overview</p>
-        <h1 className="site-h2 mt-2">Overview</h1>
-        <form action={sendTestEmailsAction} className="mt-3">
-          <button type="submit" className="text-sm underline underline-offset-4">
-            Email me one copy of every app email (to check them in a real inbox)
-          </button>
-        </form>
-        <nav aria-label="Range and data" className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
-          <span className="flex flex-wrap gap-3">
-            {RANGES.map((r) => (
-              <Link key={r} href={href({ days: r })} aria-current={r === days ? "page" : undefined} className={r === days ? "font-semibold underline underline-offset-4" : "text-[var(--site-ink-2)] underline decoration-[var(--site-rule-strong)] underline-offset-4"}>
-                {r === 365 ? "1 year" : `${r} days`}
-              </Link>
-            ))}
+    <div className="grid gap-6">
+      <PageHead
+        title="Overview"
+        actions={
+          <>
+            <Segmented label="Date range" items={RANGES.map((r) => ({ href: href({ days: r }), label: r === 365 ? "1y" : `${r}d`, active: r === days }))} />
+            <Link
+              href={href({ test: !includeTest })}
+              scroll={false}
+              className="inline-flex min-h-10 items-center gap-2 text-sm text-[var(--site-ink-2)] hover:text-[var(--site-ink)]"
+              aria-pressed={includeTest}
+            >
+              <span aria-hidden className={`grid size-4 place-items-center rounded-[3px] border ${includeTest ? "border-[var(--site-ink)] bg-[var(--site-ink)]" : "border-[var(--site-rule-strong)] bg-[var(--site-sheet)]"}`}>
+                {includeTest ? <span className="size-1.5 rounded-[1px] bg-[var(--site-paper)]" /> : null}
+              </span>
+              Include test accounts ({t.test_users})
+            </Link>
+          </>
+        }
+      >
+        Last {rangeName(days)}, {includeTest ? "test accounts included" : "real accounts only"}.
+      </PageHead>
+
+      {todo.length ? (
+        <div role="status" className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-[2px] border border-[var(--site-rule-strong)] bg-[var(--site-accent-wash)] px-4 py-3 text-sm">
+          <span className="font-semibold">Needs you</span>
+          {todo.map((x) => (
+            <Link key={x.href} href={x.href} className="underline decoration-[var(--site-accent)] underline-offset-4 hover:decoration-[var(--site-ink)]">
+              {x.text}
+            </Link>
+          ))}
+        </div>
+      ) : null}
+
+      <section aria-label="Key numbers" className="grid grid-cols-2 gap-px overflow-hidden rounded-[2px] border border-[var(--site-rule-strong)] bg-[var(--site-rule)] xl:grid-cols-5 [&>*:last-child]:col-span-2 xl:[&>*:last-child]:col-span-1">
+        <Stat label={`New sign-ups, ${rangeName(days)}`} value={t.users_range} note={`${num(t.users)} users in total`} />
+        <Stat label="Saved a resume" value={pct(c.made_resume, c.signed_up)} note={`${num(c.made_resume)} of ${num(c.signed_up)} new users`} />
+        <Stat label="Published a site" value={pct(c.published, c.signed_up)} note={`${num(c.published)} of ${num(c.signed_up)} new users`} />
+        <Stat label="Paying now" value={t.paid} note={`${pct(t.paid, t.users)} of all users · ${t.starter} Starter, ${t.pro} Pro`} />
+        <Stat label="Live sites" value={t.portfolios} note={`by ${num(t.publishers)} people`} />
+      </section>
+
+      <Panel
+        title={`${current.label} per ${unit}`}
+        aside={
+          <span className="sp-no">
+            <b className="font-semibold text-[var(--site-ink)]">{num(totalOf(metric))}</b> in {rangeName(days)}
           </span>
-          <Link href={href({ test: !includeTest })} className="underline underline-offset-4">
-            {includeTest ? "Hide test accounts" : `Include test accounts (${t.test_users})`}
-          </Link>
-        </nav>
-      </div>
+        }
+      >
+        <Segmented
+          label="Metric"
+          className="mb-4"
+          items={METRICS.map((m) => ({
+            href: href({ metric: m.key }),
+            active: m.key === metric,
+            label: (
+              <>
+                {m.label} <span className="sp-no ml-1.5 opacity-70">{num(totalOf(m.key))}</span>
+              </>
+            ),
+          }))}
+        />
+        <ColumnChart data={points} unit={unit} label={`${current.label} per ${unit}, last ${rangeName(days)}`} />
+      </Panel>
 
-      <section aria-label="Totals">
-        <div className="grid grid-cols-2 gap-px border border-[var(--site-rule-strong)] bg-[var(--site-rule)] sm:grid-cols-3 lg:grid-cols-5">
-          <Stat label="Users" value={t.users} note={`${t.users_7d} in 7 days`} />
-          <Stat label={`New, ${days} days`} value={t.users_range} note={`${t.users_30d} in 30 days`} />
-          <Stat label="Paying" value={t.paid} note={`${pct(t.paid, t.users)} of users`} />
-          <Stat label="Starter" value={t.starter} />
-          <Stat label="Pro" value={t.pro} />
-          <Stat label="Resumes saved" value={t.resumes} note={`by ${t.resume_makers} people`} />
-          <Stat label="Sites published" value={t.portfolios} />
-          <Stat label="People who published" value={t.publishers} note={`${pct(t.publishers, t.users)} of users`} />
-          <Stat label="Credits outstanding" value={t.credits_outstanding} />
-          <Stat label="Active subscriptions" value={t.active_subscriptions} />
-          <Stat label="Open messages" value={t.messages_new} />
-        </div>
-      </section>
-
-      <section aria-label={`Last ${days} days`} className="grid gap-10 md:grid-cols-2 xl:grid-cols-4">
-        {(
-          [
-            ["signups", "Sign-ups per day"],
-            ["resumes", "Resumes saved per day"],
-            ["publishes", "Sites published per day"],
-            ["builds", "Resume uploads read per day"],
-          ] as const
-        ).map(([k, title]) => (
-          <div key={k}>
-            <div className="flex items-baseline justify-between border-b border-[var(--site-ink)] pb-2">
-              <h2 className="site-h3">{title}</h2>
-              <span className="sp-no">{sum(k)}</span>
-            </div>
-            <LineChart data={series(k)} label={title} className="mt-3" />
-          </div>
-        ))}
-      </section>
-
-      <section aria-label="Mix and funnel" className="grid gap-10 lg:grid-cols-3">
-        <div>
-          <h2 className="site-h3 border-b border-[var(--site-ink)] pb-2">Plan mix</h2>
-          <BarList label="Users by plan" className="mt-4" data={[{ label: "Free", value: free }, { label: "Starter", value: t.starter }, { label: "Pro", value: t.pro }]} />
-        </div>
-        <div>
-          <h2 className="site-h3 border-b border-[var(--site-ink)] pb-2">Activation, joined in {days} days</h2>
-          <BarList
-            label="Activation of people who joined in the range"
-            className="mt-4"
-            data={[
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Panel title="Activation" aside={`People who joined in the last ${rangeName(days)}`}>
+          <Funnel
+            steps={[
               { label: "Signed up", value: c.signed_up },
-              { label: `Saved a resume (${pct(c.made_resume, c.signed_up)})`, value: c.made_resume },
-              { label: `Published a site (${pct(c.published, c.signed_up)})`, value: c.published },
-              { label: `Paying (${pct(c.paid, c.signed_up)})`, value: c.paid },
+              { label: "Saved a resume", value: c.made_resume },
+              { label: "Published a site", value: c.published },
+              { label: "Paid", value: c.paid },
             ]}
           />
-        </div>
-        <div>
-          <h2 className="site-h3 border-b border-[var(--site-ink)] pb-2">Referrals</h2>
-          <BarList label="Referrals by status" className="mt-4" data={Object.entries(o.referrals).map(([label, value]) => ({ label: label.replace("_", " "), value }))} />
-        </div>
-      </section>
+        </Panel>
+        <Panel title="Where new users came from" aside="First visit before sign-up">
+          <BarList
+            label="Sign-ups by source"
+            empty="No sign-ups in this range."
+            data={[...topSources, ...(otherSources ? [{ label: "other", value: otherSources }] : [])]}
+          />
+        </Panel>
+      </div>
 
-      <section aria-label="Usage">
-        <h2 className="site-h3 border-b border-[var(--site-ink)] pb-2">Actions in the last {days} days</h2>
-        <BarList label="Usage by action" className="mt-4 max-w-xl" data={Object.entries(o.usage_by_kind).map(([label, value]) => ({ label, value }))} />
-      </section>
-
-      <section aria-label="Recent" className="grid gap-10 lg:grid-cols-2">
-        <div>
-          <h2 className="site-h3 border-b border-[var(--site-ink)] pb-2">Newest users</h2>
-          <ul className="mt-2">
+      <div className="grid gap-6 lg:grid-cols-3">
+        <Panel title="Newest users" aside={<Link href="/admin/users" className="underline underline-offset-4">All users</Link>} className="lg:col-span-1">
+          <ul className="-my-1">
             {signups.map((u) => (
-              <li key={u.id} className="flex items-center justify-between gap-3 border-b border-[var(--site-rule)] py-3 text-sm">
-                <Link href={`/admin/users/${u.id}`} className="min-w-0 truncate underline decoration-[var(--site-rule-strong)] underline-offset-4 hover:decoration-[var(--site-ink)]">
+              <li key={u.id} className="flex items-center justify-between gap-3 border-b border-[var(--site-rule)] py-2.5 text-sm last:border-b-0">
+                <Link href={`/admin/users/${u.id}`} className="min-w-0 truncate hover:underline hover:underline-offset-4">
                   {u.email ?? u.id}
                 </Link>
-                <span className="sp-data shrink-0">
-                  {u.plan} · {when(u.created_at)}
+                <span className="shrink-0 text-xs text-[var(--site-ink-2)]">
+                  {u.plan !== "free" ? <b className="mr-1.5 font-semibold text-[var(--site-ink)]">{u.plan}</b> : null}
+                  {ago(u.created_at)}
                 </span>
               </li>
             ))}
+            {signups.length === 0 ? <li className="text-sm text-[var(--site-ink-3)]">No users yet.</li> : null}
           </ul>
-        </div>
-        <div>
-          <h2 className="site-h3 border-b border-[var(--site-ink)] pb-2">Latest subscriptions</h2>
+        </Panel>
+        <Panel title="Latest payments" className="lg:col-span-1">
           {subs.length ? (
-            <ul className="mt-2">
+            <ul className="-my-1">
               {subs.map((s) => (
-                <li key={s.id} className="flex items-center justify-between gap-3 border-b border-[var(--site-rule)] py-3 text-sm">
-                  <Link href={`/admin/users/${s.user_id}`} className="min-w-0 truncate underline decoration-[var(--site-rule-strong)] underline-offset-4">
+                <li key={s.id} className="flex items-center justify-between gap-3 border-b border-[var(--site-rule)] py-2.5 text-sm last:border-b-0">
+                  <Link href={`/admin/users/${s.user_id}`} className="min-w-0 truncate hover:underline hover:underline-offset-4">
                     {s.email ?? s.user_id}
                   </Link>
-                  <span className="sp-data shrink-0">
-                    {s.plan} · {s.status} · {s.provider}
+                  <span className="shrink-0 text-xs text-[var(--site-ink-2)]">
+                    <b className="mr-1.5 font-semibold text-[var(--site-ink)]">{s.plan}</b>
+                    {s.status === "active" ? ago(s.created_at) : s.status}
                   </span>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="site-body mt-4">No payments yet. Razorpay purchases appear here.</p>
+            <p className="text-sm text-[var(--site-ink-2)]">No payments yet. Razorpay purchases appear here.</p>
           )}
-        </div>
-      </section>
+        </Panel>
+        <Panel title="Plan mix" aside="All users, today">
+          <BarList
+            label="Users by plan"
+            data={[
+              { label: "Free", value: free },
+              { label: "Starter", value: t.starter },
+              { label: "Pro", value: t.pro },
+            ]}
+          />
+        </Panel>
+      </div>
     </div>
   )
 }

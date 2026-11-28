@@ -101,6 +101,7 @@ function Checklist({
   downloaded,
   onDownload,
   onOpenDesign,
+  onMakeWebsite,
 }: {
   doc: ResumeDocument
   sample: ResumeDocument | null
@@ -108,6 +109,7 @@ function Checklist({
   downloaded: boolean
   onDownload: () => void
   onOpenDesign: () => void
+  onMakeWebsite?: () => void
 }) {
   // This panel only renders on the client, after the draft has loaded, so storage can be read up front.
   const [hidden, setHidden] = useState(() => {
@@ -184,6 +186,14 @@ function Checklist({
           </li>
         ))}
       </ol>
+      {done === steps.length && onMakeWebsite ? (
+        <p className="rz-step" style={{ marginTop: "0.75rem" }}>
+          <span className="rz-step-text">Next: the same resume as a website, one link for LinkedIn, email and job forms. Free for one site.</span>
+          <button type="button" onClick={onMakeWebsite}>
+            Turn it into a website
+          </button>
+        </p>
+      ) : null}
     </section>
   )
 }
@@ -556,7 +566,17 @@ function Block({ id, title, hint, children }: { id?: string; title: string; hint
   )
 }
 
-export function ContentPanel({ downloaded, onDownload, onOpenDesign }: { downloaded: boolean; onDownload: () => void; onOpenDesign: () => void }) {
+export function ContentPanel({
+  downloaded,
+  onDownload,
+  onOpenDesign,
+  onMakeWebsite,
+}: {
+  downloaded: boolean
+  onDownload: () => void
+  onOpenDesign: () => void
+  onMakeWebsite?: () => void
+}) {
   const draft = useResumeEditor((s) => s.draft)
   const edit = useResumeEditor((s) => s.edit)
   if (!draft) return null
@@ -585,6 +605,7 @@ export function ContentPanel({ downloaded, onDownload, onOpenDesign }: { downloa
         downloaded={downloaded}
         onDownload={onDownload}
         onOpenDesign={onOpenDesign}
+        onMakeWebsite={onMakeWebsite}
       />
 
       <Block id="rz-basics" title="Your details" hint="Shown at the top of the page. Recruiters and ATS software look for these first.">

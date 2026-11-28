@@ -3,6 +3,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Plus } from "lucide-react"
 
+import { ResumeToSiteNote } from "@/components/marketing/ResumeToSiteNote"
 import { SiteButton } from "@/components/marketing/primitives"
 import { buildPageMetadata } from "@/config/seo"
 import { siteConfig } from "@/config/site"
@@ -144,6 +145,7 @@ export default async function ExamplePage({ params }: Props) {
               Opens the builder in {template.name}. Pick {e.person.label.replace(" (sample)", "")} under “Start from a sample”, then replace each line with your own. No account
               until you download the PDF, which is free.
             </p>
+            <ResumeToSiteNote className="mt-4 text-sm" />
 
             {v ? <TestStamp v={v} id="example" className="mt-6" /> : null}
 

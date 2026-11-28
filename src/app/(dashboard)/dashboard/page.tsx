@@ -146,7 +146,10 @@ export default async function DashboardHomePage() {
         <NewPortfolioButton atLimit={atLimit && rows.length > 0} plan={ctx.plan} />
       </div>
 
-      <DashboardNudges latest={rows[0] ? { slug: rows[0].slug, updatedAt: rows[0].updated_at, latestJob: latestJob(rows[0].payload) } : null} />
+      <DashboardNudges
+        latest={rows[0] ? { slug: rows[0].slug, updatedAt: rows[0].updated_at, latestJob: latestJob(rows[0].payload) } : null}
+        resumeId={resumes[0]?.id ?? null}
+      />
 
       <section aria-labelledby="sites-h" className="mt-8">
         <h2 id="sites-h" className="sr-only">

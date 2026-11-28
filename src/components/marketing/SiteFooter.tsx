@@ -25,6 +25,7 @@ const COLUMNS = [
       { label: "How it works", href: ROUTES.howItWorks },
       { label: "Features", href: ROUTES.features },
       { label: "Every look", href: ROUTES.looks },
+      { label: "Portfolio examples", href: ROUTES.portfolioExamples },
       { label: "Pricing", href: ROUTES.pricing },
       { label: "Questions", href: ROUTES.faq },
       { label: "Blog", href: ROUTES.blog },

@@ -5,6 +5,7 @@ import { PageHead } from "@/components/marketing/PageHead"
 import { buildPageMetadata } from "@/config/seo"
 import { ROUTES } from "@/lib/constants/routes"
 import { TEMPLATES } from "@/lib/design/templates"
+import { PageLd } from "@/components/marketing/PageLd"
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Features: what Dossier does with your resume",
@@ -72,6 +73,7 @@ const GROUPS: { title: string; summary: string; rows: Row[] }[] = [
 export default function FeaturesPage() {
   return (
     <>
+      <PageLd name="Features" path="/features" />
       <PageHead
         running={["Features", `${GROUPS.reduce((n, g) => n + g.rows.length, 0)} items`]}
         title="Everything it does, on one sheet."

@@ -65,7 +65,7 @@ export const JOB_SEARCH_POSTS: readonly Post[] = [
   {
     slug: "how-to-tailor-resume-to-job-description",
     title: "How to tailor your resume to a job description in 20 minutes",
-    seoTitle: "How to tailor your resume to a job description (20-minute method)",
+    seoTitle: "Tailor your resume to a job description in 20 minutes",
     description: "A repeatable 20-minute method to tailor your resume for each job: what to change, what to leave alone, and a worked example.",
     query: "how to tailor resume to job description",
     category: "Resume",
@@ -130,7 +130,7 @@ export const JOB_SEARCH_POSTS: readonly Post[] = [
   {
     slug: "resume-action-verbs",
     title: "Resume action verbs: over 100 strong verbs grouped by what you did",
-    seoTitle: "Resume action verbs: 100+ strong verbs grouped by skill, with examples",
+    seoTitle: "Resume action verbs: 100+ strong verbs, with examples",
     description: "Strong resume action verbs grouped by the kind of work you did, with example bullets, plus the overused verbs to replace.",
     query: "resume action verbs",
     category: "Resume",
@@ -349,7 +349,7 @@ export const JOB_SEARCH_POSTS: readonly Post[] = [
   {
     slug: "internship-resume-no-experience",
     title: "How to write an internship resume with no experience",
-    seoTitle: "Internship resume with no experience: format, sections and an example",
+    seoTitle: "Internship resume with no experience: format + example",
     description: "How to write a one-page internship resume when you have never had a job: the order of sections, what counts as experience, and a full example.",
     query: "internship resume no experience",
     category: "Resume",

@@ -1,88 +1,197 @@
+import Link from "next/link"
+
 import { cn } from "@/lib/utils"
 
 /**
- * Small dependency-free SVG charts in the site's ink-and-violet palette. Each one carries a text summary for
- * screen readers and a <title> on every point for hover.
+ * Small dependency-free charts in the site's ink-and-violet palette. Each carries a text summary for screen
+ * readers and a <title> on every mark for hover.
  */
 type Point = { label: string; value: number }
 
-const W = 640
-const H = 180
-const PAD = { l: 34, r: 8, t: 10, b: 22 }
+const fmt = new Intl.NumberFormat("en")
+export const num = (n: number) => fmt.format(n)
+export const pct = (n: number, d: number) => (d ? `${Math.round((n / d) * 100)}%` : "–")
 
 function niceMax(max: number): number {
-  if (max <= 5) return 5
+  if (max <= 4) return 4
   const pow = 10 ** Math.floor(Math.log10(max))
   const n = max / pow
   return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * pow
 }
 
-export function LineChart({ data, label, className }: { data: Point[]; label: string; className?: string }) {
-  const max = niceMax(Math.max(0, ...data.map((d) => d.value)))
-  const innerW = W - PAD.l - PAD.r
-  const innerH = H - PAD.t - PAD.b
-  const x = (i: number) => PAD.l + (data.length <= 1 ? 0 : (i / (data.length - 1)) * innerW)
-  const y = (v: number) => PAD.t + innerH - (v / max) * innerH
-  const line = data.map((d, i) => `${i === 0 ? "M" : "L"}${x(i).toFixed(1)} ${y(d.value).toFixed(1)}`).join(" ")
-  const area = data.length ? `${line} L${x(data.length - 1).toFixed(1)} ${PAD.t + innerH} L${x(0).toFixed(1)} ${PAD.t + innerH} Z` : ""
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+const short = (iso: string) => `${Number(iso.slice(8, 10))} ${MONTHS[Number(iso.slice(5, 7)) - 1]}`
+
+/** Days into weeks once a range is too long for one bar per day to read. */
+export function bucket(daily: Point[]): { points: Point[]; unit: "day" | "week" } {
+  if (daily.length <= 45) return { points: daily, unit: "day" }
+  const points: Point[] = []
+  for (let i = 0; i < daily.length; i += 7) {
+    const slice = daily.slice(i, i + 7)
+    points.push({ label: slice[0].label, value: slice.reduce((s, d) => s + d.value, 0) })
+  }
+  return { points, unit: "week" }
+}
+
+/** Column chart: one bar per day (or week), gridlines at quarter steps, first and last dates labelled. */
+export function ColumnChart({ data, label, unit = "day", className }: { data: Point[]; label: string; unit?: "day" | "week"; className?: string }) {
+  const W = 720
+  const H = 220
+  const P = { l: 36, r: 4, t: 8, b: 24 }
+  const peak = Math.max(0, ...data.map((d) => d.value))
+  const max = niceMax(peak)
+  const iw = W - P.l - P.r
+  const ih = H - P.t - P.b
+  const slot = data.length ? iw / data.length : iw
+  const bw = Math.max(1, Math.min(28, slot * 0.68))
+  const y = (v: number) => P.t + ih - (v / max) * ih
   const total = data.reduce((s, d) => s + d.value, 0)
-  const ticks = [0, max / 2, max]
-  const step = Math.max(1, Math.floor(data.length / 5))
+  const labelEvery = Math.max(1, Math.ceil(data.length / 6))
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${label}. Total ${total} over ${data.length} days. Peak ${Math.max(0, ...data.map((d) => d.value))}.`} className={cn("h-auto w-full", className)}>
-      {ticks.map((t) => (
-        <g key={t}>
-          <line x1={PAD.l} x2={W - PAD.r} y1={y(t)} y2={y(t)} stroke="var(--site-rule)" />
-          <text x={PAD.l - 6} y={y(t) + 3} textAnchor="end" fontSize="10" fill="var(--site-ink-3)">
-            {Math.round(t)}
-          </text>
-        </g>
-      ))}
-      {area ? <path d={area} fill="var(--site-accent-wash)" /> : null}
-      {line ? <path d={line} fill="none" stroke="var(--site-accent-ink)" strokeWidth="2" strokeLinejoin="round" /> : null}
-      {data.map((d, i) => (
-        <g key={d.label}>
-          <circle cx={x(i)} cy={y(d.value)} r="3" fill="var(--site-paper)" stroke="var(--site-accent-ink)" strokeWidth="1.5">
-            <title>{`${d.label}: ${d.value}`}</title>
-          </circle>
-          {i % step === 0 ? (
-            <text x={x(i)} y={H - 6} textAnchor="middle" fontSize="10" fill="var(--site-ink-3)">
-              {d.label.slice(5)}
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${label}. ${total} in total across ${data.length} ${unit}s, peak ${peak} in one ${unit}.`} className={cn("h-auto w-full", className)}>
+      {[0, 0.25, 0.5, 0.75, 1].map((f) => (
+        <g key={f}>
+          <line x1={P.l} x2={W - P.r} y1={y(max * f)} y2={y(max * f)} stroke={f === 0 ? "var(--site-rule-strong)" : "var(--site-rule)"} />
+          {f === 0 || f === 0.5 || f === 1 ? (
+            <text x={P.l - 8} y={y(max * f) + 3.5} textAnchor="end" fontSize="11" fill="var(--site-ink-3)" style={{ fontVariantNumeric: "tabular-nums" }}>
+              {Math.round(max * f)}
             </text>
           ) : null}
         </g>
       ))}
+      {data.map((d, i) => {
+        const cx = P.l + slot * i + slot / 2
+        const h = P.t + ih - y(d.value)
+        return (
+          <g key={d.label} className="group">
+            {/* Full-height hit area so thin bars still show their value on hover. */}
+            <rect x={P.l + slot * i} y={P.t} width={slot} height={ih} fill="transparent">
+              <title>{`${unit === "week" ? "Week of " : ""}${short(d.label)}: ${d.value}`}</title>
+            </rect>
+            <rect
+              x={cx - bw / 2}
+              y={y(d.value)}
+              width={bw}
+              height={Math.max(d.value ? 2 : 0, h)}
+              rx="1"
+              className="pointer-events-none fill-[var(--site-ink)] transition-colors group-hover:fill-[var(--site-accent)]"
+            />
+            {i % labelEvery === 0 || i === data.length - 1 ? (
+              <text x={cx} y={H - 6} textAnchor={i === 0 ? "start" : i === data.length - 1 ? "end" : "middle"} fontSize="11" fill="var(--site-ink-3)">
+                {short(d.label)}
+              </text>
+            ) : null}
+          </g>
+        )
+      })}
     </svg>
   )
 }
 
-export function BarList({ data, label, className }: { data: Point[]; label: string; className?: string }) {
-  const max = Math.max(1, ...data.map((d) => d.value))
+/** Steps of a funnel: bar width is share of the first step, with the step-to-step conversion beside it. */
+export function Funnel({ steps, className }: { steps: Point[]; className?: string }) {
+  const first = steps[0]?.value ?? 0
   return (
-    <ul aria-label={label} className={cn("grid gap-3", className)}>
+    <ol className={cn("grid gap-4", className)}>
+      {steps.map((s, i) => {
+        const prev = i ? steps[i - 1].value : 0
+        return (
+          <li key={s.label} className="grid gap-1.5">
+            <div className="flex items-baseline justify-between gap-3 text-sm">
+              <span className="font-medium">{s.label}</span>
+              <span className="sp-no text-[var(--site-ink-2)]">
+                <b className="font-semibold text-[var(--site-ink)]">{num(s.value)}</b>
+                {i ? <span className="ml-2">{pct(s.value, prev)} of previous</span> : null}
+              </span>
+            </div>
+            <span className="block h-2 rounded-[1px] bg-[var(--site-rule)]" role="presentation">
+              <span className="block h-full rounded-[1px] bg-[var(--site-ink)]" style={{ width: first ? `${(s.value / first) * 100}%` : "0%" }} />
+            </span>
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
+export function BarList({ data, label, className, empty = "No data yet." }: { data: Point[]; label: string; className?: string; empty?: string }) {
+  const max = Math.max(1, ...data.map((d) => d.value))
+  const total = data.reduce((s, d) => s + d.value, 0)
+  return (
+    <ul aria-label={label} className={cn("grid gap-2.5", className)}>
       {data.map((d) => (
-        <li key={d.label} className="grid grid-cols-[6.5rem_minmax(0,1fr)_3rem] items-center gap-3 text-sm">
-          <span className="truncate text-[var(--site-ink-2)]">{d.label}</span>
-          <span className="h-2.5 bg-[var(--site-rule)]" role="presentation">
-            <span className="block h-full bg-[var(--site-ink)]" style={{ width: `${(d.value / max) * 100}%` }} />
+        <li key={d.label} className="relative flex items-center justify-between gap-3 px-2.5 py-1.5 text-sm">
+          <span className="absolute inset-y-0 left-0 rounded-[2px] bg-[var(--site-paper-deep)]" style={{ width: `${(d.value / max) * 100}%` }} role="presentation" />
+          <span className="relative min-w-0 truncate">{d.label}</span>
+          <span className="sp-no relative shrink-0 text-[var(--site-ink-2)]">
+            <b className="font-semibold text-[var(--site-ink)]">{num(d.value)}</b> <span className="ml-1 inline-block w-9 text-right">{pct(d.value, total)}</span>
           </span>
-          <span className="sp-no text-right">{d.value}</span>
         </li>
       ))}
-      {data.length === 0 ? <li className="text-sm text-[var(--site-ink-3)]">No data yet.</li> : null}
+      {data.length === 0 ? <li className="text-sm text-[var(--site-ink-3)]">{empty}</li> : null}
     </ul>
   )
 }
 
-export function Stat({ label, value, note }: { label: string; value: string | number; note?: string }) {
+export function Stat({ label, value, note }: { label: string; value: string | number; note?: React.ReactNode }) {
   return (
-    <div className="bg-[var(--site-paper)] p-4">
-      <p className="sp-data">{label}</p>
-      <p className="mt-2 text-[2rem] font-bold leading-none tracking-[-0.03em]" style={{ fontFamily: "var(--site-display)" }}>
-        {value}
+    <div className="bg-[var(--site-sheet)] px-4 py-4">
+      <p className="text-[0.8125rem] font-medium text-[var(--site-ink-2)]">{label}</p>
+      <p className="mt-1.5 text-[1.75rem] font-bold leading-none tracking-[-0.03em] tabular-nums" style={{ fontFamily: "var(--site-display)" }}>
+        {typeof value === "number" ? num(value) : value}
       </p>
-      {note ? <p className="mt-2 text-xs text-[var(--site-ink-3)]">{note}</p> : null}
+      {note ? <p className="mt-1.5 text-xs text-[var(--site-ink-2)]">{note}</p> : null}
     </div>
+  )
+}
+
+/** A row of link tabs that write to the URL, so every filter is shareable and survives a reload. */
+export function Segmented({ items, label, className }: { items: { href: string; label: React.ReactNode; active: boolean }[]; label: string; className?: string }) {
+  return (
+    <nav aria-label={label} className={cn("inline-flex flex-wrap rounded-[4px] border border-[var(--site-rule-strong)] bg-[var(--site-sheet)] p-0.5", className)}>
+      {items.map((it) => (
+        <Link
+          key={it.href}
+          href={it.href}
+          scroll={false}
+          aria-current={it.active ? "page" : undefined}
+          className={cn(
+            "inline-flex min-h-9 items-center whitespace-nowrap rounded-[3px] px-3 text-sm font-medium transition-colors",
+            it.active ? "bg-[var(--site-ink)] text-[var(--site-paper)]" : "text-[var(--site-ink-2)] hover:bg-[var(--site-paper-deep)] hover:text-[var(--site-ink)]"
+          )}
+        >
+          {it.label}
+        </Link>
+      ))}
+    </nav>
+  )
+}
+
+/** Page title row: heading, optional one-line description, actions on the right. */
+export function PageHead({ title, children, actions }: { title: string; children?: React.ReactNode; actions?: React.ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-b border-[var(--site-rule)] pb-5">
+      <div className="min-w-0">
+        <h1 className="text-[1.75rem] font-bold leading-tight tracking-[-0.03em]" style={{ fontFamily: "var(--site-display)" }}>
+          {title}
+        </h1>
+        {children ? <p className="mt-1 text-sm text-[var(--site-ink-2)]">{children}</p> : null}
+      </div>
+      {actions ? <div className="flex flex-wrap items-center gap-3">{actions}</div> : null}
+    </div>
+  )
+}
+
+/** A titled block on a console page. */
+export function Panel({ title, aside, children, className }: { title: string; aside?: React.ReactNode; children: React.ReactNode; className?: string }) {
+  return (
+    <section aria-label={title} className={cn("rounded-[2px] border border-[var(--site-rule-strong)] bg-[var(--site-sheet)]", className)}>
+      <div className="flex items-baseline justify-between gap-3 border-b border-[var(--site-rule)] px-4 py-3">
+        <h2 className="text-[0.9375rem] font-semibold">{title}</h2>
+        {aside ? <div className="text-xs text-[var(--site-ink-2)]">{aside}</div> : null}
+      </div>
+      <div className="p-4">{children}</div>
+    </section>
   )
 }

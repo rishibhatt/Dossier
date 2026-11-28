@@ -4,6 +4,7 @@ import type { SupabaseClient, User } from "@supabase/supabase-js"
 
 import { adminIds } from "@/lib/admin/auth"
 import { isTestEnv } from "@/config/site"
+import { sourceLabel, toSignupSource } from "@/lib/attribution"
 import { createAdminSupabaseClient } from "@/lib/supabase/admin"
 import type { CreditReason, Database, Json, PlanId } from "@/types/database"
 
@@ -79,6 +80,31 @@ export async function getRecentSubscriptions(admin: Admin, limit = 8) {
   const ids = [...new Set(rows.map((r) => r.user_id))]
   const emails = await emailsFor(admin, ids)
   return rows.map((r) => ({ ...r, email: emails.get(r.user_id) ?? null }))
+}
+
+/** Where people who joined in the range came from (first-touch source), biggest first. */
+export async function getSources(admin: Admin, days: number, includeTest = false) {
+  const since = new Date(Date.now() - (days - 1) * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
+  // shortcut: reads up to 5k sign-ups and groups in JS; move into admin_overview if a range ever exceeds that.
+  let query = admin.from("users").select("signup_source").gte("created_at", since).limit(5000)
+  if (!includeTest) query = query.eq("is_test", false)
+  const { data } = await query
+  const counts = new Map<string, number>()
+  for (const r of data ?? []) {
+    const s = toSignupSource(r.signup_source)
+    const label = s ? sourceLabel(s) : "unknown"
+    counts.set(label, (counts.get(label) ?? 0) + 1)
+  }
+  return [...counts].map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value)
+}
+
+/** Work waiting on an admin, for the sidebar badges. */
+export async function getInbox(admin: Admin) {
+  const [m, g] = await Promise.all([
+    admin.from("contact_messages").select("id", { count: "exact", head: true }).eq("status", "new"),
+    admin.from("published_portfolios").select("id", { count: "exact", head: true }).eq("gallery_status", "pending"),
+  ])
+  return { messages: m.count ?? 0, gallery: g.count ?? 0 }
 }
 
 export async function emailsFor(admin: Admin, ids: string[]): Promise<Map<string, string | null>> {

@@ -3,6 +3,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Check, Minus, Plus } from "lucide-react"
 
+import { ResumeToSiteNote } from "@/components/marketing/ResumeToSiteNote"
 import { SiteButton } from "@/components/marketing/primitives"
 import { buildPageMetadata } from "@/config/seo"
 import { siteConfig } from "@/config/site"
@@ -305,6 +306,7 @@ export default async function TemplatePage({ params }: Props) {
 
       <nav aria-labelledby="other-tpl" className="border-t border-[var(--site-rule-strong)] pb-28 pt-16 sm:pb-24 sm:pt-20">
         <div className="site-wrap">
+          <ResumeToSiteNote className="mb-12" />
           <div className="flex flex-wrap items-end justify-between gap-4">
             <h2 id="other-tpl" className="site-h2">
               Similar templates

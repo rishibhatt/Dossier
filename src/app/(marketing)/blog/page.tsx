@@ -8,6 +8,7 @@ import { PageHead } from "@/components/marketing/PageHead"
 import { buildPageMetadata } from "@/config/seo"
 import { formatDate, POSTS, readingMinutes } from "@/content/blog/posts"
 import { ROUTES } from "@/lib/constants/routes"
+import { PageLd } from "@/components/marketing/PageLd"
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Resume writing, ATS and portfolio guides | Dossier blog",
@@ -19,6 +20,7 @@ export default function BlogIndex() {
   const posts = [...POSTS].sort((a, b) => b.published.localeCompare(a.published))
   return (
     <>
+      <PageLd name="Blog" path="/blog" />
       <PageHead
         running={["Blog", `${String(posts.length).padStart(3, "0")} guides`]}
         title="Guides for getting hired."

@@ -1,8 +1,10 @@
 import "server-only"
 
+import { canonicalPathFor } from "@/lib/portfolio/published"
 import { createAdminSupabaseClient } from "@/lib/supabase/admin"
 
-export type GallerySite = { slug: string; name: string; role: string }
+/** `path` is the site's canonical address (/u/<name> or /p/<slug>), so gallery links do not point at a duplicate URL. */
+export type GallerySite = { slug: string; path: string; name: string; role: string }
 
 type Doc = { meta?: { title?: string }; sections?: { type?: string; data?: { name?: string; title?: string } }[] }
 
@@ -22,10 +24,10 @@ export async function listGallerySites(limit = 60): Promise<GallerySite[]> {
   if (!admin) return []
   const { data, error } = await admin
     .from("published_portfolios")
-    .select("slug, payload")
+    .select("slug, payload, user_id, indexable")
     .eq("gallery_status", "approved")
     .order("gallery_requested_at", { ascending: false })
     .limit(limit)
   if (error || !data) return []
-  return data.map((r) => ({ slug: r.slug, ...identity(r.payload) }))
+  return Promise.all(data.map(async (r) => ({ slug: r.slug, path: await canonicalPathFor(r), ...identity(r.payload) })))
 }

@@ -27,7 +27,7 @@ const no = (i: number) => `No. ${String(i + 1).padStart(3, "0")}`
 function SiteCell({ site, index, priority }: { site: GallerySite; index: number; priority: boolean }) {
   return (
     <article className="rs-card min-w-0 border-b border-r border-[var(--site-rule)] bg-[var(--site-paper)]">
-      <a href={`/p/${site.slug}`} target="_blank" rel="noopener" className="rs-card-link">
+      <a href={site.path} target="_blank" rel="noopener" className="rs-card-link">
         <span className="rs-page aspect-[1200/630]">
           {/* eslint-disable-next-line @next/next/no-img-element -- generated share card, fixed 1200x630 */}
           <img
@@ -66,8 +66,8 @@ function Empty() {
           publish.
         </p>
         <p className="site-body">
-          Yours could be the first. Publish your site, tick <span className="font-semibold text-[var(--site-ink)]">Feature my site in Dossier&rsquo;s examples</span>,
-          and it appears here once we have checked it.
+          Yours could be the first. Publish your site and leave <span className="font-semibold text-[var(--site-ink)]">Feature my site in Dossier&rsquo;s examples</span>{" "}
+          ticked (it starts on), and it appears here once we have checked it.
         </p>
         <p className="site-body">
           Until then, the{" "}
@@ -99,7 +99,7 @@ export default async function PortfolioExamplesPage() {
             "@context": "https://schema.org",
             "@type": "ItemList",
             name: "Portfolio sites made with Dossier",
-            itemListElement: sites.map((s, i) => ({ "@type": "ListItem", position: i + 1, name: s.role ? `${s.name}, ${s.role}` : s.name, url: `${siteConfig.url}/p/${s.slug}` })),
+            itemListElement: sites.map((s, i) => ({ "@type": "ListItem", position: i + 1, name: s.role ? `${s.name}, ${s.role}` : s.name, url: `${siteConfig.url}${s.path}` })),
           },
         ]
       : []),

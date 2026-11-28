@@ -2,7 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from "react"
 import Link from "next/link"
-import { Gift, RefreshCw, Sparkles, X } from "lucide-react"
+import { Gift, Globe, RefreshCw, Sparkles, X } from "lucide-react"
 
 import { NEW_TEMPLATE_IDS } from "@/config/newTemplates"
 import { track } from "@/lib/analytics/track"
@@ -12,7 +12,7 @@ type Latest = { slug: string; updatedAt: string; latestJob: string | null } | nu
 
 type Nudge = {
   id: string
-  icon: "refresh" | "template" | "gift"
+  icon: "refresh" | "template" | "gift" | "site"
   text: string
   cta: { label: string; href: string }
   /** Days before a dismissed nudge may come back. Infinity = never. */
@@ -84,9 +84,20 @@ function subscribe(cb: () => void) {
 const dateFormat = new Intl.DateTimeFormat("en", { day: "numeric", month: "long", year: "numeric" })
 
 /** Candidates in priority order. Only the first one not dismissed is shown, so there is never more than one. */
-function pickNudge(latest: Latest, stored: Stored, sessionHidden: Set<string>): Nudge | null {
+function pickNudge(latest: Latest, resumeId: string | null, stored: Stored, sessionHidden: Set<string>): Nudge | null {
   const now = Date.now()
   const candidates: Nudge[] = []
+
+  // Built a resume, no site yet: the editor hands that resume's PDF to the website builder (?site=1).
+  if (!latest && resumeId) {
+    candidates.push({
+      id: "resume-to-site",
+      icon: "site",
+      text: "Your resume can also be a website with one link for LinkedIn, email and job forms. It takes about two minutes and one site is free.",
+      cta: { label: "Make it a website", href: `${ROUTES.resumeEdit}?id=${encodeURIComponent(resumeId)}&site=1` },
+      snoozeDays: 14,
+    })
+  }
 
   if (latest) {
     const updated = new Date(latest.updatedAt).getTime()
@@ -134,12 +145,12 @@ function pickNudge(latest: Latest, stored: Stored, sessionHidden: Set<string>): 
   return null
 }
 
-const ICONS = { refresh: RefreshCw, template: Sparkles, gift: Gift } as const
+const ICONS = { refresh: RefreshCw, template: Sparkles, gift: Gift, site: Globe } as const
 
 /** Calm, dismissible prompts on the dashboard home. At most one at a time. */
-export function DashboardNudges({ latest }: { latest: Latest }) {
+export function DashboardNudges({ latest, resumeId = null }: { latest: Latest; resumeId?: string | null }) {
   const raw = useSyncExternalStore(subscribe, readRaw, () => null)
-  const nudge = raw === null ? null : pickNudge(latest, parse(raw), sessionHiddenIds)
+  const nudge = raw === null ? null : pickNudge(latest, resumeId, parse(raw), sessionHiddenIds)
 
   const nudgeId = nudge?.id ?? null
   useEffect(() => {

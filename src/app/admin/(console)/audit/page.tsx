@@ -1,57 +1,68 @@
+import Link from "next/link"
+
+import { PageHead } from "@/components/admin/Charts"
 import { requireAdmin } from "@/lib/admin/auth"
 import { listAudit } from "@/lib/admin/data"
 
 export const dynamic = "force-dynamic"
+
+type D = Record<string, unknown>
+const when = (iso: string) => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC" })
+const date = (v: unknown) => (typeof v === "string" ? v.slice(0, 10) : "no end")
+
+/** One plain sentence per change; unknown actions fall back to their raw details. */
+function describe(action: string, d: D): string {
+  switch (action) {
+    case "set_plan":
+      return `Plan ${d.from} → ${d.to}${d.expires_from !== d.expires_to ? `, ends ${date(d.expires_to)}` : ""}${d.notified ? ", user emailed" : ""}`
+    case "adjust_credits":
+      return `${Number(d.delta) > 0 ? "+" : ""}${d.delta} credits (${d.balance_before} → ${d.balance_after})`
+    case "message_status":
+      return `Message marked ${d.status}`
+    case "send_test_emails":
+      return `Sent ${d.count} test emails to self`
+    case "set_test":
+      return d.is_test ? "Marked as test account" : "Marked as real account"
+    case "gallery_status":
+      return `Gallery: /p/${d.slug} ${d.status}`
+    default:
+      return `${action.replace(/_/g, " ")} ${JSON.stringify(d)}`
+  }
+}
 
 export default async function AdminAudit() {
   const { admin } = await requireAdmin()
   const rows = await listAudit(admin)
 
   return (
-    <div>
-      <p className="sp-data">Console / Audit</p>
-      <h1 className="site-h2 mt-2">Audit trail</h1>
-      <p className="site-body mt-2">Every plan and credit change made from this console. The last 100.</p>
-
-      <div className="mt-6 overflow-x-auto">
-        <table className="w-full min-w-[42rem] border-collapse text-sm">
-          <thead>
-            <tr className="border-b border-[var(--site-ink)] text-left">
-              {["When (UTC)", "Admin", "Action", "User", "Details"].map((h) => (
-                <th key={h} scope="col" className="sp-data py-2 pr-4 font-normal">
-                  {h}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.id} className="border-b border-[var(--site-rule)] align-top">
-                <td className="py-3 pr-4 whitespace-nowrap text-[var(--site-ink-2)]">{r.created_at.slice(0, 16).replace("T", " ")}</td>
-                <td className="py-3 pr-4">{r.adminEmail ?? r.admin_id.slice(0, 8)}</td>
-                <td className="py-3 pr-4">{r.action.replace(/_/g, " ")}</td>
-                <td className="py-3 pr-4">
+    <div className="grid gap-5">
+      <PageHead title="Audit log">Every change made from this console, newest first. Last 100. Times in UTC.</PageHead>
+      {rows.length ? (
+        <ol className="overflow-hidden rounded-[2px] border border-[var(--site-rule-strong)] bg-[var(--site-sheet)]">
+          {rows.map((r) => {
+            const d = (r.details && typeof r.details === "object" && !Array.isArray(r.details) ? r.details : {}) as D
+            return (
+              <li key={r.id} className="grid gap-1 border-b border-[var(--site-rule)] px-4 py-3 text-sm last:border-b-0 sm:grid-cols-[11rem_minmax(0,1fr)_minmax(0,14rem)] sm:gap-4">
+                <span className="text-xs text-[var(--site-ink-2)] sm:text-sm">{when(r.created_at)}</span>
+                <span className="min-w-0">
+                  {describe(r.action, d)}
+                  {typeof d.note === "string" && d.note ? <span className="block text-xs text-[var(--site-ink-2)]">“{d.note}”</span> : null}
+                </span>
+                <span className="min-w-0 truncate text-xs text-[var(--site-ink-2)] sm:text-right sm:text-sm">
                   {r.target_user ? (
-                    <a href={`/admin/users/${r.target_user}`} className="underline underline-offset-4">
+                    <Link href={`/admin/users/${r.target_user}`} className="underline underline-offset-4">
                       {r.targetEmail ?? r.target_user.slice(0, 8)}
-                    </a>
-                  ) : (
-                    "-"
-                  )}
-                </td>
-                <td className="sp-data max-w-[24rem] break-words py-3 normal-case">{JSON.stringify(r.details)}</td>
-              </tr>
-            ))}
-            {rows.length === 0 ? (
-              <tr>
-                <td colSpan={5} className="py-8 text-[var(--site-ink-3)]">
-                  No changes yet.
-                </td>
-              </tr>
-            ) : null}
-          </tbody>
-        </table>
-      </div>
+                    </Link>
+                  ) : null}
+                  <span className="block text-xs text-[var(--site-ink-3)]">by {r.adminEmail ?? r.admin_id.slice(0, 8)}</span>
+                </span>
+              </li>
+            )
+          })}
+        </ol>
+      ) : (
+        <p className="rounded-[2px] border border-dashed border-[var(--site-rule-strong)] px-4 py-10 text-center text-sm text-[var(--site-ink-2)]">No changes yet.</p>
+      )}
     </div>
   )
 }

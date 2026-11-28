@@ -18,7 +18,7 @@ export function PlanForm({ userId, plan, expires }: { userId: string; plan: stri
   return (
     <form action={action} className="grid gap-4">
       <input type="hidden" name="userId" value={userId} />
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4">
         <div>
           <label htmlFor="plan" className="sp-label">
             Plan
@@ -47,7 +47,7 @@ export function PlanForm({ userId, plan, expires }: { userId: string; plan: stri
         Email the user about this change
       </label>
       <Result state={state} />
-      <button type="submit" disabled={pending} className="site-btn site-btn-primary w-full sm:w-auto">
+      <button type="submit" disabled={pending} className="site-btn site-btn-primary w-full">
         <span className="site-btn-label">{pending ? "Saving" : "Save plan"}</span>
       </button>
     </form>
@@ -59,7 +59,7 @@ export function CreditsForm({ userId }: { userId: string }) {
   return (
     <form action={action} className="grid gap-4">
       <input type="hidden" name="userId" value={userId} />
-      <div className="grid gap-4 sm:grid-cols-[8rem_minmax(0,1fr)]">
+      <div className="grid gap-4">
         <div>
           <label htmlFor="delta" className="sp-label">
             Change
@@ -74,7 +74,7 @@ export function CreditsForm({ userId }: { userId: string }) {
         </div>
       </div>
       <Result state={state} />
-      <button type="submit" disabled={pending} className="site-btn site-btn-primary w-full sm:w-auto">
+      <button type="submit" disabled={pending} className="site-btn site-btn-primary w-full">
         <span className="site-btn-label">{pending ? "Saving" : "Apply credits"}</span>
       </button>
     </form>

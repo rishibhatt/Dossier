@@ -7,6 +7,7 @@ import { PageHead } from "@/components/marketing/PageHead"
 import { buildPageMetadata } from "@/config/seo"
 import { FREE_TOOLS } from "@/features/tools/catalog"
 import { ROUTES } from "@/lib/constants/routes"
+import { PageLd } from "@/components/marketing/PageLd"
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Free resume and portfolio tools | Dossier",
@@ -18,6 +19,7 @@ export const metadata: Metadata = buildPageMetadata({
 export default function ToolsPage() {
   return (
     <>
+      <PageLd name="Free career tools" path="/tools" />
       <PageHead
         running={["Free tools", `${String(FREE_TOOLS.length).padStart(3, "0")} tools`]}
         title="Small tools for a better application."

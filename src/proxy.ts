@@ -65,6 +65,9 @@ export async function proxy(request: NextRequest) {
   const isAdminPath = startsWithPath(pathname, "/admin")
 
   if (isAdminHost && !isAdminPath) {
+    // Public pages (/p/slug, /u/name, /og images) opened from the console belong on the main site, not the admin host.
+    const mainHost = siteUrl && /^https?:\/\//.test(siteUrl) ? new URL(siteUrl).hostname : null
+    if (pathname !== "/" && mainHost && mainHost !== host) return NextResponse.redirect(new URL(`${pathname}${search}`, siteUrl))
     return NextResponse.redirect(new URL("/admin", request.url))
   }
   if (isAdminPath && !isAdminHost && production) {

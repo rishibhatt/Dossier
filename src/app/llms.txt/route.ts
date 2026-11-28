@@ -52,6 +52,7 @@ export function GET() {
     `- [Home](${u("/")}): upload a resume PDF, get a portfolio site, restyle it, publish a link`,
     `- [How it works](${u(ROUTES.howItWorks)})`,
     `- [Website looks](${u(ROUTES.looks)}): every design in the engine`,
+    `- [Portfolio examples](${u(ROUTES.portfolioExamples)}): real portfolio sites people built from their resume and asked to show (each reviewed before listing)`,
     "",
     "## Free tools",
     ...FREE_TOOLS.map((t) => `- [${t.name}](${u(`${ROUTES.tools}/${t.slug}`)}): ${t.h1}`),

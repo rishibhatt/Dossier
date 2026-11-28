@@ -115,7 +115,8 @@ export async function POST(request: Request) {
 
   const { data, error } = await admin
     .from("published_portfolios")
-    .insert({ slug: nanoid(10), payload, user_id: user.id })
+    // Gallery opt-in starts on: the success dialog shows it ticked, the owner can untick, and an admin reviews before listing.
+    .insert({ slug: nanoid(10), payload, user_id: user.id, gallery_status: "pending", gallery_requested_at: new Date().toISOString() })
     .select("slug, indexable")
     .single()
 

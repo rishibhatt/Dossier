@@ -7,7 +7,7 @@ import { track } from "@/lib/analytics/track"
 import type { GalleryStatus } from "@/lib/growth"
 
 const NOTE: Record<Exclude<GalleryStatus, null>, string> = {
-  pending: "Thanks. We review every site before it appears, usually within a few days.",
+  pending: "On by default. We review every site before it appears, usually within a few days. Untick to keep it out.",
   approved: "Your site is in the examples gallery.",
   rejected: "We did not add this one to the gallery. Your site itself is not affected.",
 }
@@ -15,7 +15,7 @@ const NOTE: Record<Exclude<GalleryStatus, null>, string> = {
 // The dialog and the Share panel each show this box; a change in one tells the other.
 const SYNC = "dossier:gallery-status"
 
-/** "Feature my site in Dossier's examples": opt-in, reviewed by hand before anything is shown. */
+/** "Feature my site in Dossier's examples": on by default for new sites (set at publish), reviewed by hand before anything is shown. */
 export function GalleryOptIn({ slug, source }: { slug: string; source: "publish_dialog" | "share_panel" | "dashboard" }) {
   const [status, setStatus] = useState<GalleryStatus | "loading">("loading")
   const [saving, setSaving] = useState(false)

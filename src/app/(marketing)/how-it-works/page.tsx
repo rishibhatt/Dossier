@@ -7,6 +7,7 @@ import { SiteButton } from "@/components/marketing/primitives"
 import { SAMPLE_PERSON } from "@/components/marketing/sample"
 import { buildPageMetadata } from "@/config/seo"
 import { ROUTES } from "@/lib/constants/routes"
+import { PageLd } from "@/components/marketing/PageLd"
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Dossier Resume: How It Works, From PDF to Website",
@@ -54,6 +55,7 @@ function Ctas() {
 export default function HowItWorksPage() {
   return (
     <>
+      <PageLd name="How it works" path="/how-it-works" />
       <PageHead
         running={["How it works", "4 steps"]}
         title="What happens between your PDF and your link."

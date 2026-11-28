@@ -93,6 +93,8 @@ export function ResumeEditor() {
   const params = useSearchParams()
   const id = params.get("id") ?? ""
   const wantsDownload = params.get("download") === "1"
+  // ?site=1 (dashboard nudge): hand this resume to the website builder as soon as it loads.
+  const wantsSite = params.get("site") === "1"
 
   const draft = useResumeEditor((s) => s.draft)
   const open = useResumeEditor((s) => s.open)
@@ -121,6 +123,7 @@ export function ResumeEditor() {
     [tab],
   )
   const autoDownloaded = useRef(false)
+  const autoSite = useRef(false)
 
   useAutosave(user)
   const preview = usePreview(draft?.doc ?? null, draft?.design ?? null)
@@ -222,7 +225,7 @@ export function ResumeEditor() {
     setTimeout(() => void doDownload(), 0)
   }, [wantsDownload, user, draft, preview.status, router, doDownload])
 
-  const makeWebsite = useCallback(async () => {
+  const makeWebsite = useCallback(async (from: "resume_download" | "resume_checklist" | "dashboard_nudge") => {
     const d = useResumeEditor.getState().draft
     if (!d) return
     setMakingWebsite(true)
@@ -230,13 +233,19 @@ export function ResumeEditor() {
       const bytes = lastPdf.current ?? (await typeset(d.doc, d.design, "pdf"))
       // The portfolio builder reads a resume PDF; ours parses cleanly, so hand it the file we just made.
       setPendingUpload(new File([bytes.slice()], pdfFileName(d.doc, "Resume"), { type: "application/pdf" }))
-      track("portfolio_cta_click", { from: "resume_download" })
+      track("portfolio_cta_click", { from })
       router.push("/build")
     } catch {
       setMakingWebsite(false)
       toast.error("Couldn't open the website builder. Try again.")
     }
   }, [router])
+
+  useEffect(() => {
+    if (!wantsSite || !draft || autoSite.current || preview.status === "booting") return
+    autoSite.current = true
+    setTimeout(() => void makeWebsite("dashboard_nudge"), 0)
+  }, [wantsSite, draft, preview.status, makeWebsite])
 
   if (missing) {
     return (
@@ -331,7 +340,7 @@ export function ResumeEditor() {
             {!draft ? (
               <p className="rz-hint">Opening your resume…</p>
             ) : desktopTab === "content" ? (
-              <ContentPanel downloaded={downloaded} onDownload={onDownload} onOpenDesign={() => switchTab("design")} />
+              <ContentPanel downloaded={downloaded} onDownload={onDownload} onOpenDesign={() => switchTab("design")} onMakeWebsite={() => void makeWebsite("resume_checklist")} />
             ) : desktopTab === "design" ? (
               <DesignPanel active />
             ) : (
@@ -361,7 +370,7 @@ export function ResumeEditor() {
       <DownloadDialog
         state={dialog}
         onClose={() => setDialog({ kind: "closed" })}
-        onMakeWebsite={makeWebsite}
+        onMakeWebsite={() => void makeWebsite("resume_download")}
         makingWebsite={makingWebsite}
         letterHref={draft ? `/cover-letter/new?resume=${encodeURIComponent(draft.id)}` : undefined}
         onLetterClick={() => track("resume_to_letter_click", { from: "resume_download" })}

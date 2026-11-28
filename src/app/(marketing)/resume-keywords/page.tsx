@@ -7,6 +7,7 @@ import { PageHead } from "@/components/marketing/PageHead"
 import { buildPageMetadata } from "@/config/seo"
 import { ROLES } from "@/content/roles"
 import { ROUTES } from "@/lib/constants/routes"
+import { PageLd } from "@/components/marketing/PageLd"
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Resume keywords by job role, with examples | Dossier",
@@ -17,6 +18,7 @@ export const metadata: Metadata = buildPageMetadata({
 export default function ResumeKeywordsIndex() {
   return (
     <>
+      <PageLd name="Resume keywords by role" path="/resume-keywords" />
       <PageHead
         running={["Resume keywords", `${String(ROLES.length).padStart(3, "0")} roles`]}
         title="Resume keywords for your role."

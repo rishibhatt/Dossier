@@ -1,8 +1,10 @@
+import { ArrowLeft, ExternalLink } from "lucide-react"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { z } from "zod"
 
-import { BarList } from "@/components/admin/Charts"
+import { BarList, Panel, Stat } from "@/components/admin/Charts"
+import { siteConfig } from "@/config/site"
 import { requireAdmin } from "@/lib/admin/auth"
 import { getUserDetail } from "@/lib/admin/data"
 import { sourceLabel, toSignupSource } from "@/lib/attribution"
@@ -14,7 +16,11 @@ import { CreditsForm, PlanForm } from "./UserForms"
 
 export const dynamic = "force-dynamic"
 
-const when = (iso: string) => iso.slice(0, 16).replace("T", " ")
+const when = (iso: string) => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC" })
+const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })
+// Public pages live on the main site; a relative link would open on the admin host.
+const site = (path: string) => `${siteConfig.url}${path}`
+const row = "flex items-center justify-between gap-3 border-b border-[var(--site-rule)] py-2.5 text-sm last:border-b-0"
 
 export default async function AdminUser({ params }: { params: Promise<{ id: string }> }) {
   const { admin } = await requireAdmin()
@@ -26,168 +32,143 @@ export default async function AdminUser({ params }: { params: Promise<{ id: stri
   const expires = user.plan_expires_at ? user.plan_expires_at.slice(0, 10) : ""
   const source = toSignupSource(user.signup_source)
   const expired = user.plan !== "free" && resolveEffectivePlan(user.plan, user.plan_expires_at, user.owns_starter) !== user.plan
+  const sourceDetail = source
+    ? [
+        source.utm_campaign && `campaign ${source.utm_campaign}`,
+        source.utm_content && `content ${source.utm_content}`,
+        source.utm_term && `term ${source.utm_term}`,
+        source.referrer && `via ${source.referrer}`,
+        source.ref && `badge on /p/${source.ref}`,
+        `landed on ${source.landing}`,
+      ].filter(Boolean)
+    : []
 
   return (
-    <div className="grid gap-12">
-      <div>
-        <p className="sp-data">
-          <Link href="/admin/users" className="underline underline-offset-4">
-            Users
-          </Link>{" "}
-          / Detail
-        </p>
-        <h1 className="site-h2 mt-2 break-all">{user.email ?? user.id}</h1>
-        <p className="sp-data mt-2 break-all">
-          {user.id} · joined {when(user.created_at)}
-          {user.username ? ` · /u/${user.username}` : ""}
-        </p>
-        <p className="mt-2 text-sm">
-          Came from <b>{source ? sourceLabel(source) : "unknown (joined before tracking)"}</b>
-          {source ? (
-            <span className="sp-data ml-2 break-all">
-              {[
-                source.utm_campaign && `campaign ${source.utm_campaign}`,
-                source.utm_content && `content ${source.utm_content}`,
-                source.utm_term && `term ${source.utm_term}`,
-                source.referrer && `via ${source.referrer}`,
-                source.ref && `badge on /p/${source.ref}`,
-                `landed on ${source.landing}`,
-                source.at && `first visit ${when(source.at)}`,
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            </span>
+    <div className="grid gap-6">
+      <div className="grid gap-3 border-b border-[var(--site-rule)] pb-5">
+        <Link href="/admin/users" className="inline-flex w-fit items-center gap-1.5 text-sm text-[var(--site-ink-2)] hover:text-[var(--site-ink)]">
+          <ArrowLeft aria-hidden className="size-4" /> Users
+        </Link>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <h1 className="min-w-0 break-all text-[1.75rem] font-bold leading-tight tracking-[-0.03em]" style={{ fontFamily: "var(--site-display)" }}>
+            {user.email ?? user.id}
+          </h1>
+          {user.is_test ? <span className="sp-data rounded-[2px] border border-[var(--site-rule-strong)] px-1.5 py-0.5">test</span> : null}
+        </div>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-[var(--site-ink-2)]">
+          <span>Joined {when(user.created_at)}</span>
+          {user.username ? (
+            <a href={site(`/u/${user.username}`)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 underline underline-offset-4 hover:text-[var(--site-ink)]">
+              @{user.username} <ExternalLink aria-hidden className="size-3.5" />
+            </a>
           ) : null}
-        </p>
-        <p className="mt-1 text-sm">
-          Said they heard about Dossier from <b>{user.heard_from ?? "no answer yet"}</b>
-        </p>
-        <form action={setTestAction} className="mt-4 flex flex-wrap items-center gap-3 text-sm">
-          <input type="hidden" name="userId" value={user.id} />
-          <input type="hidden" name="isTest" value={user.is_test ? "0" : "1"} />
-          <span>{user.is_test ? "Test account, hidden from the numbers." : "Real account, counted in the numbers."}</span>
-          <button type="submit" className="underline underline-offset-4">
-            {user.is_test ? "Mark as real" : "Mark as test"}
-          </button>
-        </form>
+          <span className="sp-data break-all text-[var(--site-ink-3)]">{user.id}</span>
+        </div>
       </div>
 
-      <section className="grid gap-px border border-[var(--site-rule-strong)] bg-[var(--site-rule)] sm:grid-cols-2 lg:grid-cols-4" aria-label="Summary">
-        <div className="bg-[var(--site-paper)] p-4">
-          <p className="sp-data">Plan</p>
-          <p className="mt-2 text-2xl font-bold" style={{ fontFamily: "var(--site-display)" }}>
-            {expired ? "free (expired)" : user.plan}
-          </p>
-          <p className="mt-1 text-xs text-[var(--site-ink-3)]">{user.plan_expires_at ? `ends ${user.plan_expires_at.slice(0, 10)}` : "no end date"}</p>
-        </div>
-        <div className="bg-[var(--site-paper)] p-4">
-          <p className="sp-data">Credits</p>
-          <p className="mt-2 text-2xl font-bold" style={{ fontFamily: "var(--site-display)" }}>
-            {d.balance}
-          </p>
-        </div>
-        <div className="bg-[var(--site-paper)] p-4">
-          <p className="sp-data">Sites published</p>
-          <p className="mt-2 text-2xl font-bold" style={{ fontFamily: "var(--site-display)" }}>
-            {d.portfolios.length}
-          </p>
-        </div>
-        <div className="bg-[var(--site-paper)] p-4">
-          <p className="sp-data">Invited</p>
-          <p className="mt-2 text-2xl font-bold" style={{ fontFamily: "var(--site-display)" }}>
-            {d.referred.qualified ?? 0}
-          </p>
-          <p className="mt-1 text-xs text-[var(--site-ink-3)]">
-            {d.referredBy ? `joined via invite (${d.referredBy.status})` : "not invited"}
-          </p>
-        </div>
+      <section aria-label="Summary" className="grid grid-cols-2 gap-px overflow-hidden rounded-[2px] border border-[var(--site-rule-strong)] bg-[var(--site-rule)] lg:grid-cols-4">
+        <Stat label="Plan" value={expired ? "free" : user.plan} note={expired ? `${user.plan} expired ${expires}` : user.plan_expires_at ? `until ${day(user.plan_expires_at)}` : user.plan === "free" ? "never paid" : "no end date"} />
+        <Stat label="Credits" value={d.balance} />
+        <Stat label="Sites published" value={d.portfolios.length} />
+        <Stat label="Friends invited" value={d.referred.qualified ?? 0} note={d.referredBy ? `was invited (${d.referredBy.status.replace("_", " ")})` : "joined on their own"} />
       </section>
 
-      <div className="grid gap-12 lg:grid-cols-2">
-        <section aria-labelledby="plan-h">
-          <h2 id="plan-h" className="site-h3 border-b border-[var(--site-ink)] pb-2">
-            Change plan
-          </h2>
-          <div className="mt-5">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="grid content-start gap-6">
+          <Panel title="Where they came from">
+            <p className="text-sm">
+              <b>{source ? sourceLabel(source) : "Unknown"}</b>
+              {source ? null : <span className="text-[var(--site-ink-2)]"> (joined before tracking)</span>}
+              {sourceDetail.length ? <span className="mt-1 block break-all text-xs text-[var(--site-ink-2)]">{sourceDetail.join(" · ")}</span> : null}
+            </p>
+            <p className="mt-3 text-sm">
+              <span className="text-[var(--site-ink-2)]">Said they heard about Dossier from </span>
+              <b>{user.heard_from ?? "no answer yet"}</b>
+            </p>
+          </Panel>
+
+          <Panel title="Published sites">
+            <ul className="-my-1">
+              {d.portfolios.map((p) => (
+                <li key={p.slug} className={row}>
+                  <a href={site(`/p/${p.slug}`)} target="_blank" rel="noopener noreferrer" className="inline-flex min-w-0 items-center gap-1.5 truncate underline underline-offset-4">
+                    /p/{p.slug} <ExternalLink aria-hidden className="size-3.5 shrink-0" />
+                  </a>
+                  <span className="shrink-0 text-xs text-[var(--site-ink-2)]">
+                    {p.indexable ? "in search · " : ""}updated {day(p.updated_at)}
+                  </span>
+                </li>
+              ))}
+              {d.portfolios.length === 0 ? <li className="text-sm text-[var(--site-ink-2)]">Nothing published yet.</li> : null}
+            </ul>
+          </Panel>
+
+          <div className="grid gap-6 md:grid-cols-2">
+            <Panel title="Activity, last 7 days">
+              <BarList label="Actions in the last 7 days" empty="No activity this week." data={Object.entries(d.usageByKind).map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value)} />
+            </Panel>
+            <Panel title="Credit history" aside="Last 20">
+              <ul className="-my-1">
+                {d.ledger.map((l) => (
+                  <li key={l.id} className={row}>
+                    <span className="min-w-0 truncate">{l.reason.replace(/_/g, " ")}</span>
+                    <span className="shrink-0 text-xs text-[var(--site-ink-2)]">
+                      <b className={`sp-no mr-2 ${l.delta > 0 ? "text-[var(--site-ok)]" : "text-[var(--site-danger)]"}`}>{l.delta > 0 ? `+${l.delta}` : l.delta}</b>
+                      {day(l.created_at)}
+                    </span>
+                  </li>
+                ))}
+                {d.ledger.length === 0 ? <li className="text-sm text-[var(--site-ink-2)]">No credit activity.</li> : null}
+              </ul>
+            </Panel>
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-2">
+            <Panel title="Payments">
+              <ul className="-my-1">
+                {d.subscriptions.map((s) => (
+                  <li key={`${s.provider}-${s.created_at}`} className={row}>
+                    <span>
+                      <b>{s.plan}</b> · {s.status}
+                    </span>
+                    <span className="text-xs text-[var(--site-ink-2)]">
+                      {s.provider} · {day(s.created_at)}
+                    </span>
+                  </li>
+                ))}
+                {d.subscriptions.length === 0 ? <li className="text-sm text-[var(--site-ink-2)]">No payments.</li> : null}
+              </ul>
+            </Panel>
+            <Panel title="Emails sent" aside="Last 10">
+              <ul className="-my-1">
+                {d.emails.map((m) => (
+                  <li key={`${m.kind}-${m.created_at}`} className={row}>
+                    <span className="min-w-0 truncate">{m.kind.split(":")[0].replace(/_/g, " ")}</span>
+                    <span className="shrink-0 text-xs text-[var(--site-ink-2)]">{day(m.created_at)}</span>
+                  </li>
+                ))}
+                {d.emails.length === 0 ? <li className="text-sm text-[var(--site-ink-2)]">No emails yet.</li> : null}
+              </ul>
+            </Panel>
+          </div>
+        </div>
+
+        <aside className="grid content-start gap-6 lg:sticky lg:top-8 lg:self-start">
+          <Panel title="Change plan">
             <PlanForm userId={user.id} plan={user.plan} expires={expires} />
-          </div>
-        </section>
-        <section aria-labelledby="credits-h">
-          <h2 id="credits-h" className="site-h3 border-b border-[var(--site-ink)] pb-2">
-            Add or remove credits
-          </h2>
-          <div className="mt-5">
+          </Panel>
+          <Panel title="Add or remove credits">
             <CreditsForm userId={user.id} />
-          </div>
-        </section>
-      </div>
-
-      <div className="grid gap-12 lg:grid-cols-2">
-        <section aria-labelledby="ledger-h">
-          <h2 id="ledger-h" className="site-h3 border-b border-[var(--site-ink)] pb-2">
-            Credit history
-          </h2>
-          <ul className="mt-2">
-            {d.ledger.map((l) => (
-              <li key={l.id} className="flex items-center justify-between gap-3 border-b border-[var(--site-rule)] py-3 text-sm">
-                <span>{l.reason.replace(/_/g, " ")}</span>
-                <span className="sp-data">
-                  <b className={l.delta > 0 ? "text-[var(--site-ok)]" : "text-[var(--site-danger)]"}>{l.delta > 0 ? `+${l.delta}` : l.delta}</b> · {when(l.created_at)}
-                </span>
-              </li>
-            ))}
-            {d.ledger.length === 0 ? <li className="py-3 text-sm text-[var(--site-ink-3)]">No credit activity.</li> : null}
-          </ul>
-        </section>
-        <section aria-labelledby="use-h">
-          <h2 id="use-h" className="site-h3 border-b border-[var(--site-ink)] pb-2">
-            Actions in the last 7 days
-          </h2>
-          <BarList label="Usage" className="mt-4" data={Object.entries(d.usageByKind).map(([label, value]) => ({ label, value }))} />
-        </section>
-      </div>
-
-      <div className="grid gap-12 lg:grid-cols-2">
-        <section aria-labelledby="sites-h">
-          <h2 id="sites-h" className="site-h3 border-b border-[var(--site-ink)] pb-2">
-            Published sites
-          </h2>
-          <ul className="mt-2">
-            {d.portfolios.map((p) => (
-              <li key={p.slug} className="flex items-center justify-between gap-3 border-b border-[var(--site-rule)] py-3 text-sm">
-                <a href={`/p/${p.slug}`} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
-                  /p/{p.slug}
-                </a>
-                <span className="sp-data">
-                  {p.indexable ? "indexable · " : ""}updated {when(p.updated_at)}
-                </span>
-              </li>
-            ))}
-            {d.portfolios.length === 0 ? <li className="py-3 text-sm text-[var(--site-ink-3)]">Nothing published.</li> : null}
-          </ul>
-        </section>
-        <section aria-labelledby="subs-h">
-          <h2 id="subs-h" className="site-h3 border-b border-[var(--site-ink)] pb-2">
-            Payments and emails
-          </h2>
-          <ul className="mt-2">
-            {d.subscriptions.map((s) => (
-              <li key={`${s.provider}-${s.created_at}`} className="flex items-center justify-between gap-3 border-b border-[var(--site-rule)] py-3 text-sm">
-                <span>
-                  {s.plan} · {s.status}
-                </span>
-                <span className="sp-data">{s.provider}</span>
-              </li>
-            ))}
-            {d.subscriptions.length === 0 ? <li className="py-3 text-sm text-[var(--site-ink-3)]">No payments.</li> : null}
-            {d.emails.map((m) => (
-              <li key={`${m.kind}-${m.created_at}`} className="flex items-center justify-between gap-3 border-b border-[var(--site-rule)] py-3 text-sm">
-                <span className="text-[var(--site-ink-2)]">email: {m.kind.split(":")[0]}</span>
-                <span className="sp-data">{when(m.created_at)}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
+          </Panel>
+          <form action={setTestAction} className="rounded-[2px] border border-[var(--site-rule-strong)] bg-[var(--site-sheet)] p-4 text-sm">
+            <input type="hidden" name="userId" value={user.id} />
+            <input type="hidden" name="isTest" value={user.is_test ? "0" : "1"} />
+            <p className="text-[var(--site-ink-2)]">{user.is_test ? "Test account: left out of every number." : "Real account: counted in the numbers."}</p>
+            <button type="submit" className="site-btn site-btn-sm site-btn-ghost mt-3 w-full">
+              <span className="site-btn-label">{user.is_test ? "Mark as real" : "Mark as test"}</span>
+            </button>
+          </form>
+        </aside>
       </div>
     </div>
   )

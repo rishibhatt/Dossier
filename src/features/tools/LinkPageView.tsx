@@ -68,6 +68,7 @@ export function LinkPageView({ page, handle, avatarUrl, action, preview, full }:
     "--lp-focus": t.focus,
   } as CSSProperties
   const out = preview ? {} : { target: "_blank", rel: "noopener noreferrer me" }
+  const Name = preview ? "p" : "h1"
   const name = page.name.trim() || "Your name"
   const initials = <span className="lp-photo lp-initials">{initialsOf(name)}</span>
   const photo = page.photo ? (safeImageUrl(page.photoUrl) ?? safeImageUrl(avatarUrl)) : null
@@ -86,12 +87,13 @@ export function LinkPageView({ page, handle, avatarUrl, action, preview, full }:
         <div className="lp-card">
           <div className="lp-id" data-lp-rise>
             {photo ? <RemoteImage key={photo} src={photo} size={96} className="lp-photo" fallback={initials} /> : initials}
-            <h1 className="lp-name">
+            {/* The editor preview sits inside a page that has its own h1. */}
+            <Name className="lp-name">
               {/* Keyed: Highlight's SplitText rewrites this span's nodes, so a new name gets a fresh span from React. */}
               <span key={name} data-lp-name>
                 {name}
               </span>
-            </h1>
+            </Name>
             {page.bio.trim() && page.theme !== "marquee" ? <p className="lp-bio">{page.bio}</p> : null}
           </div>
 

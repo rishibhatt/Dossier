@@ -37,10 +37,30 @@ export type PageSeoInput = {
   image?: string
 }
 
+/**
+ * Google cuts snippets near 160 characters. Keep whole sentences that fit; if the first alone is too long, cut at a word.
+ * Page code can keep writing full descriptions (some feed on-page text too).
+ */
+export function clampDescription(text: string, max = 160): string {
+  if (text.length <= max) return text
+  let out = ""
+  // Split only at a stop followed by a space, so "Node.js" or "e.g." stay whole.
+  for (const s of text.split(/(?<=[.!?])\s+/)) {
+    const next = out ? `${out} ${s}` : s
+    if (next.length > max) break
+    out = next
+  }
+  if (out.length >= 70) return out
+  return `${text.slice(0, max - 1).replace(/\s+\S*$/, "").replace(/[,;:]$/, "")}…`
+}
+
 export function buildPageMetadata(input: PageSeoInput): Metadata {
-  const { description, path, indexable = true, openGraph, image: imagePath = "/opengraph-image" } = input
+  const { path, indexable = true, openGraph, image: imagePath = "/opengraph-image" } = input
   // Google cuts titles near 60 characters. Drop the brand suffix first so the query words stay visible.
-  const title = input.title.length > 60 && input.title.endsWith(" | Dossier") ? input.title.slice(0, -" | Dossier".length) : input.title
+  const short = input.title.length > 60 && input.title.endsWith(" | Dossier") ? input.title.slice(0, -" | Dossier".length) : input.title
+  // Still long: a trailing "(...)" aside is the next thing to go.
+  const title = short.length > 60 ? short.replace(/\s*\([^()]*\)$/, "") : short
+  const description = clampDescription(input.description)
   const url = `${siteConfig.url}${path.startsWith("/") ? path : `/${path}`}`
 
   // Pages that set their own `openGraph` replace the one from the file-based image, so the image is named here too.
