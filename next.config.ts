@@ -57,6 +57,7 @@ const nextConfig: NextConfig = {
   },
   poweredByHeader: false,
   experimental: {
+    agentUpgrade: "security",
     // Server actions also run on the admin subdomain, so both hosts are trusted origins.
     serverActions: { allowedOrigins: ["dossier-cv.com", "www.dossier-cv.com", "admin.dossier-cv.com", "localhost:3000", "admin.localhost:3000"] },
   },

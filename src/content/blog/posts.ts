@@ -4,6 +4,7 @@
  */
 import { COVER_LETTER_POSTS } from "./cover-letter-posts"
 import { FRESHERS_POSTS } from "./freshers-posts"
+import { GLOBAL_POSTS } from "./global-posts"
 import { JOB_SEARCH_POSTS } from "./job-search-posts"
 import { MIGRATION_POSTS } from "./migration-posts"
 import { PORTFOLIO_POSTS } from "./portfolio-posts"
@@ -636,7 +637,7 @@ const GUIDES: readonly Post[] = [
   },
 ]
 
-export const POSTS: readonly Post[] = [...GUIDES, ...RESUME_BUILDER_POSTS, ...JOB_SEARCH_POSTS, ...COVER_LETTER_POSTS, ...FRESHERS_POSTS, ...RESUME_FORMAT_POSTS, ...MIGRATION_POSTS, ...PORTFOLIO_POSTS]
+export const POSTS: readonly Post[] = [...GUIDES, ...RESUME_BUILDER_POSTS, ...JOB_SEARCH_POSTS, ...COVER_LETTER_POSTS, ...FRESHERS_POSTS, ...RESUME_FORMAT_POSTS, ...MIGRATION_POSTS, ...PORTFOLIO_POSTS, ...GLOBAL_POSTS]
 
 export function getPost(slug: string): Post | undefined {
   return POSTS.find((p) => p.slug === slug)
