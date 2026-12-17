@@ -8,11 +8,18 @@ type Kind = "grid" | "masonry" | "strip" | "compare"
 
 const shown = (items: GalleryEntry[]) => items.map((g, i) => ({ g, i })).filter(({ g }) => isImageSrc(g.imageUrl))
 
-function Shot({ src, alt, natural }: { src: string; alt: string; natural?: boolean }) {
+function Shot({ src, alt, natural, still }: { src: string; alt: string; natural?: boolean; still?: boolean }) {
+  // eslint-disable-next-line @next/next/no-img-element
+  const img = <img src={src} alt={alt} loading="lazy" decoding="async" referrerPolicy="no-referrer" />
   return (
     <div className={cx("pf-shot", natural && "pf-shot--natural")}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt={alt} loading="lazy" decoding="async" />
+      {still ? (
+        img
+      ) : (
+        <a className="pf-shot__open" href={src} target="_blank" rel="noopener" aria-label={alt ? `Open picture: ${alt}` : "Open picture"} data-pf-view="">
+          {img}
+        </a>
+      )}
     </div>
   )
 }
@@ -38,16 +45,16 @@ const gallery = (kind: Kind) =>
                   {before ? (
                     <div className="pf-pair">
                       <div>
-                        <Shot src={before} alt={has(g.caption) ? `${g.caption}, before` : "Before"} />
+                        <Shot src={before} alt={has(g.caption) ? `${g.caption}, before` : "Before"} still={ctx.editing} />
                         <span className="pf-pair__tag">Before</span>
                       </div>
                       <div>
-                        <Shot src={g.imageUrl} alt={has(g.caption) ? `${g.caption}, after` : "After"} />
+                        <Shot src={g.imageUrl} alt={has(g.caption) ? `${g.caption}, after` : "After"} still={ctx.editing} />
                         <span className="pf-pair__tag">After</span>
                       </div>
                     </div>
                   ) : (
-                    <Shot src={g.imageUrl} alt={g.caption} natural={kind === "masonry" || kind === "strip"} />
+                    <Shot src={g.imageUrl} alt={g.caption} natural={kind === "masonry" || kind === "strip"} still={ctx.editing} />
                   )}
                   {caption}
                 </figure>

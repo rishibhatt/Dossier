@@ -13,7 +13,7 @@ export function getTemplateSpec(id: string): TemplateSpec | undefined {
   return SPEC_BY_ID.get(id)
 }
 
-export const DEFAULT_TEMPLATE_ID = "classic"
+export const DEFAULT_TEMPLATE_ID = "driftglass"
 
 /** Sections a resume can actually populate. Keep in sync with buildPortfolioFromStructured. */
 export function presentSectionTypes(parsed: ParsedResume): PortfolioSectionType[] {

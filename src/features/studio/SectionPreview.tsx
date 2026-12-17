@@ -4,6 +4,7 @@ import { Component, useLayoutEffect, useMemo, useRef, useState, type CSSProperti
 
 import { PlainText } from "@/components/portfolio/sections/PlainText"
 import { isSectionEmpty, renderSectionVariant } from "@/components/portfolio/sections/registry"
+import { themeFor } from "@/components/portfolio/themes"
 import { PORTFOLIO_CSS } from "@/components/portfolio/styles/portfolioCss"
 import { firstVariant, seedSection } from "@/features/studio/sectionOps"
 import { portfolioCssVars, portfolioDataAttrs } from "@/lib/design/buildDesignTokens"
@@ -71,6 +72,11 @@ export function SectionPreview({ type }: { type: PortfolioSectionType }) {
         <style href="dossier-portfolio-css" precedence="default">
           {PORTFOLIO_CSS}
         </style>
+        {themeFor(cfg.meta.templateId) ? (
+          <style href={`dossier-theme-${cfg.meta.templateId}`} precedence="default">
+            {themeFor(cfg.meta.templateId)!.css}
+          </style>
+        ) : null}
         <Guard fallback={fallback}>
           <div className="pf" style={portfolioCssVars(cfg) as CSSProperties} {...portfolioDataAttrs(cfg)}>
             <section className={`pf-sec pf-sec--${type}`}>{renderSectionVariant(section, firstVariant(type), ctx)}</section>

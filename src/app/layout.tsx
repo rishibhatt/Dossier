@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next"
+import dynamic from "next/dynamic"
 import { Bricolage_Grotesque, Geist_Mono, Inter, Inter_Tight, Mr_Dafoe } from "next/font/google"
 
 import { Analytics, AuthEventTracker } from "@/components/analytics/Analytics"
@@ -7,6 +8,9 @@ import { buildPageMetadata } from "@/config/seo"
 import { messages } from "@/config/messages"
 
 import "./globals.css"
+
+/** Click-to-comment toolbar for Claude. Imported this way because a plain import ships 445 KB to production. */
+const Agentation = process.env.NODE_ENV === "development" ? dynamic(() => import("agentation").then((m) => m.Agentation)) : null
 
 const inter = Inter({
   subsets: ["latin"],
@@ -74,6 +78,7 @@ export default function RootLayout({
         <AppProviders>{children}</AppProviders>
         <Analytics />
         <AuthEventTracker />
+        {Agentation ? <Agentation endpoint="http://localhost:4747" /> : null}
       </body>
     </html>
   )

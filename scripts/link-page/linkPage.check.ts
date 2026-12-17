@@ -52,8 +52,10 @@ async function main() {
   assert.equal(upgradeDraft({ name: "A", bio: "", theme: "paper" as never, photo: false, links: [] }).photoUrl, "")
 
   const head = `<html><head><title>Rishab &amp; Co</title><link rel="icon" href="/f.ico"><link rel="apple-touch-icon" sizes="180x180" href="/apple.png"></head>`
-  assert.deepEqual(parseHead(head, "https://r.design/work"), { title: "Rishab & Co", icon: "https://r.design/apple.png" })
-  assert.deepEqual(parseHead(`<meta property="og:site_name" content="Studio">`, "https://s.io/"), { title: "Studio", icon: "https://s.io/favicon.ico" })
+  assert.deepEqual(parseHead(head, "https://r.design/work"), { title: "Rishab & Co", icon: "https://r.design/apple.png", image: null })
+  assert.deepEqual(parseHead(`<meta property="og:site_name" content="Studio">`, "https://s.io/"), { title: "Studio", icon: "https://s.io/favicon.ico", image: null })
+  assert.equal(parseHead(`<meta property="og:image" content="/share.png?a=1&amp;b=2">`, "https://s.io/work").image, "https://s.io/share.png?a=1&b=2")
+  assert.equal(parseHead(`<meta property="og:image" content="http://s.io/share.png">`, "https://s.io/").image, null)
   assert.equal(parseHead("<title>x</title>", "http://plain.io/").icon, null)
 
   for (const blocked of ["http://127.0.0.1/", "http://10.0.0.5/", "http://169.254.169.254/latest", "http://[::1]/", "http://192.168.1.1/", "https://a.co:8443/", "http://localhost/", "file:///etc/passwd"]) {

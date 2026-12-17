@@ -17,7 +17,7 @@ import { FREE_TOOLS } from "@/features/tools/catalog"
 import { ROUTES } from "@/lib/constants/routes"
 
 /** The hero cycles through a spread of looks: light and dark, serif and grotesque, quiet and loud. */
-const HERO_LOOKS = ["ledger", "terminal", "studio", "chalk", "nocturne", "campaign", "chambers", "fresh-start"]
+const HERO_LOOKS = ["paper-trail", "night-shift", "driftglass", "slow-sunday", "true-north", "zero-g", "silver-hour", "soft-signal"]
 
 /** A quiet strip pointing at the free tools, for visitors not ready to upload. */
 function ToolsStrip() {

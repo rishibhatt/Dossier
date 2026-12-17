@@ -105,7 +105,7 @@ export function Media({ src, alt, ratio = "16 / 10", parallax }: { src: string; 
   return (
     <figure className="pf-media" style={{ aspectRatio: ratio }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt={alt} loading="lazy" decoding="async" {...(parallax ? { "data-pf-parallax": "" } : {})} />
+      <img src={src} alt={alt} loading="lazy" decoding="async" referrerPolicy="no-referrer" {...(parallax ? { "data-pf-parallax": "" } : {})} />
     </figure>
   )
 }

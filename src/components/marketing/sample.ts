@@ -39,7 +39,7 @@ export const SAMPLE_PERSON: SamplePerson = {
   ],
   skills: ["Tally Prime", "SAP FICO", "GST filing", "Excel"],
   credential: "CA Inter, 2018",
-  template: "ledger",
+  template: "paper-trail",
 }
 
 export const SAMPLE_PEOPLE: readonly SamplePerson[] = [
@@ -57,7 +57,7 @@ export const SAMPLE_PEOPLE: readonly SamplePerson[] = [
     ],
     skills: ["TypeScript", "Go", "Postgres", "Figma"],
     credential: "B.Tech CSE, 2026",
-    template: "fresh-start",
+    template: "night-shift",
   },
   {
     id: "sana",
@@ -72,7 +72,7 @@ export const SAMPLE_PEOPLE: readonly SamplePerson[] = [
     ],
     skills: ["Lesson design", "Canva", "Google Classroom", "Hindi, English, Urdu"],
     credential: "B.Ed, 2017",
-    template: "chalk",
+    template: "soft-signal",
   },
   {
     id: "dev",
@@ -87,6 +87,6 @@ export const SAMPLE_PEOPLE: readonly SamplePerson[] = [
     ],
     skills: ["Figma", "Prototyping", "User interviews", "Webflow"],
     credential: "B.Des, 2019",
-    template: "studio",
+    template: "driftglass",
   },
 ] as const

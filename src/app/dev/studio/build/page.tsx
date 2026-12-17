@@ -12,7 +12,7 @@ const SCRIPT: [number, BuildStage, BuildPreview][] = [
   [300, "stream_started", {}],
   [1500, "pdf_text_extracted", { name: "Maya Lindqvist", title: "Programme Lead", sections: ["hero", "about", "experience", "projects", "skills", "education", "contact"], counts: { roles: 4, projects: 3, skills: 12, education: 2 } }],
   [5000, "llm_extract_done", { title: "Programme Lead, public sector delivery", counts: { roles: 4, projects: 3, skills: 14, education: 2 }, source: "ai" }],
-  [7000, "layout_done", { template: { id: "ledger", name: "Ledger", display: "IBM Plex Serif", bg: "#f6f1e7", text: "#1c1a17", accent: "#9a3412" } }],
+  [7000, "layout_done", { template: { id: "true-north", name: "True North", display: "Archivo", bg: "#1B45C9", text: "#FFFFFF", accent: "#FFD84A" } }],
   [8500, "response_done", {}],
 ]
 

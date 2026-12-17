@@ -8,7 +8,7 @@ import type { DesignConfig } from "@/types/designEngine"
 
 const SERIF = new Set([
   "Source Serif 4", "IBM Plex Serif", "Literata", "Newsreader", "Vollkorn", "Spectral", "Crimson Pro",
-  "Playfair Display", "Cormorant Garamond",
+  "Playfair Display", "Cormorant Garamond", "Zilla Slab", "Bodoni Moda",
 ])
 const MONO = new Set(["JetBrains Mono", "IBM Plex Mono", "Fira Code", "Source Code Pro", "DM Mono"])
 
@@ -136,5 +136,6 @@ export function portfolioDataAttrs(config: DesignConfig): Record<string, string>
     "data-pf-mode": isLight(config.tokens.colors.bg) ? "light" : "dark",
     "data-pf-bg": config.layout.backgroundType === "BRUTALIST_RAW" ? "grid" : "flat",
     "data-pf-dir": config.meta.direction,
+    "data-pf-theme": config.meta.templateId ?? "",
   }
 }

@@ -1,5 +1,6 @@
 import "server-only"
 
+import { boldestWeight } from "@/lib/design/googleFonts"
 import { TEMPLATES } from "@/lib/design/templates"
 
 /** One look the design engine can set, described the way a type specimen describes a face. */
@@ -60,7 +61,7 @@ export function getSpecimens(): Specimen[] {
  * characters in `text`, so a showing costs a few kilobytes per face rather than a full family.
  */
 export function specimenFontsHref(specimens: readonly Specimen[], text: string): string {
-  const families = [...new Set(specimens.map((s) => s.display))].map((f) => `family=${f.replace(/\s+/g, "+")}:wght@700`)
+  const families = [...new Set(specimens.map((s) => s.display))].map((f) => `family=${f.replace(/\s+/g, "+")}:wght@${boldestWeight(f)}`)
   const glyphs = [...new Set(text.replace(/\s+/g, ""))].sort().join("")
   return `https://fonts.googleapis.com/css2?${families.join("&")}&text=${encodeURIComponent(glyphs + " ")}&display=swap`
 }

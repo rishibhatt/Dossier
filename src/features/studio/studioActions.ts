@@ -7,6 +7,7 @@ import { useStudioStatus } from "@/features/studio/studioStatus"
 import { describeApiError } from "@/lib/api/clientErrors"
 import type { PlanId } from "@/lib/billing/plans"
 import { ROUTES } from "@/lib/constants/routes"
+import { getTemplate } from "@/lib/design/templates"
 import { saveEditorDraft } from "@/lib/portfolio/editorPersistence"
 import { ensurePortfolioMeta } from "@/lib/portfolio/ensurePortfolioMeta"
 import { currentSession } from "@/features/studio/siteSession"
@@ -237,7 +238,9 @@ export async function changeDesign(nav: Nav, opts: { templateId?: string; shuffl
   ui.setBusy("design", true)
   ui.setPendingTemplate(opts.templateId ?? null)
 
-  const templateId = opts.templateId ?? designConfig.meta.templateId
+  // A site saved with a retired look has no template to reroll: leave the id out and the server picks one by direction.
+  const current = designConfig.meta.templateId
+  const templateId = opts.templateId ?? (current && getTemplate(current) ? current : undefined)
   const seed = generationVariation + 1
   try {
     const { res, body } = await postJson("/api/regenerate-design", {

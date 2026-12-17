@@ -141,6 +141,7 @@
 
   /* Ruled cells: a grid whose gaps are hairlines. */
   .sp-cells {
+    font-synthesis: none;
     display: grid;
     gap: 1px;
     background: var(--site-rule);

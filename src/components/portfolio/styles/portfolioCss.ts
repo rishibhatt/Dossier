@@ -260,6 +260,22 @@ export const PORTFOLIO_CSS = String.raw`
 .pf-figure{margin:0}
 .pf-shot{overflow:hidden;aspect-ratio:4/3;border-radius:calc(var(--de-radius) * .75);background:var(--de-bg2)}
 .pf-shot img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.22,1,.36,1)}
+.pf-shot__open{display:block;height:100%;cursor:zoom-in}
+.pf-shot__open:focus-visible{outline-offset:-4px}
+.pf-media[hidden]{display:none}
+.pf-viewer{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:4.5rem 1rem 5rem;border:0;background:rgb(8 9 11 / .94);color:#f6f6f4;touch-action:pan-y}
+.pf-viewer figure{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.9rem;height:100%;margin:0;pointer-events:none}
+.pf-viewer img{min-height:0;max-width:100%;max-height:100%;object-fit:contain}
+.pf-viewer figcaption{flex:none;max-width:60ch;font-size:.9375rem;text-align:center}
+.pf-viewer button{position:absolute;bottom:1rem;left:50%;display:grid;place-items:center;min-width:2.75rem;height:2.75rem;padding-inline:.9rem;border:1px solid rgb(255 255 255 / .4);border-radius:999px;background:none;color:inherit;font:inherit;font-size:.9375rem;cursor:pointer}
+.pf-viewer button[hidden]{display:none}
+.pf-viewer button:hover{background:#f6f6f4;color:#08090b}
+.pf-viewer :focus-visible{outline-color:#fff}
+.pf-viewer [data-go="0"]{left:auto;right:1rem;top:1rem;bottom:auto}
+.pf-viewer [data-go="-1"]{translate:-3.25rem 0}
+.pf-viewer [data-go="1"]{translate:.5rem 0}
+@media (prefers-reduced-motion:no-preference){.pf-viewer[open] figure{animation:pf-view .35s cubic-bezier(.22,1,.36,1)}}
+@keyframes pf-view{from{opacity:0;transform:scale(.96)}}
 .pf-shot--natural{aspect-ratio:auto}
 .pf-shot--natural img{height:auto}
 .pf-figure:hover .pf-shot img{transform:scale(1.025)}

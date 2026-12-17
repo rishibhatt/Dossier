@@ -2,6 +2,7 @@ import JSZip from "jszip"
 import { createElement } from "react"
 
 import { PortfolioPage } from "@/components/portfolio/page/PortfolioPage"
+import { themeFor } from "@/components/portfolio/themes"
 import { PORTFOLIO_CSS } from "@/components/portfolio/styles/portfolioCss"
 import { googleFontsHref } from "@/lib/design/googleFonts"
 import type { DesignConfig } from "@/types/designEngine"
@@ -100,7 +101,7 @@ ${body}
 `
 
   zip.file("index.html", html)
-  zip.file("styles.css", `html,body{margin:0;background:${cfg.tokens.colors.bg};overflow-x:clip}\nhtml{scroll-behavior:smooth}\n@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}\n${PORTFOLIO_CSS.trim()}\n`)
+  zip.file("styles.css", `html,body{margin:0;background:${cfg.tokens.colors.bg};overflow-x:clip}\nhtml{scroll-behavior:smooth}\n@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}\n${PORTFOLIO_CSS.trim()}\n${themeFor(cfg.meta.templateId)?.css.trim() ?? ""}\n`)
   zip.file("README.md", readme(title))
   zip.file("data/portfolio.json", JSON.stringify(input.document, null, 2))
   return zip.generateAsync({ type: "blob" })

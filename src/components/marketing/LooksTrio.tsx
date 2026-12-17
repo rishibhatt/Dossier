@@ -7,7 +7,7 @@ import type { Specimen } from "@/components/marketing/specimens"
 import { ROUTES } from "@/lib/constants/routes"
 
 /** Three looks as far apart as the engine goes: a light serif, a dark grotesque, a loud display face. */
-const TRIO = ["ledger", "nocturne", "campaign"]
+const TRIO = ["slow-sunday", "night-shift", "big-noise"]
 
 /**
  * Home section for the website looks: the same sample resume set in three contrasting looks, so the point

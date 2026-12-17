@@ -20,7 +20,7 @@ export async function refineDesignFromPrompt(input: {
   const userType = inferUserType(input.portfolioData)
   const msg = input.message.toLowerCase()
 
-  // "use the Ledger look" / "switch to chalkboard template": cheap, deterministic template switch.
+  // "use the Paper Trail look" / "switch to night shift": cheap, deterministic template switch.
   const named = TEMPLATES.find((t) => {
     const names = [t.name.toLowerCase(), t.id]
     return names.some((n) => new RegExp(`\\b${n.replace(/[^a-z0-9 -]/g, "")}\\b`).test(msg))

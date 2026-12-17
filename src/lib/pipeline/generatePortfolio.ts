@@ -37,6 +37,7 @@ import type { Mode } from "@/lib/llm/types"
 import { readResume, type ResumeData } from "@/lib/pdf/extractSections"
 import { parsePdfFromBuffer } from "@/lib/pdf/parsePdf"
 import { createEmptySection } from "@/lib/portfolio/createEmptySection"
+import { withProjectCovers } from "@/lib/portfolio/projectCovers"
 import { guessProfession, GROUP_MEDIA_SECTION, portfolioGroup } from "@/lib/portfolio/professions"
 import { parsedFromStructured, type ParsedResume, type ProfessionCluster } from "@/lib/parseResume"
 import type { BuildPreview, BuildStage } from "@/types/buildStream"
@@ -241,6 +242,7 @@ export async function executePortfolioPipeline(
       ...(guess.sure ? {} : { professionAsk: true }),
     },
   }
+  document = await withProjectCovers(document)
   emit("llm_extract_done", { ...previewOf(document), source })
 
   const parsedResume = applyBrief(parsedFromStructured(data, cleanedText), category, brief)

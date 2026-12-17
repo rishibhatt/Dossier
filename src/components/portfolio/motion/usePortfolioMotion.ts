@@ -5,6 +5,9 @@ import gsap from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
 import type { RefObject } from "react"
 
+import { enhance } from "@/components/portfolio/themes/enhance"
+import { THEME_MOTION, sharedMotion } from "@/components/portfolio/themes/motion"
+
 gsap.registerPlugin(useGSAP, ScrollTrigger)
 
 const EASE = "expo.out"
@@ -17,7 +20,8 @@ const FROM: Record<string, gsap.TweenVars> = {
 }
 const TO: Record<string, gsap.TweenVars> = {
   rise: { autoAlpha: 1, y: 0 },
-  clip: { clipPath: "inset(0% 0% 0% 0%)", y: 0 },
+  // past the box, so descenders of tight headings are not cut once it has opened
+  clip: { clipPath: "inset(-20% -5% -30% -5%)", y: 0 },
   wipe: { clipPath: "inset(0% 0% 0% 0%)" },
 }
 
@@ -96,6 +100,7 @@ export function usePortfolioMotion(rootRef: RefObject<HTMLElement | null>, { dis
       const sig = root.dataset.pfMotion ?? "rise"
       const tier = root.dataset.pfTier ?? "expressive"
       const calm = tier === "calm"
+      const plain = enhance(root)
       const mm = gsap.matchMedia()
       mm.add("(prefers-reduced-motion: no-preference)", (gctx) => {
         const q = <E extends Element>(s: string) => Array.from(root.querySelectorAll<E>(s))
@@ -138,6 +143,10 @@ export function usePortfolioMotion(rootRef: RefObject<HTMLElement | null>, { dis
           })
         )
 
+        sharedMotion(root, scrollerFor(root))
+        const themed = THEME_MOTION[root.dataset.pfTheme ?? ""]
+        if (themed) cleanups.push(themed(root, scrollerFor(root), onceVisible))
+
         // numbers count up once
         cleanups.push(onceVisible(q("[data-pf-count]"), (el) => gctx.add(() => countUp(el))))
 
@@ -174,7 +183,10 @@ export function usePortfolioMotion(rootRef: RefObject<HTMLElement | null>, { dis
           ScrollTrigger.refresh()
         })
       }
-      return () => mm.revert()
+      return () => {
+        plain()
+        mm.revert()
+      }
     },
     { scope: rootRef, dependencies: [disabled, key], revertOnUpdate: true }
   )

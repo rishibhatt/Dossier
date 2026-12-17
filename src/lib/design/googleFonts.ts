@@ -57,7 +57,7 @@ const WEIGHTS: Record<string, string> = {
   Spectral: "400;500;600;700;800",
   "Crimson Pro": "400;500;600;700;800",
   Lexend: "400;500;600;700;800",
-  // profession templates (lib/design/templates/professionSpecs.ts)
+  // profession templates (older looks, still used by saved sites)
   "Instrument Serif": "400",
   "Instrument Sans": "400;500;600;700",
   Fraunces: "400;500;600;700;800",
@@ -66,6 +66,10 @@ const WEIGHTS: Record<string, string> = {
   "Bodoni Moda": "400;500;600;700;800;900",
   Unbounded: "400;500;600;700;800",
   Geist: "400;500;600;700;800",
+  // signature templates (lib/design/templates/specs.ts)
+  "Zilla Slab": "400;500;600;700",
+  Anton: "400",
+  "Bagel Fat One": "400",
 }
 
 const FALLBACK_WEIGHTS = "400;700"
@@ -73,6 +77,11 @@ const FALLBACK_WEIGHTS = "400;700"
 export function googleFontFamilyParam(family: string): string {
   const w = WEIGHTS[family] ?? FALLBACK_WEIGHTS
   return `${family.replace(/\s+/g, "+")}:wght@${w}`
+}
+
+/** The boldest weight up to `max` the family ships; asking for one it lacks makes the whole request fail. */
+export function boldestWeight(family: string, max = 700): number {
+  return Math.max(...(WEIGHTS[family] ?? FALLBACK_WEIGHTS).split(";").map(Number).filter((w) => w <= max))
 }
 
 export function googleFontsHref(families: readonly string[]): string {
