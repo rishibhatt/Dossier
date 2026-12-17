@@ -35,7 +35,7 @@ function InvitePrompt() {
   }
 
   return (
-    <div className="border border-[var(--site-rule-strong)] p-3 [border-radius:4px]">
+    <div className="rounded-2xl bg-black/[0.04] p-4">
       <p className="flex items-start gap-2 text-sm">
         <Gift className="mt-0.5 size-4 shrink-0 text-[var(--site-accent-ink)]" aria-hidden />
         <span>
@@ -92,33 +92,25 @@ export function PublishDialog() {
 
   return (
     <Dialog open={open && Boolean(full)} onOpenChange={(o) => (setOpen(o), o || (setCopied(false), setCardFailed(false)))}>
-      <DialogContent className="site !min-h-0 overflow-y-auto overscroll-contain !bg-white p-4 text-[var(--site-ink)] sm:p-6 sm:max-w-[min(100%,32rem)]">
-        <div className="flex items-start gap-3 pr-8">
-          <span className="grid size-11 shrink-0 place-items-center rounded-[4px] bg-[var(--site-ink)] text-[var(--site-paper)]" aria-hidden>
-            <Check className="size-5" strokeWidth={3} />
-          </span>
-          <div>
-            <DialogTitle className="text-xl font-bold tracking-[-0.02em]" style={{ fontFamily: "var(--site-display)" }}>
-              Your page is live
-            </DialogTitle>
-            <DialogDescription className="mt-1 text-sm text-[var(--site-ink-2)]">
-              Anyone with the link can open it. Publish again after edits and the link stays the same.
-            </DialogDescription>
-          </div>
+      <DialogContent className="site !min-h-0 overflow-y-auto overscroll-contain !bg-white p-6 text-[var(--site-ink)] sm:p-8 sm:max-w-[min(100%,32rem)]">
+        <div className="pr-8">
+          <DialogTitle className="text-[2.25rem] font-semibold leading-[1] tracking-[-0.045em]" style={{ fontFamily: "var(--site-display)" }}>
+            Your site is live
+          </DialogTitle>
+          <DialogDescription className="mt-3 text-base text-[var(--site-ink-2)]">Anyone with the link can open it. Update it any time and the link stays the same.</DialogDescription>
         </div>
 
         {slug && !cardFailed ? (
-          <figure className="overflow-hidden border border-[var(--site-rule)] [border-radius:4px]">
+          <figure className="overflow-hidden rounded-3xl bg-[var(--site-paper-deep)]">
             {/* The real share card (same image LinkedIn, WhatsApp and X show), so they see their work as others will. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={`/og/site/${encodeURIComponent(slug)}`} alt="" width={1200} height={630} className="block aspect-[1200/630] w-full bg-[var(--site-sheet)] object-cover" onError={() => setCardFailed(true)} />
-            <figcaption className="sp-data border-t border-[var(--site-rule)] px-3 py-2">How your link looks when you share it</figcaption>
+            <figcaption className="px-5 py-3 text-[0.9375rem] text-[var(--site-ink-2)]">How your link looks when you share it</figcaption>
           </figure>
         ) : null}
 
-        <div className="border border-[var(--site-rule)] bg-[var(--site-sheet)] p-3 [border-radius:4px]">
-          <p className="sp-data">Your link</p>
-          <p className="site-mono mt-1 break-all text-sm">{full.replace(/^https?:\/\//, "")}</p>
+        <div className="rounded-3xl bg-[var(--site-paper-deep)] px-5 py-4">
+          <p className="break-all text-lg font-semibold">{full.replace(/^https?:\/\//, "")}</p>
         </div>
 
         <div className="flex flex-col gap-2 sm:flex-row">
@@ -142,15 +134,15 @@ export function PublishDialog() {
           <NameLink url={full} slug={slug} fullName={facts.name} onClaimed={(path) => useStudioUiStore.getState().setPublished({ path, slug, indexable })} />
         ) : null}
 
-        <section aria-labelledby="share-h" className="border-t border-[var(--site-rule)] pt-4">
-          <h3 id="share-h" className="mb-3 text-base font-bold tracking-[-0.01em]" style={{ fontFamily: "var(--site-display)" }}>
+        <section aria-labelledby="share-h" className="pt-4">
+          <h3 id="share-h" className="mb-4 text-2xl font-semibold tracking-[-0.03em]" style={{ fontFamily: "var(--site-display)" }}>
             Put it where recruiters look
           </h3>
           <ShareSteps url={full} source="publish_dialog" facts={facts} />
         </section>
 
         {summary.signedIn && slug ? (
-          <div className="grid gap-4 border-t border-[var(--site-rule)] pt-4">
+          <div className="grid gap-4 pt-4">
             <GalleryOptIn slug={slug} source="publish_dialog" />
             <HeardFrom />
           </div>

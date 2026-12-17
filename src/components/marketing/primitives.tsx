@@ -1,6 +1,6 @@
 import Link from "next/link"
-import { ArrowRight } from "lucide-react"
 
+import { MotionIcon, type MotionIconName } from "@/components/marketing/MotionIcon"
 import { cn } from "@/lib/utils"
 
 /* ------------------------------------------------------------------ */
@@ -61,27 +61,55 @@ if (typeof document !== "undefined") {
     }
     document.addEventListener("pointerover", handle, { passive: true })
     document.addEventListener("pointerout", handle, { passive: true })
+    // A light tick on phones that can (Android). iOS Safari has no vibration API.
+    document.addEventListener("click", (e) => e.target instanceof Element && e.target.closest(".site-btn, .dx-btn") && navigator.vibrate?.(8))
+    // Large buttons lean toward the pointer and spring back (after DesignBookmark "Magnetic button").
+    let held: HTMLElement | null = null
+    const drop = () => {
+      held?.style.removeProperty("--lean-x")
+      held?.style.removeProperty("--lean-y")
+      held = null
+    }
+    document.addEventListener(
+      "pointermove",
+      (e) => {
+        if (e.pointerType === "touch") return
+        const btn = e.target instanceof Element ? e.target.closest<HTMLElement>(".site-btn-lg") : null
+        if (btn !== held) drop()
+        if (!btn) return
+        held = btn
+        const r = btn.getBoundingClientRect()
+        btn.style.setProperty("--lean-x", `${((e.clientX - r.left - r.width / 2) * 0.14).toFixed(1)}px`)
+        btn.style.setProperty("--lean-y", `${((e.clientY - r.top - r.height / 2) * 0.3).toFixed(1)}px`)
+      },
+      { passive: true }
+    )
   }
 }
 
-/** Label with a duplicate under it. On hover the first slides out and the second slides in (CSS only). */
+/** Letters roll up one after another on hover while a second set follows (after Fancy Components "Letter Swap"). */
 export function BtnLabel({ children }: { children: React.ReactNode }) {
+  if (typeof children !== "string" && !Array.isArray(children)) return <span className="site-btn-label">{children}</span>
+  const text = Array.isArray(children) ? children.join("") : children
   return (
     <span className="site-btn-label">
-      <span className="site-btn-roll">{children}</span>
-      <span className="site-btn-roll site-btn-roll-b" aria-hidden>
-        {children}
+      <span className="sr-only">{text}</span>
+      <span aria-hidden>
+        {[...text].map((ch, i) => (
+          <span key={i} className="site-btn-ch" data-ch={ch} style={{ "--i": i } as React.CSSProperties}>
+            {ch}
+          </span>
+        ))}
       </span>
     </span>
   )
 }
 
-/** Arrow in a small chip. On hover the arrow leaves right and a second one arrives from the left. */
-export function BtnArrow() {
+/** The coloured disc at the end of a button. On hover its colour floods the whole button. */
+export function BtnArrow({ icon = "arrow" }: { icon?: MotionIconName }) {
   return (
-    <span className="site-btn-arrow" aria-hidden>
-      <ArrowRight className="site-btn-arrow-a" strokeWidth={2.25} />
-      <ArrowRight className="site-btn-arrow-b" strokeWidth={2.25} />
+    <span className="site-btn-chip" aria-hidden>
+      <MotionIcon name={icon} />
     </span>
   )
 }

@@ -13,6 +13,8 @@ export type PortfolioGenerationContext = {
   llmMode?: Mode
   /** "Let Dossier choose": template pick ignores portfolioStylePreset bias. */
   autoStyle?: boolean
+  /** The look the person tapped. Wins over every other signal. */
+  templateId?: string
 }
 
 export const DEFAULT_GENERATION_CONTEXT: PortfolioGenerationContext = {

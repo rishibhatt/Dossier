@@ -2,8 +2,10 @@ import JSZip from "jszip"
 import { createElement } from "react"
 
 import { PortfolioPage } from "@/components/portfolio/page/PortfolioPage"
+import { themeFor } from "@/components/portfolio/themes"
 import { PORTFOLIO_CSS } from "@/components/portfolio/styles/portfolioCss"
 import { googleFontsHref } from "@/lib/design/googleFonts"
+import { mapPictures } from "@/lib/portfolio/media"
 import type { DesignConfig } from "@/types/designEngine"
 import type { PortfolioDocument } from "@/types/dossier"
 
@@ -25,23 +27,16 @@ const EXT: Record<string, string> = { "image/png": "png", "image/jpeg": "jpg", "
 /** Move inline data: images into assets/ so the site is plain files. Returns the rewritten document. */
 function extractAssets(doc: PortfolioDocument, zip: JSZip): PortfolioDocument {
   let n = 0
-  const take = (src: string | null | undefined): string | null | undefined => {
-    const m = src?.match(/^data:([\w/+.-]+);base64,(.+)$/)
+  const take = (src: string): string => {
+    const m = src.match(/^data:([\w/+.-]+);base64,(.+)$/)
     if (!m) return src
     const ext = EXT[m[1]!]
-    if (!ext) return null
+    if (!ext) return ""
     const path = `assets/image-${++n}.${ext}`
     zip.file(path, m[2]!, { base64: true })
     return path
   }
-  return {
-    ...doc,
-    sections: doc.sections.map((s) => {
-      if (s.type === "hero") return { ...s, data: { ...s.data, imageUrl: take(s.data.imageUrl) } }
-      if (s.type === "projects") return { ...s, data: { items: s.data.items.map((p) => ({ ...p, imageUrl: take(p.imageUrl) })) } }
-      return s
-    }),
-  }
+  return mapPictures(doc, take)
 }
 
 function readme(title: string) {
@@ -100,7 +95,7 @@ ${body}
 `
 
   zip.file("index.html", html)
-  zip.file("styles.css", `html,body{margin:0;background:${cfg.tokens.colors.bg};overflow-x:clip}\nhtml{scroll-behavior:smooth}\n@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}\n${PORTFOLIO_CSS.trim()}\n`)
+  zip.file("styles.css", `html,body{margin:0;background:${cfg.tokens.colors.bg};overflow-x:clip}\nhtml{scroll-behavior:smooth}\n@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}\n${PORTFOLIO_CSS.trim()}\n${themeFor(cfg.meta.templateId)?.css.trim() ?? ""}\n`)
   zip.file("README.md", readme(title))
   zip.file("data/portfolio.json", JSON.stringify(input.document, null, 2))
   return zip.generateAsync({ type: "blob" })

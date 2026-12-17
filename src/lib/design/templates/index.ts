@@ -4,6 +4,7 @@ export {
   DEFAULT_TEMPLATE_ID,
   buildConfigForDirection,
   buildConfigFromTemplate,
+  colorsFromPalette,
   templatesForDirection,
   getTemplateSpec,
   orderSectionsForTemplate,

@@ -39,7 +39,7 @@ const BODY: Block[] = [
 export default function RefundPolicyPage() {
   return (
     <>
-      <PageHead running={["Legal", "Refunds"]} title="Refund and cancellation policy" lead={<p>One-time payments, no auto-renewal, and a full refund within 7 days.</p>} />
+      <PageHead title="Refund and cancellation policy" lead={<p>One-time payments, no auto-renewal, and a full refund within 7 days.</p>} />
       <section className="site-wrap pb-20">
         <Prose blocks={BODY} />
       </section>

@@ -36,7 +36,7 @@ export function LinkedInComposer({ url, facts, onPost }: { url: string; facts: S
   }
 
   return (
-    <div className="mt-2.5 grid gap-2.5 border border-[var(--site-rule-strong)] bg-[var(--site-sheet)] p-2.5 [border-radius:4px] @[18rem]:p-3">
+    <div className="mt-2.5 grid gap-2.5 rounded-2xl bg-black/[0.04] p-4 @[18rem]:p-3">
       <div role="radiogroup" aria-label="Kind of post" className="flex flex-wrap gap-1.5">
         {TONES.map((t) => (
           <button
@@ -45,7 +45,7 @@ export function LinkedInComposer({ url, facts, onPost }: { url: string; facts: S
             role="radio"
             aria-checked={tone === t.id}
             onClick={() => pickTone(t.id)}
-            className="inline-flex min-h-9 items-center border px-3 text-xs font-medium transition-colors [border-radius:4px] aria-checked:border-[var(--site-ink)] aria-checked:bg-[var(--site-ink)] aria-checked:text-[var(--site-paper)] aria-[checked=false]:border-[var(--site-rule-strong)] aria-[checked=false]:hover:border-[var(--site-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--site-accent-ink)]"
+            className="inline-flex min-h-10 items-center rounded-full border px-4 text-sm font-medium transition-colors aria-checked:border-[var(--site-ink)] aria-checked:bg-[var(--site-ink)] aria-checked:text-[var(--site-paper)] aria-[checked=false]:border-[var(--site-rule-strong)] aria-[checked=false]:hover:border-[var(--site-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--site-accent-ink)]"
           >
             {t.label}
           </button>

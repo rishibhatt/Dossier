@@ -1,12 +1,12 @@
 import { create } from "zustand"
 
 /** Tool panels. `add` is the section gallery; it lives in the same panel host as the others. */
-export type StudioPanelId = "content" | "design" | "ai" | "share" | "add"
+export type StudioPanelId = "content" | "design" | "share" | "add"
 
 /** Phone bottom sheet snap: peek shows the tabs, half splits with the canvas, full owns the screen. */
 export type SheetSnap = "closed" | "peek" | "half" | "full"
 
-type Busy = { publish: boolean; export: boolean; design: boolean; ai: boolean }
+type Busy = { publish: boolean; export: boolean; design: boolean }
 
 type StudioUiState = {
   panel: StudioPanelId
@@ -61,7 +61,7 @@ const initial = {
   publishedSlug: null as string | null,
   publishedIndexable: false,
   savedAt: null as number | null,
-  busy: { publish: false, export: false, design: false, ai: false },
+  busy: { publish: false, export: false, design: false },
 }
 
 export const useStudioUiStore = create<StudioUiState>((set) => ({

@@ -1,16 +1,18 @@
 "use client"
 
 import { useRouter } from "next/navigation"
-import { Globe, Layers, Loader2, Palette, Plus } from "lucide-react"
+import { Loader2 } from "lucide-react"
+
+import { MotionIcon, type MotionIconName } from "@/components/marketing/MotionIcon"
 
 import { publish } from "@/features/studio/studioActions"
 import { useStudioStatus } from "@/features/studio/studioStatus"
 import { useStudioUiStore, type StudioPanelId } from "@/store/useStudioUiStore"
 
-const TOOLS: { id: StudioPanelId; label: string; Icon: typeof Layers }[] = [
-  { id: "content", label: "Edit", Icon: Layers },
-  { id: "design", label: "Design", Icon: Palette },
-  { id: "add", label: "Add", Icon: Plus },
+const TOOLS: { id: StudioPanelId; label: string; icon: MotionIconName }[] = [
+  { id: "content", label: "Edit", icon: "pen" },
+  { id: "design", label: "Design", icon: "palette" },
+  { id: "add", label: "Add", icon: "plus" },
 ]
 
 /**
@@ -30,7 +32,7 @@ export function ActionBar() {
 
   return (
     <nav aria-label="Studio actions" className="ws-actionbar">
-      {TOOLS.map(({ id, label, Icon }) => {
+      {TOOLS.map(({ id, label, icon }) => {
         const on = open && panel === id
         return (
           <button
@@ -39,13 +41,13 @@ export function ActionBar() {
             aria-pressed={on}
             onClick={() => (on ? setSnap("closed") : openTool(id, id === "add" ? "full" : undefined))}
           >
-            <Icon className="size-[1.125rem]" aria-hidden />
+            <MotionIcon name={icon} className="size-[1.125rem]" />
             <span>{label}</span>
           </button>
         )
       })}
       <button type="button" className="ws-actionbar-ink" disabled={publishing} onClick={() => void publish(router)}>
-        {publishing ? <Loader2 className="size-[1.125rem] animate-spin motion-reduce:animate-none" aria-hidden /> : <Globe className="size-[1.125rem]" aria-hidden />}
+        {publishing ? <Loader2 className="size-[1.125rem] animate-spin motion-reduce:animate-none" aria-hidden /> : <MotionIcon name="globe" className="size-[1.125rem]" />}
         <span>{published ? "Update" : "Publish"}</span>
         {published && waiting ? <span className="ws-pending-dot" aria-label="Changes not live yet" /> : null}
       </button>

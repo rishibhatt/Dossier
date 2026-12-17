@@ -38,7 +38,7 @@ export default async function AdminAudit() {
     <div className="grid gap-5">
       <PageHead title="Audit log">Every change made from this console, newest first. Last 100. Times in UTC.</PageHead>
       {rows.length ? (
-        <ol className="overflow-hidden rounded-[2px] border border-[var(--site-rule-strong)] bg-[var(--site-sheet)]">
+        <ol className="overflow-hidden rounded-lg border border-[var(--site-rule-strong)] bg-[var(--site-sheet)]">
           {rows.map((r) => {
             const d = (r.details && typeof r.details === "object" && !Array.isArray(r.details) ? r.details : {}) as D
             return (
@@ -61,7 +61,7 @@ export default async function AdminAudit() {
           })}
         </ol>
       ) : (
-        <p className="rounded-[2px] border border-dashed border-[var(--site-rule-strong)] px-4 py-10 text-center text-sm text-[var(--site-ink-2)]">No changes yet.</p>
+        <p className="rounded-lg border border-dashed border-[var(--site-rule-strong)] px-4 py-10 text-center text-sm text-[var(--site-ink-2)]">No changes yet.</p>
       )}
     </div>
   )

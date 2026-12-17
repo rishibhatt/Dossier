@@ -6,6 +6,7 @@ import { toast } from "sonner"
 import { restoreSnapshot, takeSnapshot, useStudioStatus } from "@/features/studio/studioStatus"
 import { ALL_SECTION_TYPES, sectionLabel } from "@/features/studio/sectionCatalog"
 import { resolveVariant, VARIANT_IDS } from "@/components/portfolio/sections/registry"
+import { themedVariantIds } from "@/components/portfolio/themes"
 import { createEmptySection } from "@/lib/portfolio/createEmptySection"
 import { templateVariant } from "@/lib/portfolio/pairSections"
 import { useDossierStore } from "@/store/useDossierStore"
@@ -15,7 +16,8 @@ import type { PortfolioSection, PortfolioSectionType } from "@/types/dossier"
 
 type DataOf<T extends PortfolioSectionType> = Extract<PortfolioSection, { type: T }>["data"]
 
-const pool = (type: PortfolioSectionType): readonly string[] => VARIANT_IDS[type] ?? []
+const pool = (type: PortfolioSectionType): readonly string[] =>
+  themedVariantIds(type, VARIANT_IDS[type] ?? [], usePortfolioStore.getState().designConfig?.meta.templateId)
 
 /** The variant a new section of this type gets in the current template. */
 export function firstVariant(type: PortfolioSectionType): string {

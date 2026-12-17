@@ -8,7 +8,7 @@ import { getInbox } from "@/lib/admin/data"
 import { adminSignOutAction, sendTestEmailsAction } from "../actions"
 import { AdminNav } from "./AdminNav"
 
-const util = "flex min-h-10 w-full items-center gap-2.5 rounded-[3px] px-2.5 text-sm text-[var(--site-ink-2)] transition-colors hover:bg-[var(--site-paper-deep)] hover:text-[var(--site-ink)]"
+const util = "flex min-h-10 w-full items-center gap-2.5 rounded-xl px-2.5 text-sm text-[var(--site-ink-2)] transition-colors hover:bg-[var(--site-paper-deep)] hover:text-[var(--site-ink)]"
 
 /** Every console page passes through here: signed in, on the admin list, and past the authenticator code. */
 export default async function ConsoleLayout({ children }: { children: React.ReactNode }) {
@@ -21,7 +21,7 @@ export default async function ConsoleLayout({ children }: { children: React.Reac
         <div className="flex items-center justify-between gap-3 px-4 pt-3 lg:px-5 lg:pt-5">
           <div className="flex items-center gap-2.5">
             <Logo />
-            <span className="sp-data rounded-[2px] border border-[var(--site-ink)] px-1.5 py-0.5">Admin</span>
+            <span className="sp-data rounded-lg border border-[var(--site-ink)] px-1.5 py-0.5">Admin</span>
           </div>
           <form action={adminSignOutAction} className="lg:hidden">
             <button type="submit" className="min-h-11 text-sm text-[var(--site-ink-2)] underline underline-offset-4 hover:text-[var(--site-ink)]">

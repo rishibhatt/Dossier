@@ -6,33 +6,41 @@ import { z } from "zod"
  * No image is ever stored: the photo and favicons are https URLs the browser loads from their own hosts.
  */
 
-export const MAX_LINKS = 12
+/** Effectively unlimited (Linktree's free plan is); the cap only keeps a row under the table's size check. */
+export const MAX_LINKS = 100
 
 /**
- * Five looks. Each owns its palette (like a look owns its plate); type stays Dossier's. `motion` looks run a GSAP
- * moment on top of the same markup and fall back to their still state under reduced motion.
+ * Looks, all free. Each owns its palette and type (Dossier Links' own faces, src/features/links/fonts.ts).
+ * `style`: "rows" is text rows over hairlines, "outline" is ruled pills, "pill" is filled pills.
+ * Colours: Links red and Dossier's house set. No violet, no orange, no cream.
  */
 export const THEMES = {
-  specimen: { label: "Specimen", motion: false, bg: "#f7f5f0", ink: "#101114", mute: "#4f5562", btn: "#fffefb", btnInk: "#101114", line: "rgba(16, 17, 20, 0.2)", flood: "#101114", floodInk: "#f7f5f0", accent: "#6d5cf6", focus: "#5847e8" },
-  ink: { label: "Ink", motion: false, bg: "#0d0e12", ink: "#f3f1ea", mute: "#a3a7b3", btn: "#16171d", btnInk: "#f3f1ea", line: "rgba(243, 241, 234, 0.16)", flood: "#6d5cf6", floodInk: "#ffffff", accent: "#8b7dff", focus: "#a99cff" },
-  card: { label: "Press card", motion: false, bg: "#e4dfd2", ink: "#101114", mute: "#4a4f5a", btn: "transparent", btnInk: "#101114", line: "rgba(16, 17, 20, 0.14)", flood: "#101114", floodInk: "#f7f5f0", accent: "#6d5cf6", focus: "#5847e8" },
-  marquee: { label: "Marquee", motion: true, bg: "#f7f5f0", ink: "#101114", mute: "#4f5562", btn: "#101114", btnInk: "#f7f5f0", line: "#101114", flood: "#6d5cf6", floodInk: "#ffffff", accent: "#6d5cf6", focus: "#5847e8" },
-  highlight: { label: "Highlight", motion: true, bg: "#0d0e12", ink: "#f3f1ea", mute: "#a3a7b3", btn: "transparent", btnInk: "#f3f1ea", line: "rgba(243, 241, 234, 0.16)", flood: "#f3f1ea", floodInk: "#101114", accent: "#7a6bff", focus: "#a99cff" },
+  atelier: { label: "Atelier", face: "serif", style: "rows", bg: "#ffffff", ink: "#121214", mute: "#6b6b70", btn: "transparent", btnInk: "#121214", line: "rgba(18, 18, 20, 0.14)", accent: "#121214" },
+  noir: { label: "Noir", face: "serif", style: "outline", bg: "#0d0d0f", ink: "#f4f4f5", mute: "#a1a1a8", btn: "transparent", btnInk: "#f4f4f5", line: "rgba(244, 244, 245, 0.24)", accent: "#ffb7da" },
+  blush: { label: "Blush", face: "sans", style: "pill", bg: "#f8dfe5", ink: "#2b1219", mute: "#7a4b57", btn: "#ffffff", btnInk: "#2b1219", line: "rgba(43, 18, 25, 0.1)", accent: "#e8344a" },
+  jade: { label: "Jade", face: "serif", style: "pill", bg: "#12382d", ink: "#eef5f0", mute: "#a9c4b6", btn: "#eef5f0", btnInk: "#12382d", line: "rgba(238, 245, 240, 0.2)", accent: "#c9f0d8" },
+  cobalt: { label: "Cobalt", face: "sans", style: "pill", bg: "#2148d9", ink: "#ffffff", mute: "rgba(255, 255, 255, 0.8)", btn: "#ffffff", btnInk: "#0b0b0c", line: "rgba(255, 255, 255, 0.3)", accent: "#ffd84a" },
+  signal: { label: "Signal", face: "sans", style: "pill", bg: "#e8344a", ink: "#ffffff", mute: "rgba(255, 255, 255, 0.84)", btn: "#ffffff", btnInk: "#1a0b0f", line: "rgba(255, 255, 255, 0.3)", accent: "#1a0b0f" },
 } as const
+
+/** Looks retired on 2026-12-18, mapped to the nearest new one so saved pages and drafts keep a look. */
+const RETIRED: Record<string, ThemeId> = { specimen: "atelier", ink: "noir", card: "blush", marquee: "cobalt", highlight: "noir", poster: "cobalt", bento: "blush", flap: "noir", paper: "atelier", stock: "atelier" }
+const themeOf = (v: unknown) => (typeof v === "string" ? (RETIRED[v] ?? v) : v)
 
 export type ThemeId = keyof typeof THEMES
 export const THEME_IDS = Object.keys(THEMES) as ThemeId[]
 
 /**
+ * `featured`: shown larger (a wide tile in grid looks). One per page; the first one wins.
  * `icon`: show it in the row of logos under the buttons instead of as a button (known profiles only).
  * `favicon`: an https icon URL read from the site's own tags when the link was added (websites only).
  */
-export type LinkItem = { id: string; title: string; url: string; on: boolean; icon: boolean; favicon?: string }
+export type LinkItem = { id: string; title: string; url: string; on: boolean; icon: boolean; favicon?: string; featured?: boolean }
 
 /** `photo` on: show `photoUrl`, or the account photo when `photoUrl` is empty. */
 export type LinkPage = { name: string; bio: string; theme: ThemeId; photo: boolean; photoUrl: string; links: LinkItem[] }
 
-export const blankPage = (): LinkPage => ({ name: "", bio: "", theme: "specimen", photo: false, photoUrl: "", links: [] })
+export const blankPage = (): LinkPage => ({ name: "", bio: "", theme: "atelier", photo: false, photoUrl: "", links: [] })
 
 /** Known profiles: the name suggested as a title, and the key of its logo in brandIcons. */
 const PLATFORMS: [RegExp, string, string][] = [
@@ -143,6 +151,7 @@ const linkSchema = z.object({
   on: z.boolean(),
   icon: z.boolean(),
   favicon: z.string().trim().max(500).optional(),
+  featured: z.boolean().optional(),
 })
 
 /** Request body for saving: the page and whether it is live. Links are normalized and checked after parsing. */
@@ -150,8 +159,8 @@ export const linkPageBodySchema = z.object({
   page: z.object({
     name: z.string().trim().min(1).max(60),
     bio: z.string().trim().max(160),
-    // Older drafts used "paper" / "stock": anything unknown falls back to the first look.
-    theme: z.enum(THEME_IDS as [ThemeId, ...ThemeId[]]).catch("specimen"),
+    // Retired looks map to their nearest new one; anything else unknown falls back to the first look.
+    theme: z.preprocess(themeOf, z.enum(THEME_IDS as [ThemeId, ...ThemeId[]])).catch("atelier"),
     photo: z.boolean(),
     photoUrl: z.string().trim().max(500).catch(""),
     links: z.array(linkSchema).max(MAX_LINKS),
@@ -165,12 +174,15 @@ export const linkPageBodySchema = z.object({
  */
 export function cleanPage(page: LinkPage): { ok: true; page: LinkPage } | { ok: false; badLink: number } {
   const links: LinkItem[] = []
+  let featured = false
   for (const [k, l] of page.links.entries()) {
     if (!l.url.trim()) continue
     const href = normalizeUrl(l.url)
     if (!href) return { ok: false, badLink: k }
     const favicon = safeImageUrl(l.favicon)
-    links.push({ id: l.id, title: l.title, url: href, on: l.on, icon: l.icon, ...(favicon ? { favicon } : {}) })
+    const feat: boolean = Boolean(l.featured) && !featured
+    featured ||= feat
+    links.push({ id: l.id, title: l.title, url: href, on: l.on, icon: l.icon, ...(favicon ? { favicon } : {}), ...(feat ? { featured: true } : {}) })
   }
   return { ok: true, page: { ...page, photoUrl: safeImageUrl(page.photoUrl) ?? "", links } }
 }
@@ -183,5 +195,8 @@ export function readPage(raw: unknown): LinkPage {
 
 /** Drafts from before photoUrl and the new looks: fill what is missing so old drafts keep working. */
 export function upgradeDraft(p: Partial<LinkPage> & Pick<LinkPage, "links">): LinkPage {
-  return { ...blankPage(), ...p, theme: p.theme && p.theme in THEMES ? p.theme : "specimen", photoUrl: p.photoUrl ?? "" }
+  return { ...blankPage(), ...p, theme: (() => {
+      const t = themeOf(p.theme)
+      return typeof t === "string" && t in THEMES ? (t as ThemeId) : "atelier"
+    })(), photoUrl: p.photoUrl ?? "" }
 }

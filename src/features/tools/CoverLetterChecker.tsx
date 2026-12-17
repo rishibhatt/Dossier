@@ -5,6 +5,7 @@ import Link from "next/link"
 import { ArrowRight, Check, X } from "lucide-react"
 
 import { LETTER_HANDOFF_KEY, runLetterScan, type Severity } from "@/features/tools/letterScan"
+import { ScanStage } from "@/features/tools/ScanStage"
 import { ResultsJump } from "@/features/tools/ResultsJump"
 import { useSaved } from "@/features/tools/useSaved"
 import { track } from "@/lib/analytics"
@@ -38,6 +39,7 @@ export function CoverLetterChecker() {
   const [letter, setLetter] = useState("")
   const [jd, setJd] = useSaved("ats_jd", "")
   const [ran, setRan] = useState<{ letter: string; jd: string } | null>(null)
+  const [scanning, setScanning] = useState(false)
   const words = letter.split(/\s+/).filter(Boolean).length
   const report = useMemo(() => (ran ? runLetterScan(ran.letter, ran.jd) : null), [ran])
   const jdShort = ran ? ran.jd.trim().length > 0 && ran.jd.trim().length < 120 : false
@@ -51,6 +53,7 @@ export function CoverLetterChecker() {
           e.preventDefault()
           if (words < MIN_WORDS) return
           setRan({ letter, jd })
+          setScanning(true)
           track("letter_check_run", { has_job_description: jd.trim().length >= 120, words, source: "tool" })
           if (window.matchMedia("(max-width: 1023px)").matches) {
             const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -92,9 +95,9 @@ export function CoverLetterChecker() {
 
       <div id="cl-results" className="min-w-0 scroll-mt-24 lg:col-span-7" aria-live="polite">
         <ResultsJump targetId="cl-results" count={report ? report.issues.length : 0} noun={["fix", "fixes"]} />
-        {report ? (
-          <div>
-            <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--site-ink)] pb-4">
+        {report && !scanning ? (
+          <div className="reveal-in">
+            <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--site-rule)] pb-4">
               <p>
                 <span className="block text-sm text-[var(--site-ink-2)]">Letter score</span>
                 <span className="text-[4.5rem] font-bold leading-none tracking-[-0.04em]" style={{ fontFamily: "var(--site-display)" }}>
@@ -197,7 +200,7 @@ export function CoverLetterChecker() {
               This check reads text only. It cannot tell if your story is true or right for the company, and it does not check spelling or grammar. Use the score to decide what to fix first.
             </p>
 
-            <aside className="mt-8 border border-[var(--site-ink)] bg-[var(--site-sheet)] p-5 sm:p-6" aria-label="Next step">
+            <aside className="mt-8 rounded-3xl bg-[var(--site-paper-deep)] p-6 sm:p-8" aria-label="Next step">
               <p className="site-h3">Fix it in the cover letter maker</p>
               <p className="mt-2 text-[0.9375rem] text-[var(--site-ink-2)]">Your letter and the job post come with you, so there is nothing to paste again.</p>
               <Link href={MAKER_HREF} onClick={() => handOff(ran?.letter ?? letter)} className="site-btn site-btn-primary mt-5 w-full sm:w-auto">
@@ -212,14 +215,7 @@ export function CoverLetterChecker() {
             </aside>
           </div>
         ) : (
-          <div className="sp-cells grid-cols-2 text-sm">
-            {CHECKS.map((c, k) => (
-              <p key={c} className="flex gap-3 p-4">
-                <span className="sp-no text-[var(--site-ink-3)]">{String(k + 1).padStart(2, "0")}</span>
-                {c}
-              </p>
-            ))}
-          </div>
+          <ScanStage checks={[...CHECKS]} running={scanning} onDone={() => setScanning(false)} />
         )}
       </div>
     </div>

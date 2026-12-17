@@ -35,7 +35,7 @@ export function ContactForm() {
 
   if (state.kind === "sent") {
     return (
-      <div role="status" className="border border-[var(--site-ink)] bg-[var(--site-sheet)] p-6">
+      <div role="status" className="rounded-3xl bg-[var(--site-paper-deep)] p-6 sm:p-8">
         <p className="site-h3">Message sent</p>
         <p className="site-body mt-2">Thanks. A person will reply, usually within two working days. A copy of your message is on its way to your inbox.</p>
       </div>

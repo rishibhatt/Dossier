@@ -142,7 +142,7 @@ export function NameLink({
   const ready = check?.status === "available" || check?.status === "yours"
   const randomPart = url.split("/p/")[1] ?? ""
   return (
-    <div className="@container border border-[var(--site-rule-strong)] bg-[var(--site-sheet)] p-3 [border-radius:4px]">
+    <div className="@container rounded-2xl bg-black/[0.04] p-4">
       <p className="text-sm font-semibold">Get a link with your name</p>
       <p className="mt-0.5 text-xs text-[var(--site-ink-2)]">
         Easier to say, type and remember than <span className="site-mono break-all">/p/{randomPart}</span>. It becomes your username.
@@ -151,7 +151,7 @@ export function NameLink({
       <label htmlFor={id} className="sr-only">
         Your name for the link
       </label>
-      <div className="mt-2.5 flex min-h-12 items-stretch overflow-hidden border border-[var(--site-rule-strong)] bg-white [border-radius:4px] focus-within:border-[var(--site-accent-ink)] focus-within:shadow-[0_0_0_3px_rgba(109,92,246,0.25)]">
+      <div className="mt-2.5 flex min-h-12 items-stretch overflow-hidden rounded-xl border border-[var(--site-rule-strong)] bg-white focus-within:border-[var(--site-accent-ink)] focus-within:shadow-[0_0_0_3px_rgba(11,11,12,0.14)]">
         <span className="site-mono hidden shrink-0 items-center border-r border-[var(--site-rule)] bg-[var(--site-sheet)] px-2.5 text-xs text-[var(--site-ink-2)] @[20rem]:flex">
           {origin}/u/
         </span>
@@ -203,7 +203,7 @@ export function NameLink({
               key={s}
               type="button"
               onClick={() => setValue(s)}
-              className="site-mono inline-flex min-h-9 max-w-full items-center truncate border border-[var(--site-rule-strong)] bg-white px-2.5 text-xs transition-colors [border-radius:4px] hover:border-[var(--site-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--site-accent-ink)]"
+              className="site-mono inline-flex min-h-9 max-w-full items-center truncate rounded-full border border-[var(--site-rule-strong)] bg-white px-3.5 text-sm transition-colors hover:border-[var(--site-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--site-accent-ink)]"
             >
               {s}
             </button>

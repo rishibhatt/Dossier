@@ -3,19 +3,19 @@
 import { useCallback, useState } from "react"
 import { useRouter } from "next/navigation"
 import { useDropzone } from "react-dropzone"
-import { AlertCircle, ArrowUp, Loader2 } from "lucide-react"
+import { AlertCircle, Loader2 } from "lucide-react"
 
+import { BtnArrow, BtnLabel, siteBtnClass } from "@/components/marketing/primitives"
 import { setPendingUpload } from "@/features/dossier/lib/pendingUpload"
 import { checkPdfReadable, MAX_MB, problemFromRejection, type ResumeFileProblem } from "@/features/dossier/lib/resumeFile"
 import { ROUTES } from "@/lib/constants/routes"
 import { PDF_ALLOWED_MIME_TYPES, PDF_UPLOAD_MAX_BYTES } from "@/lib/constants/upload"
-import { cn } from "@/lib/utils"
 
 /**
- * The primary action, printed into the sheet as a ruled cell. Drop or tap a PDF; it is checked here,
- * handed to the builder in memory, and the builder opens on the "pick a look" step.
+ * The primary action: one button that opens the file picker, with a PDF drop target around it. The file is
+ * checked here, handed to the builder in memory, and the builder opens on the "pick a look" step.
  */
-export function UploadSlot({ className, label = "Upload your resume", id = "upload" }: { className?: string; label?: string; id?: string }) {
+export function UploadSlot({ className, label = "Upload my resume", id = "upload", look }: { className?: string; label?: string; id?: string; /** A look already chosen on the page; the builder opens with it selected. */ look?: string }) {
   const router = useRouter()
   const [problem, setProblem] = useState<ResumeFileProblem | null>(null)
   const [busy, setBusy] = useState(false)
@@ -33,9 +33,9 @@ export function UploadSlot({ className, label = "Upload your resume", id = "uplo
         return
       }
       setPendingUpload(file)
-      router.push(ROUTES.build)
+      router.push(look ? `${ROUTES.build}?look=${look}` : ROUTES.build)
     },
-    [router]
+    [router, look]
   )
 
   const { getRootProps, getInputProps, isDragActive, open } = useDropzone({
@@ -51,38 +51,25 @@ export function UploadSlot({ className, label = "Upload your resume", id = "uplo
 
   return (
     <div className={className}>
-      <div
-        {...getRootProps()}
-        data-over={isDragActive || undefined}
-        className="sp-slot group relative border border-dashed border-[var(--site-ink)] bg-[var(--site-sheet)] p-2 transition-colors data-[over]:bg-[var(--site-accent-wash)]"
-      >
+      <div {...getRootProps()} data-over={isDragActive || undefined} className="sp-slot">
         <input {...getInputProps()} id={`${id}-input`} aria-label={label} />
         <button
           type="button"
-          onClick={open}
+          className={siteBtnClass({ size: "lg" })}
           disabled={busy}
           aria-describedby={`${id}-hint`}
-          className="flex min-h-[4.5rem] w-full items-center gap-4 bg-[var(--site-ink)] px-4 text-left text-[var(--site-paper)] transition-[background-color,color] duration-150 active:bg-[var(--site-paper)] active:text-[var(--site-ink)] enabled:hover:bg-[#24262e] disabled:cursor-progress"
-          style={{ borderRadius: "var(--site-radius)" }}
+          onClick={open}
         >
-          <span className="grid size-10 shrink-0 place-items-center border border-current/30" style={{ borderRadius: "2px" }}>
-            {busy ? <Loader2 className="size-5 animate-spin" aria-hidden /> : <ArrowUp className="size-5" aria-hidden />}
-          </span>
-          <span className="min-w-0">
-            <span className="block text-base font-semibold tracking-[-0.01em]">{busy ? "Opening the builder" : label}</span>
-            <span className="block text-sm opacity-75">
-              <span className="hidden sm:inline">Drop a PDF here, or tap to choose</span>
-              <span className="sm:hidden">Tap to choose a PDF</span>
-            </span>
-          </span>
+          <BtnLabel>{busy ? "Opening the builder" : label}</BtnLabel>
+          {busy ? <Loader2 className="size-5 animate-spin" aria-hidden /> : <BtnArrow icon="upload" />}
         </button>
-        <p id={`${id}-hint`} className="sp-data flex flex-wrap justify-between gap-x-4 gap-y-1 px-1 pt-2">
-          <span>PDF up to {MAX_MB} MB</span>
-          <span>Free account, no card</span>
+        <p id={`${id}-hint`} className="text-base">
+          <span className="block">PDF, up to {MAX_MB} MB</span>
+          <span className="block opacity-75">Free to publish, no card</span>
         </p>
       </div>
       {problem ? (
-        <p role="alert" className={cn("mt-3 flex gap-2 text-sm text-[var(--site-danger)]")}>
+        <p role="alert" className="mt-4 flex max-w-lg gap-2 rounded-2xl bg-white p-4 text-base text-[var(--site-danger)]">
           <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
           <span>
             <b className="font-semibold">{problem.title}</b> {problem.fix}

@@ -4,6 +4,7 @@ import { z } from "zod"
 
 import { apiError, consumeQuota, resolveCaller } from "@/lib/api/guard"
 import { notifyCreditsEarned, notifyPublished } from "@/lib/email/events"
+import { storePictures } from "@/lib/portfolio/pictureStore"
 import { SLUG_PATTERN } from "@/lib/portfolio/published"
 import { qualifyReferralAfterFirstPublish } from "@/lib/referrals/server"
 import { createAdminSupabaseClient } from "@/lib/supabase/admin"
@@ -15,7 +16,7 @@ import type { PortfolioDocument } from "@/types/dossier"
 
 export const runtime = "nodejs"
 
-/** Reject oversized snapshots (e.g. inlined base64 images) before they hit the database. */
+/** Reject oversized snapshots (e.g. inlined base64 images that could not be stored) before they hit the database. */
 const MAX_PAYLOAD_BYTES = 1_000_000
 
 const bodySchema = z.object({
@@ -67,10 +68,6 @@ export async function POST(request: Request) {
   const sectionSurfaceOverrides = view.success
     ? Object.fromEntries(Object.entries(view.data.sectionSurfaceOverrides ?? {}).filter(([id]) => ids.has(id)))
     : {}
-  const payload = { document, designConfig, hiddenSectionIds, sectionSurfaceOverrides } as unknown as Json
-
-  if (JSON.stringify(payload).length > MAX_PAYLOAD_BYTES) return apiError("payload_too_large", 413)
-
   const blocked = await consumeQuota(request, caller, "publish")
   if (blocked) return blocked
 
@@ -79,11 +76,15 @@ export async function POST(request: Request) {
   const admin = createAdminSupabaseClient()
   if (!admin) return apiError("publish_unavailable", 503, { message: "Publishing is not set up on this server yet." })
 
+  // Uploaded pictures move to storage, so the snapshot holds addresses. Any left inline count against the cap.
+  const payload = { document: await storePictures(admin, user.id, document), designConfig, hiddenSectionIds, sectionSurfaceOverrides } as unknown as Json
+  if (JSON.stringify(payload).length > MAX_PAYLOAD_BYTES) return apiError("payload_too_large", 413)
+
   const { data: profile } = await supabase.from("users").select("username").eq("id", user.id).maybeSingle()
 
   const { data: owned, error: ownedError } = await supabase
     .from("published_portfolios")
-    .select("id, slug, indexable")
+    .select("id, slug, indexable, seo:payload->seo")
     .eq("user_id", user.id)
     .order("updated_at", { ascending: false })
 
@@ -92,8 +93,10 @@ export async function POST(request: Request) {
   // /u/<name> shows the newest site, so it is a stable link only for someone with one site. With several, each
   // keeps its own /p/ link.
   const linkFor = (slug: string) => (profile?.username && owned.length <= 1 ? `/u/${profile.username}` : `/p/${slug}`)
-  const update = async (target: { id: string }) => {
-    const { data, error } = await admin.from("published_portfolios").update({ payload }).eq("id", target.id).eq("user_id", user.id).select("slug, indexable").single()
+  const update = async (target: { id: string; seo?: unknown }) => {
+    // Search and share settings live on the dashboard, not in the editor: carry them over.
+    const next = target.seo ? ({ ...(payload as Record<string, Json>), seo: target.seo as Json } as Json) : payload
+    const { data, error } = await admin.from("published_portfolios").update({ payload: next }).eq("id", target.id).eq("user_id", user.id).select("slug, indexable").single()
     if (error) return failed(error)
     return Response.json({ slug: data.slug, url: linkFor(data.slug), updated: true, indexable: data.indexable })
   }

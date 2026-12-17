@@ -21,12 +21,14 @@ export type LastSession = {
 }
 
 /** Remembers the newest portfolio on this device so a reload or a sign-in round trip does not lose the work. */
-export function saveLastSession(session: Omit<LastSession, "savedAt">): void {
-  if (typeof window === "undefined") return
+export function saveLastSession(session: Omit<LastSession, "savedAt">): boolean {
+  if (typeof window === "undefined") return false
   try {
     window.localStorage.setItem(KEY, JSON.stringify({ ...session, savedAt: new Date().toISOString() }))
+    return true
   } catch {
-    /* storage full or blocked: the in-memory session still works */
+    // storage full or blocked: the in-memory session still works
+    return false
   }
 }
 

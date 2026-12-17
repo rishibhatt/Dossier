@@ -57,20 +57,19 @@ export default function HowItWorksPage() {
     <>
       <PageLd name="How it works" path="/how-it-works" />
       <PageHead
-        running={["How it works", "4 steps"]}
         title="What happens between your PDF and your link."
         lead={<p>Two machines and one person. Here is exactly what each of them does, so nothing about your site is a surprise.</p>}
       >
-        <div className="flex flex-col gap-3 pb-4">
+        <div className="mt-8 flex flex-col gap-3">
           <Ctas />
           <p className="text-sm text-[var(--site-ink-2)]">Sign up only when you want to publish.</p>
         </div>
       </PageHead>
 
       {/* The steps answer the page's question, so they come first; the split below is the trust section. */}
-      <HowItWorks person={SAMPLE_PERSON} no={null} />
+      <HowItWorks person={SAMPLE_PERSON} />
 
-      <section aria-label="Try it" className="site-wrap -mt-8 pb-16 sm:-mt-12 sm:pb-20">
+      <section aria-label="Try it" className="site-wrap pb-16 sm:pb-20">
         <Ctas />
       </section>
 
@@ -78,9 +77,9 @@ export default function HowItWorksPage() {
         <h2 id="split-title" className="sr-only">
           Who does what
         </h2>
-        <div className="grid grid-cols-1 border-y border-[var(--site-ink)] lg:grid-cols-3">
-          {SPLIT.map((c, k) => (
-            <div key={c.who} className={k > 0 ? "border-t border-[var(--site-rule-strong)] p-6 lg:border-l lg:border-t-0 lg:p-8" : "p-6 lg:p-8"}>
+        <div className="sp-cells lg:grid-cols-3">
+          {SPLIT.map((c) => (
+            <div key={c.who} className="p-6 lg:p-8">
               <h3 className="site-h3">{c.who}</h3>
               <ul className="mt-5 grid gap-2.5 text-[0.9375rem]">
                 {c.does.map((d) => (

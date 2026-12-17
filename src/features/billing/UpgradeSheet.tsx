@@ -66,8 +66,8 @@ function copyFor(trigger: UpgradeTrigger, options: UpgradeOptions): Copy {
       }
     case "award_motion":
       return {
-        headline: "Award-style motion on your page",
-        value: "Pro adds scroll-driven motion: images open as you scroll, the intro drifts away, covers move in depth. Calm and Expressive stay free.",
+        headline: "Full motion on your page",
+        value: "Pictures open as people scroll, the intro drifts away and covers move in depth. Calm and Lively stay free.",
         plan: "pro",
       }
     case "pro_feature":
@@ -129,7 +129,7 @@ export function UpgradeSheet() {
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="bottom"
-        className="site !min-h-0 max-h-[92dvh] overflow-y-auto rounded-t-2xl !bg-white pb-[env(safe-area-inset-bottom)] text-[var(--site-ink)] motion-reduce:transition-none"
+        className="site !min-h-0 max-h-[92dvh] overflow-y-auto rounded-t-[1.75rem] !bg-white pb-[env(safe-area-inset-bottom)] text-[var(--site-ink)] motion-reduce:transition-none"
       >
         <UpgradeBody trigger={trigger} options={options} wide={false} onClose={() => onOpenChange(false)} />
       </SheetContent>
@@ -206,21 +206,21 @@ function UpgradeBody({
   }
 
   return (
-    <div className="flex flex-col gap-5 p-5 sm:p-6">
+    <div className="flex flex-col gap-6 p-6 sm:p-8">
       <div className="pr-10">
-        <Title className="text-xl font-bold leading-tight tracking-[-0.02em]" style={{ fontFamily: "var(--site-display)" }}>
+        <Title className="text-[2rem] font-semibold leading-[1.02] tracking-[-0.04em]" style={{ fontFamily: "var(--site-display)" }}>
           {headline}
         </Title>
-        <Description className="mt-1.5 text-sm text-[var(--site-ink-2)]">{value}</Description>
+        <Description className="mt-3 text-base text-[var(--site-ink-2)]">{value}</Description>
       </div>
 
       {!covered ? (
-        <section aria-label={`${card.name} plan`} className="rounded-xl border border-[var(--site-rule-strong)] p-4">
+        <section aria-label={`${card.name} plan`} className="rounded-3xl bg-[var(--site-paper-deep)] p-5">
           <div className="flex items-baseline justify-between gap-3">
             <p className="text-base font-bold">{card.name}</p>
             <PriceTag plan={copy.plan} cadence={card.cadence} />
           </div>
-          <ul className="mt-3 space-y-2 text-sm">
+          <ul className="mt-3 space-y-2">
             {points.map((f) => (
               <li key={f.text} className="flex items-start gap-2">
                 <Check className="mt-0.5 size-4 shrink-0 text-[var(--site-accent-ink)]" aria-hidden />
@@ -231,7 +231,7 @@ function UpgradeBody({
               </li>
             ))}
           </ul>
-          <p className="mt-3 border-t border-[var(--site-rule)] pt-3 text-xs text-[var(--site-ink-2)]">
+          <p className="mt-4 text-[0.9375rem] text-[var(--site-ink-2)]">
             You are on {PLAN_CARDS.find((p) => p.id === currentPlan)!.name} now.
           </p>
         </section>
@@ -262,7 +262,7 @@ function UpgradeBody({
                 Create a free account to get {card.name}
               </Link>
             )}
-            <p className="text-center text-xs text-[var(--site-ink-2)]">
+            <p className="text-center text-[0.9375rem] text-[var(--site-ink-2)]">
               Pay once with UPI or a card. Nothing renews by itself.
             </p>
           </>
@@ -283,7 +283,7 @@ function UpgradeBody({
           </CreditButton>
         ) : null}
         {canCredit && !canShufflePack && !canStarter && summary.balance > 0 ? (
-          <p className="text-center text-xs text-[var(--site-ink-2)]">
+          <p className="text-center text-[0.9375rem] text-[var(--site-ink-2)]">
             You have {summary.balance} {summary.balance === 1 ? "credit" : "credits"}. {STARTER_UNLOCK_COST} unlock Starter.{" "}
             <Link href={ROUTES.referrals} onClick={() => options.beforeLeave?.()} className="font-semibold text-[var(--site-accent-ink)] underline underline-offset-4">
               Earn more

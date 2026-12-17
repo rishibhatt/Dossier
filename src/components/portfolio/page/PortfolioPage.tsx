@@ -7,6 +7,7 @@ import { PlainText } from "@/components/portfolio/sections/PlainText"
 import { isSectionEmpty, renderSectionVariant, resolveVariant } from "@/components/portfolio/sections/registry"
 import type { RenderCtx, TextSlot } from "@/components/portfolio/sections/types"
 import { PORTFOLIO_CSS } from "@/components/portfolio/styles/portfolioCss"
+import { themeFor } from "@/components/portfolio/themes"
 import { getPortfolioNavLabel } from "@/config/portfolioSections"
 import { portfolioCssVars, portfolioDataAttrs } from "@/lib/design/buildDesignTokens"
 import { googleFontsHref } from "@/lib/design/googleFonts"
@@ -68,7 +69,7 @@ export function PortfolioPage({
 
   const navItems: NavItem[] = rows
     .filter((r) => r.section.type !== "hero" && !r.hidden)
-    .map((r) => ({ href: `#${anchorFor(r.section, doc)}`, label: getPortfolioNavLabel(r.section.type) }))
+    .map((r) => ({ href: `#${anchorFor(r.section, doc)}`, label: getPortfolioNavLabel(r.section.type), type: r.section.type }))
   const nav = config.layout.navStyle === "none" || navItems.length < 2 ? null : navItems
 
   let tone = 0
@@ -93,6 +94,8 @@ export function PortfolioPage({
   })
 
   const ty = config.tokens.typography
+  const theme = themeFor(config.meta.templateId)
+  const name = heroData?.name || doc.meta.title
   return (
     <div
       ref={rootRef}
@@ -107,13 +110,18 @@ export function PortfolioPage({
           <style href="dossier-portfolio-css" precedence="default">
             {PORTFOLIO_CSS}
           </style>
+          {theme ? (
+            <style href={`dossier-theme-${config.meta.templateId}`} precedence="default">
+              {theme.css}
+            </style>
+          ) : null}
           <link rel="stylesheet" href={googleFontsHref([ty.displayFont, ty.bodyFont, ty.monoFont])} precedence="default" />
         </>
       ) : null}
       <a className="pf-skip" href="#pf-content">
         Skip to content
       </a>
-      <PortfolioShell nav={nav} name={heroData?.name || doc.meta.title} role={heroData?.title ?? ""}>
+      <PortfolioShell nav={nav} name={name} role={heroData?.title ?? ""} themedNav={nav && theme?.Nav ? <theme.Nav items={nav} name={name} /> : undefined}>
         {wrapList ? wrapList(nodes) : nodes}
         {credit?.show ? <DossierCredit slug={credit.slug} onClick={credit.onClick} /> : null}
       </PortfolioShell>

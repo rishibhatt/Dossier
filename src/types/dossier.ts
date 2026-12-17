@@ -16,6 +16,8 @@ export type ProjectEntry = {
   tech: string[]
   /** Optional cover image — enables bento / spotlight layouts when any project has one */
   imageUrl?: string | null
+  /** More pictures of the same project, shown after the cover. */
+  images?: string[]
   /** Live site, repo or case study found next to the project in the resume. */
   link?: string | null
 }

@@ -1,9 +1,13 @@
 import { z } from "zod"
 
+import { INLINE_PICTURE } from "@/lib/portfolio/media"
+
 /** Mirrors src/types/dossier.ts. Optional fields are kept (zod strips unknown keys, so every field must be listed). */
 
 const str = z.string()
 const url = z.string().max(2048)
+/** A web address, or an uploaded picture still held inline (moved to storage on publish). */
+const picture = z.string().max(2_800_000).refine((v) => v.length <= 2048 || INLINE_PICTURE.test(v), "not_a_picture")
 const s = <T extends string, D extends z.ZodRawShape>(type: T, data: D) =>
   z.object({ id: z.string(), type: z.literal(type), data: z.object(data) })
 
@@ -20,14 +24,15 @@ const projectEntrySchema = z.object({
   name: str,
   description: str,
   tech: z.array(str),
-  imageUrl: url.optional().nullable(),
+  imageUrl: picture.optional().nullable(),
+  images: z.array(picture).max(12).optional(),
   link: url.optional().nullable(),
 })
 
 const mentionSchema = z.object({ title: str, outlet: str, year: str, link: url.optional().nullable() })
 
 const sectionSchema = z.discriminatedUnion("type", [
-  s("hero", { name: str, title: str, tagline: str, imageUrl: url.optional().nullable() }),
+  s("hero", { name: str, title: str, tagline: str, imageUrl: picture.optional().nullable() }),
   s("about", { body: str }),
   s("skills", { items: z.array(str) }),
   s("experience", { items: z.array(experienceEntrySchema) }),
@@ -36,7 +41,7 @@ const sectionSchema = z.discriminatedUnion("type", [
   s("education", { items: z.array(z.object({ institution: str, degree: str, period: str, details: str })) }),
   s("highlights", { items: z.array(z.object({ value: str, label: str })).max(12) }),
   s("certifications", { items: z.array(z.object({ name: str, issuer: str, year: str, number: str.max(60).optional() })) }),
-  s("gallery", { items: z.array(z.object({ imageUrl: url, caption: str.max(300), link: url.optional().nullable(), beforeUrl: url.optional().nullable() })).max(40) }),
+  s("gallery", { items: z.array(z.object({ imageUrl: picture, caption: str.max(300), link: url.optional().nullable(), beforeUrl: picture.optional().nullable() })).max(40) }),
   s("showreel", { items: z.array(z.object({ videoUrl: url, title: str.max(200), note: str.max(300) })).max(12) }),
   s("credits", { items: z.array(z.object({ title: str, role: str, company: str, year: str })).max(80) }),
   s("services", { items: z.array(z.object({ name: str, description: str, price: str.max(80) })).max(24) }),

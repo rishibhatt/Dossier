@@ -1,5 +1,6 @@
 import { apiError, resolveCaller } from "@/lib/api/guard"
 import { cleanPage, linkPageBodySchema, readPage } from "@/features/tools/linkPage"
+import { shouldShowCredit } from "@/lib/portfolio/published"
 import { PRIVATE_HEADERS, isJsonRequest } from "@/lib/resume/server"
 import { createAdminSupabaseClient } from "@/lib/supabase/admin"
 import type { Json } from "@/types/database"
@@ -14,6 +15,21 @@ async function signedIn() {
   return { user: caller.user, admin } as const
 }
 
+/** Views and clicks: free plans see totals for 28 days, paid plans 365 days with clicks per link. */
+async function stats(admin: NonNullable<ReturnType<typeof createAdminSupabaseClient>>, userId: string, paid: boolean) {
+  const since = new Date(Date.now() - (paid ? 365 : 28) * 864e5).toISOString().slice(0, 10)
+  const { data } = await admin.from("link_page_stats").select("link_id, hits").eq("user_id", userId).gte("day", since).limit(20000)
+  const out = { days: paid ? 365 : 28, views: 0, clicks: 0, perLink: paid ? ({} as Record<string, number>) : null }
+  for (const r of data ?? []) {
+    if (!r.link_id) out.views += r.hits
+    else {
+      out.clicks += r.hits
+      if (out.perLink) out.perLink[r.link_id] = (out.perLink[r.link_id] ?? 0) + r.hits
+    }
+  }
+  return out
+}
+
 /**
  * The caller's username, account photo and saved link page (null when they have not published one yet).
  * Signed out is an ordinary answer here, not an error: the free tool asks on every visit.
@@ -21,13 +37,22 @@ async function signedIn() {
 export async function GET() {
   const r = await signedIn()
   if (r.error) return r.error.status === 401 ? Response.json({ signedIn: false }, { headers: PRIVATE_HEADERS }) : r.error
-  const [{ data: me }, { data: row, error }] = await Promise.all([
+  const [{ data: me }, { data: row, error }, free] = await Promise.all([
     r.admin.from("users").select("username, avatar_url").eq("id", r.user.id).maybeSingle(),
     r.admin.from("link_pages").select("page, published").eq("user_id", r.user.id).maybeSingle(),
+    shouldShowCredit(r.user.id),
   ])
   if (error) return apiError("load_failed", 503, { message: "Your saved page did not load. Your draft on this device is still here." })
   return Response.json(
-    { signedIn: true, username: me?.username ?? null, avatarUrl: me?.avatar_url ?? null, page: row ? readPage(row.page) : null, published: row?.published ?? false },
+    {
+      signedIn: true,
+      username: me?.username ?? null,
+      avatarUrl: me?.avatar_url ?? null,
+      page: row ? readPage(row.page) : null,
+      published: row?.published ?? false,
+      paid: !free,
+      stats: row ? await stats(r.admin, r.user.id, !free) : null,
+    },
     { headers: PRIVATE_HEADERS }
   )
 }

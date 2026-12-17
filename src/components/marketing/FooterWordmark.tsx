@@ -2,30 +2,18 @@
 
 import { useEffect, useRef } from "react"
 
-import { FINE_POINTER, gsap, MOTION_OK, ScrollTrigger, useGSAP } from "@/components/marketing/motion/gsap"
+import { gsap, MOTION_OK, ScrollTrigger, useGSAP } from "@/components/marketing/motion/gsap"
 import { DOTLESS_I, InkDot } from "@/components/marketing/primitives"
 
-function Letters() {
-  return (
-    <span className="wm-foot-c" data-run>
-      Doss
-      <span className="wm-i">
-        {DOTLESS_I}
-        <InkDot />
-      </span>
-      er
-    </span>
-  )
-}
+const CHARS = ["D", "o", "s", "s", DOTLESS_I, "e", "r"] as const
 
 /**
- * Oversized signature wordmark, fitted to the container width. Two stacked copies: a pale base and an ink
- * copy revealed under the pointer (fine pointers only). On scroll the signature draws on; the dot animates in CSS.
- * Decorative; the real name is in the header and the page title.
+ * Oversized signature wordmark that ripples: the letters near the pointer (or finger) lift, lean and turn pink,
+ * like a wave riding under it. A tap sends one ripple across; scrolling it into view plays one ripple left to right.
+ * Decorative; the real name is in the header and the page title. Reduced motion shows it still.
  */
 export function FooterWordmark() {
   const root = useRef<HTMLDivElement>(null)
-  const ink = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const wrap = root.current
@@ -55,34 +43,55 @@ export function FooterWordmark() {
       const mm = gsap.matchMedia()
 
       mm.add(MOTION_OK, () => {
-        const tl = gsap.timeline({ scrollTrigger: { trigger: wrap, start: "top 94%", once: true } })
-        tl.fromTo("[data-run]", { clipPath: "inset(-20% 100% -20% 0%)" }, { clipPath: "inset(-20% -10% -20% 0%)", duration: 1.8, ease: "power2.inOut", clearProps: "clipPath" })
-      })
+        const letters = gsap.utils.toArray<HTMLElement>("[data-l]", wrap)
+        const y = letters.map((el) => gsap.quickTo(el, "yPercent", { duration: 0.9, ease: "elastic.out(1, 0.45)" }))
+        const r = letters.map((el) => gsap.quickTo(el, "rotation", { duration: 0.9, ease: "elastic.out(1, 0.45)" }))
+        const h = letters.map((el) => gsap.quickTo(el, "--h", { duration: 0.35, ease: "power2.out" }))
+        const centre = () => letters.map((el) => {
+          const b = el.getBoundingClientRect()
+          return b.left + b.width / 2
+        })
 
-      mm.add(`${MOTION_OK} and ${FINE_POINTER}`, () => {
-        const layer = ink.current
-        if (!layer) return
-        const mx = gsap.quickTo(layer, "--mx", { duration: 0.45, ease: "power3.out" })
-        const my = gsap.quickTo(layer, "--my", { duration: 0.45, ease: "power3.out" })
-        let r = 0
-        const move = (e: PointerEvent) => {
-          const b = wrap.getBoundingClientRect()
-          mx(e.clientX - b.left)
-          my(e.clientY - b.top)
-          if (!r) {
-            r = Math.max(160, b.width * 0.22)
-            gsap.to(layer, { "--r": r, duration: 0.5, ease: "power3.out", overwrite: "auto" })
-          }
+        // Each letter answers to its distance from x: a bell curve, so the wave is as wide as two letters.
+        const lift = (x: number) => {
+          const cs = centre()
+          const width = (cs[cs.length - 1]! - cs[0]!) / 3.2
+          cs.forEach((c, i) => {
+            const d = (c - x) / width
+            const k = Math.exp(-d * d)
+            y[i]!(-14 * k)
+            r[i]!(d * k * -7)
+            h[i]!(k)
+          })
         }
-        const leave = () => {
-          r = 0
-          gsap.to(layer, { "--r": 0, duration: 0.6, ease: "power3.inOut", overwrite: "auto" })
+        const settle = () => letters.forEach((_, i) => (y[i]!(0), r[i]!(0), h[i]!(0)))
+
+        // One ripple from x outwards: letters further away start later.
+        const ripple = (x: number) => {
+          const cs = centre()
+          const span = cs[cs.length - 1]! - cs[0]! || 1
+          gsap.killTweensOf(letters)
+          letters.forEach((el, i) => {
+            const delay = (Math.abs(cs[i]! - x) / span) * 0.45
+            gsap.timeline({ delay })
+              .to(el, { yPercent: -16, rotation: cs[i]! < x ? 5 : -5, "--h": 1, duration: 0.22, ease: "power2.out" })
+              .to(el, { yPercent: 0, rotation: 0, "--h": 0, duration: 1.1, ease: "elastic.out(1, 0.4)" })
+          })
         }
+
+        ScrollTrigger.create({ trigger: wrap, start: "top 92%", once: true, onEnter: () => ripple(letters[0]!.getBoundingClientRect().left - 40) })
+
+        const move = (e: PointerEvent) => (e.pointerType === "mouse" || e.buttons ? lift(e.clientX) : undefined)
+        const down = (e: PointerEvent) => ripple(e.clientX)
         wrap.addEventListener("pointermove", move)
-        wrap.addEventListener("pointerleave", leave)
+        wrap.addEventListener("pointerleave", settle)
+        wrap.addEventListener("pointerup", settle)
+        wrap.addEventListener("pointerdown", down)
         return () => {
           wrap.removeEventListener("pointermove", move)
-          wrap.removeEventListener("pointerleave", leave)
+          wrap.removeEventListener("pointerleave", settle)
+          wrap.removeEventListener("pointerup", settle)
+          wrap.removeEventListener("pointerdown", down)
         }
       })
     },
@@ -90,18 +99,14 @@ export function FooterWordmark() {
   )
 
   return (
-    <div className="overflow-hidden" aria-hidden>
-      <div className="site-wrap">
-        <div ref={root} className="wm-foot">
-          <div className="wm-foot-row wordmark">
-            <Letters />
-          </div>
-          <div ref={ink} className="wm-foot-ink">
-            <div className="wm-foot-row wordmark">
-              <Letters />
-            </div>
-          </div>
-        </div>
+    <div ref={root} className="wm-foot" aria-hidden>
+      <div className="wm-foot-row wordmark">
+        {CHARS.map((c, i) => (
+          <span key={i} data-l className={c === DOTLESS_I ? "wm-l wm-i" : "wm-l"}>
+            {c}
+            {c === DOTLESS_I ? <InkDot /> : null}
+          </span>
+        ))}
       </div>
     </div>
   )

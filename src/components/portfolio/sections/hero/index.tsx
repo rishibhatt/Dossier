@@ -1,7 +1,8 @@
 import { linkText, socialLinks } from "@/lib/portfolio/links"
 
 import { firstOfType } from "../anchors"
-import { Arrow, cx, has, Media } from "../primitives"
+import { Icon } from "../Icon"
+import { Arrow, cx, has, Media, Roll } from "../primitives"
 import { SocialIcon } from "../SocialIcon"
 import type { SectionModule, VariantProps } from "../types"
 
@@ -9,22 +10,22 @@ type P = VariantProps<"hero">
 
 const at = (s: P["section"], field: string) => ({ sectionId: s.id, field })
 
-function Name({ section, ctx, className }: P & { className?: string }) {
+export function Name({ section, ctx, className }: P & { className?: string }) {
   return <ctx.T as="h1" split className={cx("pf-hero__name", className)} path={at(section, "name")} value={section.data.name} />
 }
 
-function Role({ section, ctx }: P) {
+export function Role({ section, ctx }: P) {
   if (!has(section.data.title) && !ctx.editing) return null
   return <ctx.T as="p" className="pf-hero__role" path={at(section, "title")} value={section.data.title} attrs={{ "data-pf-reveal": "" }} />
 }
 
-function Tagline({ section, ctx }: P) {
+export function Tagline({ section, ctx }: P) {
   if (!has(section.data.tagline) && !ctx.editing) return null
   return <ctx.T as="p" className="pf-hero__tagline" path={at(section, "tagline")} value={section.data.tagline} attrs={{ "data-pf-reveal": "" }} />
 }
 
 /** Real destinations only: email if present, then the first work section that exists. */
-function Ctas({ ctx }: { ctx: P["ctx"] }) {
+export function Ctas({ ctx }: { ctx: P["ctx"] }) {
   const email = firstOfType(ctx.doc, "contact")?.data.email?.trim()
   const work = firstOfType(ctx.doc, "projects")?.data.items.length
     ? (["projects", "See projects"] as const)
@@ -36,12 +37,13 @@ function Ctas({ ctx }: { ctx: P["ctx"] }) {
     <div className="pf-ctas" data-pf-reveal="">
       {email ? (
         <a className="pf-btn" href={`mailto:${email}`}>
-          Email me
+          <Icon name="mail" />
+          <Roll>Email me</Roll>
         </a>
       ) : null}
       {work ? (
         <a className="pf-btn pf-btn--quiet" href={`#portfolio-section-${work[0]}`}>
-          {work[1]}
+          <Roll>{work[1]}</Roll>
           <Arrow />
         </a>
       ) : null}
@@ -53,7 +55,7 @@ function Ctas({ ctx }: { ctx: P["ctx"] }) {
  * Icon row of the Contact section's web links. Shown only when `showSocialInHero` is true: new sites set it when
  * their Contact section is created; sites published before the row existed have no value and stay as they were.
  */
-function Socials({ ctx }: { ctx: P["ctx"] }) {
+export function Socials({ ctx }: { ctx: P["ctx"] }) {
   const contact = firstOfType(ctx.doc, "contact")
   if (!contact || contact.data.showSocialInHero !== true) return null
   const list = socialLinks(contact.data.links)

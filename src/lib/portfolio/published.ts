@@ -5,6 +5,7 @@ import { cache } from "react"
 
 import { siteConfig } from "@/config/site"
 import { resolveEffectivePlan } from "@/lib/billing/plans"
+import { seoOf, shareImagePath } from "@/lib/portfolio/siteSeo"
 import { USERNAME_PATTERN } from "@/lib/profile/username"
 import { createAdminSupabaseClient } from "@/lib/supabase/admin"
 
@@ -102,10 +103,12 @@ export async function publishedMetadata(row: PublishedRow | null): Promise<Metad
   if (!row || !doc) return { robots: { index: false, follow: false } }
   const path = await canonicalPathFor(row)
   const url = `${siteConfig.url}${path}`
-  const title = doc.meta?.title?.trim() || "Portfolio"
+  const seo = seoOf(row.payload)
+  const name = doc.meta?.title?.trim() || "Portfolio"
   const role = doc.sections?.find((s) => s.type === "hero")?.data?.title?.trim()
-  const description = doc.meta?.description?.trim() || (role ? `${title}, ${role}.` : `${title}'s portfolio.`)
-  const image = { url: `/og/site/${row.slug}`, width: 1200, height: 630, alt: title }
+  const title = seo.title || name
+  const description = seo.description || doc.meta?.description?.trim() || (role ? `${name}, ${role}.` : `${name}'s portfolio.`)
+  const image = { url: shareImagePath(row.slug, seo), width: 1200, height: 630, alt: title }
   return {
     title: { absolute: title },
     description,

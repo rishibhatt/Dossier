@@ -85,7 +85,7 @@ export default async function AdminGallery({ searchParams }: { searchParams: Pro
           {list.map((r) => {
             const { name, role } = identity(r.payload)
             return (
-              <li key={r.id} className="flex flex-col overflow-hidden rounded-[2px] border border-[var(--site-rule-strong)] bg-[var(--site-sheet)]">
+              <li key={r.id} className="flex flex-col overflow-hidden rounded-lg border border-[var(--site-rule-strong)] bg-[var(--site-sheet)]">
                 <a href={site(`/p/${r.slug}`)} target="_blank" rel="noopener noreferrer" aria-label={`Open ${name}'s site`} className="block border-b border-[var(--site-rule)]">
                   {/* eslint-disable-next-line @next/next/no-img-element -- generated share card */}
                   <img src={site(`/og/site/${encodeURIComponent(r.slug)}`)} alt="" width={1200} height={630} loading="lazy" className="block aspect-[1200/630] w-full bg-[var(--site-paper-deep)] object-cover" />
@@ -128,7 +128,7 @@ export default async function AdminGallery({ searchParams }: { searchParams: Pro
           })}
         </ul>
       ) : (
-        <p className="rounded-[2px] border border-dashed border-[var(--site-rule-strong)] px-4 py-10 text-center text-sm text-[var(--site-ink-2)]">{EMPTY[status]}</p>
+        <p className="rounded-lg border border-dashed border-[var(--site-rule-strong)] px-4 py-10 text-center text-sm text-[var(--site-ink-2)]">{EMPTY[status]}</p>
       )}
     </div>
   )

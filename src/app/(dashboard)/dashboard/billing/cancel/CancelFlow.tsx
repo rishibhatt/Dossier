@@ -103,7 +103,7 @@ export function CancelFlow({ plan, supportEmail }: { plan: PlanId; supportEmail:
 
   if (step === "done") {
     return (
-      <div className="mt-4 rounded-2xl border border-[var(--site-rule-strong)] bg-white p-5 sm:p-6">
+      <div className="mt-4 rounded-[1.75rem] bg-[var(--site-paper-deep)] p-5 sm:p-6">
         <span className="grid size-10 place-items-center rounded-full bg-[var(--site-ink)] text-[var(--site-paper)]" aria-hidden>
           <Check className="size-5" strokeWidth={3} />
         </span>
@@ -146,7 +146,7 @@ export function CancelFlow({ plan, supportEmail }: { plan: PlanId; supportEmail:
                   value={r.id}
                   checked={reason === r.id}
                   onChange={() => setReason(r.id)}
-                  className="size-4 accent-[var(--site-accent-ink)]"
+                  className="size-5 accent-[var(--site-accent-ink)]"
                 />
                 {r.label}
               </label>
@@ -236,7 +236,7 @@ export function CancelFlow({ plan, supportEmail }: { plan: PlanId; supportEmail:
       {heading(isPro ? "Switch to Free now?" : "Send your answer?")}
       {isPro ? (
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <div className="rounded-xl border border-[var(--site-rule-strong)] bg-white p-4">
+          <div className="rounded-2xl bg-[var(--site-paper-deep)] p-4">
             <p className="text-sm font-semibold">You keep</p>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-[var(--site-ink-2)]">
               <li>Your published pages and their links</li>
@@ -244,7 +244,7 @@ export function CancelFlow({ plan, supportEmail }: { plan: PlanId; supportEmail:
               <li>3 design shuffles a day</li>
             </ul>
           </div>
-          <div className="rounded-xl border border-[var(--site-rule-strong)] bg-white p-4">
+          <div className="rounded-2xl bg-[var(--site-paper-deep)] p-4">
             <p className="text-sm font-semibold">You lose</p>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-[var(--site-ink-2)]">
               <li>ZIP downloads</li>

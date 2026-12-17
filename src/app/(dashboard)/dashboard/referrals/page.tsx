@@ -34,8 +34,8 @@ export default async function ReferralsPage() {
   if (admin && ctx.userId) summary = await getReferralSummary(admin, ctx.userId)
 
   return (
-    <div className="mx-auto max-w-3xl">
-      <h1 className="text-[clamp(1.75rem,4vw,2.5rem)] font-bold leading-[1.05] tracking-[-0.04em]" style={display}>
+    <div className="mx-auto max-w-[48rem]">
+      <h1 className="dash-title" style={display}>
         Invite friends
       </h1>
       <p className="mt-2 max-w-xl text-[var(--site-ink-2)]">
@@ -43,21 +43,21 @@ export default async function ReferralsPage() {
       </p>
 
       {!summary || !summary.shareUrl ? (
-        <p role="note" className="mt-8 rounded-xl border border-[var(--site-rule-strong)] bg-white px-4 py-3 text-sm">
+        <p role="note" className="mt-8 rounded-2xl bg-[var(--site-paper-deep)] px-4 py-3 text-sm">
           Invite links are not set up on this server yet. Check back soon.
         </p>
       ) : (
         <>
-          <section aria-labelledby="link-h" className="mt-8 rounded-2xl border border-[var(--site-rule-strong)] bg-white p-5 sm:p-6">
+          <section aria-labelledby="link-h" className="mt-8 rounded-[1.75rem] bg-[var(--site-paper-deep)] p-5 sm:p-6">
             <h2 id="link-h" className="sr-only">
               Your link
             </h2>
             <InviteLinkCard shareUrl={summary.shareUrl} />
           </section>
 
-          <section aria-labelledby="credits-h" className="mt-6 rounded-2xl border border-[var(--site-rule-strong)] bg-white p-5 sm:p-6">
+          <section aria-labelledby="credits-h" className="mt-6 rounded-[1.75rem] bg-[var(--site-paper-deep)] p-5 sm:p-6">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 id="credits-h" className="text-lg font-bold tracking-[-0.02em]" style={display}>
+              <h2 id="credits-h" className="dash-h2" style={display}>
                 Your credits
               </h2>
               <p className="text-sm">
@@ -83,8 +83,8 @@ export default async function ReferralsPage() {
             </div>
           </section>
 
-          <section aria-labelledby="how-h" className="mt-6 rounded-2xl border border-[var(--site-rule-strong)] bg-white p-5 sm:p-6">
-            <h2 id="how-h" className="text-lg font-bold tracking-[-0.02em]" style={display}>
+          <section aria-labelledby="how-h" className="mt-6 rounded-[1.75rem] bg-[var(--site-paper-deep)] p-5 sm:p-6">
+            <h2 id="how-h" className="dash-h2" style={display}>
               How it works
             </h2>
             <ol className="mt-4 space-y-3 text-sm">
@@ -112,18 +112,18 @@ export default async function ReferralsPage() {
           </section>
 
           <section aria-labelledby="list-h" className="mt-6">
-            <h2 id="list-h" className="text-lg font-bold tracking-[-0.02em]" style={display}>
+            <h2 id="list-h" className="dash-h2" style={display}>
               People you invited
             </h2>
             <p className="mt-1 text-sm text-[var(--site-ink-2)]">
               {summary.counts.qualified} published, {summary.counts.signed_up} signed up, {summary.counts.rejected} not counted.
             </p>
             {summary.referrals.length === 0 ? (
-              <p className="mt-4 rounded-2xl border border-dashed border-[var(--site-rule-strong)] bg-white px-5 py-8 text-center text-sm text-[var(--site-ink-2)]">
+              <p className="mt-4 rounded-[1.75rem] bg-[var(--site-paper-deep)] px-5 py-8 text-center text-sm text-[var(--site-ink-2)]">
                 No one yet. When someone signs up with your link, they show up here. We never show their name or email.
               </p>
             ) : (
-              <ul className="mt-4 divide-y divide-[var(--site-rule)] overflow-hidden rounded-2xl border border-[var(--site-rule-strong)] bg-white">
+              <ul className="mt-4 divide-y divide-[var(--site-rule)] overflow-hidden rounded-[1.75rem] bg-[var(--site-paper-deep)]">
                 {summary.referrals.map((r) => (
                   <li key={r.id} className="flex flex-col gap-1 p-4 sm:flex-row sm:items-center sm:justify-between">
                     <div className="min-w-0">
@@ -142,10 +142,10 @@ export default async function ReferralsPage() {
 
           {summary.ledger.length > 0 ? (
             <section aria-labelledby="ledger-h" className="mt-6">
-              <h2 id="ledger-h" className="text-lg font-bold tracking-[-0.02em]" style={display}>
+              <h2 id="ledger-h" className="dash-h2" style={display}>
                 Credit history
               </h2>
-              <ul className="mt-4 divide-y divide-[var(--site-rule)] overflow-hidden rounded-2xl border border-[var(--site-rule-strong)] bg-white">
+              <ul className="mt-4 divide-y divide-[var(--site-rule)] overflow-hidden rounded-[1.75rem] bg-[var(--site-paper-deep)]">
                 {summary.ledger.map((l) => (
                   <li key={l.id} className="flex items-center justify-between gap-3 p-4 text-sm">
                     <div className="min-w-0">

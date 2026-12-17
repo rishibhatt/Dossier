@@ -5,6 +5,10 @@ import gsap from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
 import type { RefObject } from "react"
 
+import { enhance } from "@/components/portfolio/themes/enhance"
+import { THEME_MOTION, sharedMotion } from "@/components/portfolio/themes/motion"
+import { TITLES } from "@/components/portfolio/themes/titles"
+
 gsap.registerPlugin(useGSAP, ScrollTrigger)
 
 const EASE = "expo.out"
@@ -17,7 +21,8 @@ const FROM: Record<string, gsap.TweenVars> = {
 }
 const TO: Record<string, gsap.TweenVars> = {
   rise: { autoAlpha: 1, y: 0 },
-  clip: { clipPath: "inset(0% 0% 0% 0%)", y: 0 },
+  // past the box, so descenders of tight headings are not cut once it has opened
+  clip: { clipPath: "inset(-20% -5% -30% -5%)", y: 0 },
   wipe: { clipPath: "inset(0% 0% 0% 0%)" },
 }
 
@@ -96,6 +101,7 @@ export function usePortfolioMotion(rootRef: RefObject<HTMLElement | null>, { dis
       const sig = root.dataset.pfMotion ?? "rise"
       const tier = root.dataset.pfTier ?? "expressive"
       const calm = tier === "calm"
+      const plain = enhance(root)
       const mm = gsap.matchMedia()
       mm.add("(prefers-reduced-motion: no-preference)", (gctx) => {
         const q = <E extends Element>(s: string) => Array.from(root.querySelectorAll<E>(s))
@@ -128,7 +134,20 @@ export function usePortfolioMotion(rootRef: RefObject<HTMLElement | null>, { dis
         // blocks (titles, lead text, feature project)
         const wipe = sig === "wipe"
         const blockTo = { ...(TO[sig] ?? TO.rise!), duration: wipe ? 0.7 : 0.9, ease: wipe ? "power4.inOut" : EASE }
-        cleanups.push(onceVisible(q("[data-pf-reveal]"), (el) => reveal(el, FROM[sig] ?? FROM.rise!, blockTo)))
+        const title = TITLES[root.dataset.pfTheme ?? ""]
+        const isTitle = (el: Element) => Boolean(title) && el.matches(".pf-title, .pf-contact__headline")
+        cleanups.push(onceVisible(q("[data-pf-reveal]").filter((el) => !isTitle(el)), (el) => reveal(el, FROM[sig] ?? FROM.rise!, blockTo)))
+        if (title)
+          cleanups.push(
+            onceVisible(q("[data-pf-reveal]").filter(isTitle), (el) =>
+              gctx.add(() => {
+                // the innermost element, so React keeps the nodes it made
+                const t = title((el.firstElementChild ?? el) as HTMLElement)
+                const timer = window.setTimeout(() => t.progress(1), t.totalDuration() * 1000 + 600)
+                cleanups.push(() => window.clearTimeout(timer))
+              })
+            )
+          )
 
         // list items: small stagger per list
         cleanups.push(
@@ -137,6 +156,10 @@ export function usePortfolioMotion(rootRef: RefObject<HTMLElement | null>, { dis
             if (items.length) reveal(items, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.7, ease: EASE, stagger: 0.06 })
           })
         )
+
+        sharedMotion(root, scrollerFor(root))
+        const themed = THEME_MOTION[root.dataset.pfTheme ?? ""]
+        if (themed) cleanups.push(themed(root, scrollerFor(root), onceVisible))
 
         // numbers count up once
         cleanups.push(onceVisible(q("[data-pf-count]"), (el) => gctx.add(() => countUp(el))))
@@ -174,7 +197,10 @@ export function usePortfolioMotion(rootRef: RefObject<HTMLElement | null>, { dis
           ScrollTrigger.refresh()
         })
       }
-      return () => mm.revert()
+      return () => {
+        plain()
+        mm.revert()
+      }
     },
     { scope: rootRef, dependencies: [disabled, key], revertOnUpdate: true }
   )

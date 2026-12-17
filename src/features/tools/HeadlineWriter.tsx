@@ -85,12 +85,12 @@ export function HeadlineWriter() {
       <div className="min-w-0 lg:col-span-7" aria-live="polite">
         {lines.length ? (
           <>
-            <ol className="border-t border-[var(--site-ink)]">
+            <ol className="border-t border-[var(--site-rule)]">
               {lines.map((h, k) => (
                 <li key={h.shape} className="border-b border-[var(--site-rule)] py-5">
                   <div className="sp-data flex justify-between gap-3">
                     <span>
-                      <span className="sp-no">{String(k + 1).padStart(2, "0")}</span> {h.shape}
+                      {h.shape}
                     </span>
                     <span className={h.text.length > LIMIT ? "text-[var(--site-danger)]" : undefined}>
                       {h.text.length} / {LIMIT}
@@ -106,7 +106,7 @@ export function HeadlineWriter() {
             <ToolHandoff className="mt-10" title="Your headline goes under your name." body="Upload your resume and Dossier sets it as a site with your name and this line at the top. You can edit it there." />
           </>
         ) : (
-          <p className="border-t border-[var(--site-ink)] pt-5 text-[var(--site-ink-2)]">Start with your role. Headlines appear here as you type.</p>
+          <p className="border-t border-[var(--site-rule)] pt-5 text-[var(--site-ink-2)]">Start with your role. Headlines appear here as you type.</p>
         )}
       </div>
     </div>

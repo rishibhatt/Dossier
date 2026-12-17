@@ -1,23 +1,27 @@
-import { getPortfolioSectionLabel } from "@/config/portfolioSections"
-import { linkHref, linkLabel, linkText, telHref } from "@/lib/portfolio/links"
+import type { ReactNode } from "react"
 
+import { getPortfolioSectionLabel } from "@/config/portfolioSections"
+import { linkHref, linkLabel, linkPlatform, linkText, telHref } from "@/lib/portfolio/links"
+
+import { Icon } from "../Icon"
 import { Arrow, Block, cx, has } from "../primitives"
+import { SocialIcon } from "../SocialIcon"
 import type { RenderCtx, SectionModule, TextPath, VariantProps } from "../types"
 
 type P = VariantProps<"contact">
-type Row = { label: string; href: string | null; path: TextPath | null; text: string }
+type Row = { icon: ReactNode; label: string; href: string | null; path: TextPath | null; text: string }
 
 /** Every way to reach the person, in order, empty ones dropped (kept as prompts while editing). */
 function rows({ section, ctx }: P): Row[] {
   const d = section.data
   const id = section.id
   const out: Row[] = []
-  if (has(d.email) || ctx.editing) out.push({ label: "Email", href: has(d.email) ? `mailto:${d.email.trim()}` : null, path: { sectionId: id, field: "email" }, text: d.email })
-  if (has(d.phone) || ctx.editing) out.push({ label: "Phone", href: has(d.phone) ? telHref(d.phone) : null, path: { sectionId: id, field: "phone" }, text: d.phone })
-  if (has(d.location) || ctx.editing) out.push({ label: "Based in", href: null, path: { sectionId: id, field: "location" }, text: d.location ?? "" })
+  if (has(d.email) || ctx.editing) out.push({ icon: <Icon name="mail" />, label: "Email", href: has(d.email) ? `mailto:${d.email.trim()}` : null, path: { sectionId: id, field: "email" }, text: d.email })
+  if (has(d.phone) || ctx.editing) out.push({ icon: <Icon name="phone" />, label: "Phone", href: has(d.phone) ? telHref(d.phone) : null, path: { sectionId: id, field: "phone" }, text: d.phone })
+  if (has(d.location) || ctx.editing) out.push({ icon: <Icon name="pin" />, label: "Based in", href: null, path: { sectionId: id, field: "location" }, text: d.location ?? "" })
   d.links.forEach((l, i) => {
     const href = linkHref(l)
-    if (href) out.push({ label: linkLabel(l), href, path: { sectionId: id, field: "link", index: i }, text: linkText(l) })
+    if (href) out.push({ icon: <SocialIcon platform={linkPlatform(l) ?? "website"} className="pf-ic" />, label: linkLabel(l), href, path: { sectionId: id, field: "link", index: i }, text: linkText(l) })
   })
   return out
 }
@@ -46,7 +50,10 @@ function Rows({ list, ctx, className }: { list: Row[]; ctx: RenderCtx; className
     <dl className={className} data-pf-items="">
       {list.map((r, i) => (
         <div key={i} data-pf-item="">
-          <dt>{r.label}</dt>
+          <dt>
+            {r.icon}
+            {r.label}
+          </dt>
           <dd>
             <Value r={r} ctx={ctx} />
           </dd>

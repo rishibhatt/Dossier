@@ -39,7 +39,7 @@ export function AddSectionPanel() {
   return (
     <PanelFrame title="Add a section" hint="Each preview uses your current look and, where it can, your resume.">
       {list.length === 0 ? (
-        <p className="border border-[var(--site-rule-strong)] p-4 text-sm text-[var(--site-ink-2)] [border-radius:4px]">
+        <p className="rounded-2xl bg-[var(--site-paper-deep)] p-5 text-[var(--site-ink-2)]">
           Your page has every kind of section. Remove one in Edit to add it again somewhere else.
         </p>
       ) : (
@@ -50,14 +50,14 @@ export function AddSectionPanel() {
               <li key={type} className="ws-gallery-cell">
                 {/* Previews mount only while the gallery is open: each is a real section render. */}
                 {active ? <SectionPreview type={type} /> : <div className="ws-mini" />}
-                <div className="flex items-start gap-3 p-3">
+                <div className="flex items-start gap-3 p-4">
                   <Icon className="mt-0.5 size-4 shrink-0" aria-hidden />
                   <div className="min-w-0 flex-1">
-                    <p className="flex items-baseline gap-2">
-                      <span className="font-semibold">{label}</span>
+                    <p>
+                      <span className="block font-semibold">{label}</span>
                       {present.includes(type) ? <span className="sp-data">On your page</span> : suggested.includes(type) ? <span className="sp-data">For your field</span> : null}
                     </p>
-                    <p className="mt-0.5 text-sm text-[var(--site-ink-2)]">{blurb}</p>
+                    <p className="mt-0.5 text-[var(--site-ink-2)]">{blurb}</p>
                   </div>
                   <button type="button" onClick={() => addAndReveal(type)} aria-label={present.includes(type) ? `Add another ${label} section` : `Add ${label}`} className="site-btn site-btn-secondary site-btn-sm shrink-0">
                     <Plus className="size-4" aria-hidden />

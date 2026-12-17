@@ -25,7 +25,7 @@ function StartOver({ onStartOver }: { onStartOver: () => void }) {
       </button>
     )
   return (
-    <div role="group" aria-label="Confirm start over" className="border border-[var(--site-danger)] p-3 [border-radius:4px]">
+    <div role="group" aria-label="Confirm start over" className="rounded-2xl bg-[#fff0ee] p-4">
       <p className="text-sm">This clears the site you are editing on this device. Published pages stay online.</p>
       <div className="mt-3 grid grid-cols-2 gap-2">
         <button type="button" onClick={() => setAsking(false)} className="site-btn site-btn-ghost site-btn-sm">
@@ -57,7 +57,7 @@ export function SharePanel({ onStartOver }: { onStartOver: () => void }) {
     <PanelFrame title="Share" hint="Publish a link, or take the files with you.">
       <PanelGroup title="Your link" aside={full ? <span className="sp-data">{unpublished ? "Changes waiting" : "Up to date"}</span> : null}>
         {full ? (
-          <div className="mb-3 border border-[var(--site-rule-strong)] bg-[var(--site-sheet)] p-3 [border-radius:4px]">
+          <div className="mb-3 rounded-2xl bg-black/[0.04] p-4">
             <p className="sp-data !text-[0.8125rem] !text-[var(--site-ink)] break-all">{full.replace(/^https?:\/\//, "")}</p>
             <div className="mt-3 grid grid-cols-2 gap-2">
               <button type="button" onClick={() => void copyText(full)} className="site-btn site-btn-ghost site-btn-sm">

@@ -49,7 +49,12 @@ type Account =
       avatarUrl: string | null
       saved: LinkPage | null
       published: boolean
+      paid: boolean
+      stats: LinkStatsSummary | null
     }
+
+/** From GET /api/link-page: totals over `days`; clicks per link id on paid plans only. */
+type LinkStatsSummary = { days: number; views: number; clicks: number; perLink: Record<string, number> | null }
 
 /** Drafts from the first version of this tool (name, role, up to five label/url pairs) carry over. */
 type LegacyRow = { label: string; url: string }
@@ -94,6 +99,8 @@ export function LinkInBio() {
           avatarUrl: j.avatarUrl,
           saved: j.page,
           published: j.published,
+          paid: Boolean(j.paid),
+          stats: j.stats ?? null,
         })
         // A new device: start from the saved page instead of an empty draft.
         if (j.page && !localStorage.getItem("dossier_tool_bio_page")) setPage(j.page)
@@ -105,11 +112,19 @@ export function LinkInBio() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once on mount
   }, [])
 
+  // Arriving from /links with a look picked: try that look on the current draft.
+  useEffect(() => {
+    const look = new URLSearchParams(window.location.search).get("look")
+    if (look && look in THEMES) setPage((p) => ({ ...p, theme: look as LinkPage["theme"] }))
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once on mount
+  }, [])
+
   const edit = (patch: Partial<LinkPage>) => setPage((p) => ({ ...p, ...patch }))
   const editLink = (id: string, patch: Partial<LinkItem>) =>
     setPage((p) => ({
       ...p,
-      links: p.links.map((l) => (l.id === id ? { ...l, ...patch } : l)),
+      // One featured link per page: featuring this one unfeatures the rest.
+      links: p.links.map((l) => (l.id === id ? { ...l, ...patch } : patch.featured ? { ...l, featured: false } : l)),
     }))
 
   const ready = account.status === "ready" ? account : null
@@ -132,7 +147,7 @@ export function LinkInBio() {
           <div className="lb-plate">
             <div className="lb-plate-view">
               <LinkPageMotion theme={page.theme} name={page.name}>
-                <LinkPageView preview page={page} handle={handle} avatarUrl={ready?.avatarUrl} />
+                <LinkPageView preview page={page} handle={handle} avatarUrl={ready?.avatarUrl} credit={!ready?.paid} />
               </LinkPageMotion>
             </div>
             <div className="lb-plate-cap">
@@ -506,6 +521,17 @@ function Row({
         />
       </div>
       <div className="lb-tools">
+        {!link.icon || !platform ? (
+          <button
+            type="button"
+            className="lb-mark"
+            aria-pressed={Boolean(link.featured)}
+            title="Show this link larger. One per page."
+            onClick={() => onChange({ featured: !link.featured })}
+          >
+            Feature
+          </button>
+        ) : null}
         {platform ? (
           <button
             type="button"
@@ -555,25 +581,22 @@ function Themes({ page, edit }: { page: LinkPage; edit: (p: Partial<LinkPage>) =
                 }}
                 aria-hidden
               >
-                <b style={id === "marquee" ? { background: t.ink, color: t.bg } : undefined}>Aa</b>
+                <b style={{ fontFamily: t.face === "serif" ? "var(--font-lk-serif), Georgia, serif" : "var(--font-lk), system-ui, sans-serif" }}>Aa</b>
                 <i
                   style={{
-                    background: t.btn,
+                    background: t.btn === "transparent" ? "none" : t.btn,
                     boxShadow: `inset 0 0 0 1px ${t.line}`,
                   }}
                 />
                 <i
                   style={{
-                    background: t.btn,
+                    background: t.btn === "transparent" ? "none" : t.btn,
                     boxShadow: `inset 0 0 0 1px ${t.line}`,
                     width: "70%",
                   }}
                 />
               </span>
-              <span className="flex items-baseline justify-between gap-1">
-                {t.label}
-                {t.motion ? <span className="text-[0.6875rem] font-medium text-[var(--site-accent-ink)]">Animated</span> : null}
-              </span>
+              <span>{t.label}</span>
             </button>
           )
         })}
@@ -601,7 +624,8 @@ function Publish({
   setPage: (p: LinkPage) => void
   onBadLink: (id: string | null) => void
 }) {
-  const [name, setName] = useState("")
+  // A name typed on /links ("claim your link") arrives as ?name= and fills the claim field.
+  const [name, setName] = useState(() => (typeof window === "undefined" ? "" : (new URLSearchParams(window.location.search).get("name") ?? "").slice(0, 30)))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
 
@@ -707,6 +731,18 @@ function Publish({
               </a>
               <CopyText text={url} label="Copy" />
             </div>
+          ) : null}
+          {account.published && account.stats ? (
+            <p className="text-xs text-[var(--site-ink-2)]">
+              Last {account.stats.days} days: {account.stats.views} {account.stats.views === 1 ? "visit" : "visits"}, {account.stats.clicks}{" "}
+              {account.stats.clicks === 1 ? "click" : "clicks"}.{" "}
+              {account.stats.perLink
+                ? page.links
+                    .filter((l) => account.stats!.perLink![l.id])
+                    .map((l) => `${l.title.trim() || guessTitle(l.url)} ${account.stats!.perLink![l.id]}`)
+                    .join(" · ")
+                : "Clicks for each link come with any paid plan."}
+            </p>
           ) : null}
           <button
             type="button"

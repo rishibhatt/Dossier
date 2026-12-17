@@ -53,9 +53,9 @@ const HOW: Record<FreeToolSlug, string[]> = {
     "LinkedIn shows about three lines before \"see more\". Your first sentence carries the section.",
   ],
   "link-in-bio": [
-    "Most bios allow one link. This page gives that link your name, a short bio and up to 12 places to go. Paste a link and the title fills itself in. Switch a link off to hide it without deleting it.",
+    "Most bios allow one link. This page gives that link your name, a short bio and as many places to go as you need. Paste a link and the title fills itself in. Switch a link off to hide it without deleting it.",
     "Put the link you most want opened first. People rarely scroll a link page. Profiles such as LinkedIn and GitHub can sit as small icons under the buttons, so they do not crowd out your work.",
-    "Your draft is kept in this browser. Publishing needs a free account: the page goes live at dossier-cv.com/l/yourname, the same name as your portfolio link. Links must be web addresses or email, so nothing else can run on your page.",
+    "Your draft is kept in this browser. Publishing needs a free account: the page goes live at dossier-cv.com/l/yourname, the same name as your portfolio link. Links must be web addresses or email, so nothing else can run on your page. More looks, the Bento grid and stats are on Dossier Links (dossier-cv.com/links).",
   ],
   "resume-to-website": [
     "Upload a PDF up to 4 MB. Dossier reads it into sections and suggests a look from your profession.",
@@ -139,12 +139,12 @@ export default async function ToolPage({ params }: Props) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
       {faqLd ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} /> : null}
-      <PageHead running={[`Free tools / ${tool.name}`, `No. ${tool.no}`]} title={tool.h1} lead={<p>{tool.intro}</p>} />
+      <PageHead title={tool.h1} lead={<p>{tool.intro}</p>} />
       <section aria-label={tool.name} className="site-wrap pb-20">
         <ToolBody slug={tool.slug} />
       </section>
 
-      <section aria-labelledby="how-title" className="border-t border-[var(--site-rule-strong)] bg-[var(--site-paper-deep)] py-16 sm:py-20">
+      <section aria-labelledby="how-title" className="bg-[var(--site-paper-deep)] py-16 sm:py-20">
         <div className="site-wrap grid gap-8 lg:grid-cols-12">
           <h2 id="how-title" className="site-h3 lg:col-span-4">
             How this works
@@ -164,11 +164,11 @@ export default async function ToolPage({ params }: Props) {
           <h2 id="examples-title" className="site-h3">
             Before and after
           </h2>
-          <ol className="mt-6 grid gap-px border border-[var(--site-rule)] bg-[var(--site-rule)] lg:grid-cols-3">
+          <ol className="mt-6 sp-cells lg:grid-cols-3">
             {tool.examples.map((x, k) => (
               <li key={x.label} className="flex flex-col gap-4 bg-[var(--site-paper)] p-5 sm:p-6">
                 <p className="sp-data">
-                  <span className="sp-no">{String(k + 1).padStart(2, "0")}</span> {x.label}
+                  {x.label}
                 </p>
                 <div>
                   <p className="sp-data text-[var(--site-ink-3)]">Before</p>
@@ -185,7 +185,7 @@ export default async function ToolPage({ params }: Props) {
       ) : null}
 
       {tool.faq?.length ? (
-        <section aria-labelledby="faq-title" className="border-t border-[var(--site-rule-strong)] py-16 sm:py-20">
+        <section aria-labelledby="faq-title" className="py-16 sm:py-20">
           <div className="site-wrap grid gap-8 lg:grid-cols-12">
             <h2 id="faq-title" className="site-h3 lg:col-span-4">
               Questions
@@ -204,11 +204,10 @@ export default async function ToolPage({ params }: Props) {
 
       <nav aria-label="Other tools" className="site-wrap py-16">
         <p className="site-h3">More free tools</p>
-        <ul className="mt-6 grid grid-cols-1 gap-px border border-[var(--site-rule)] bg-[var(--site-rule)] sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-6 sp-cells sm:grid-cols-2 lg:grid-cols-3">
           {others.map((t) => (
-            <li key={t.slug} className="bg-[var(--site-paper)]">
+            <li key={t.slug}>
               <Link href={`${ROUTES.tools}/${t.slug}`} className="flex h-full min-h-24 flex-col justify-between gap-2 p-4 hover:bg-[var(--site-sheet)]">
-                <span className="sp-no text-xs text-[var(--site-ink-3)]">No. {t.no}</span>
                 <span className="font-semibold">{t.name}</span>
               </Link>
             </li>

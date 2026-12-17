@@ -3,19 +3,22 @@ import "server-only"
 import { cache } from "react"
 
 import { readPage, type LinkPage } from "@/features/tools/linkPage"
+import { shouldShowCredit } from "@/lib/portfolio/published"
 import { USERNAME_PATTERN } from "@/lib/profile/username"
 import { createAdminSupabaseClient } from "@/lib/supabase/admin"
 
-export type PublicLinkPage = { handle: string; page: LinkPage; avatarUrl: string | null }
+/** `userId` stays on the server (stats); `credit`: show the "Made with Dossier" badge (free plans). */
+export type PublicLinkPage = { handle: string; page: LinkPage; avatarUrl: string | null; userId?: string; credit: boolean }
 
 /** Shown at /l/sample in development only, so the page can be checked without a database row. */
 const SAMPLE: PublicLinkPage = {
   handle: "sample",
+  credit: true,
   avatarUrl: null,
   page: {
     name: "Dev Raman",
     bio: "Freelance product designer in Pune. This is a sample page made with Dossier's link-in-bio tool.",
-    theme: "specimen",
+    theme: "atelier",
     photo: true,
     photoUrl: "https://github.com/github.png",
     links: [
@@ -49,7 +52,7 @@ export const loadLinkPage = cache(async (handle: string): Promise<PublicLinkPage
     const { data } = await admin.from("link_pages").select("page").eq("user_id", user.id).eq("published", true).maybeSingle()
     if (!data) return null
     const page = readPage(data.page)
-    return { handle: name, page, avatarUrl: page.photo && !page.photoUrl ? user.avatar_url : null }
+    return { handle: name, page, avatarUrl: page.photo && !page.photoUrl ? user.avatar_url : null, userId: user.id, credit: await shouldShowCredit(user.id) }
   } catch {
     return null
   }

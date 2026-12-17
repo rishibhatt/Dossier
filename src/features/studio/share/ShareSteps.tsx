@@ -110,7 +110,7 @@ export function ShareSteps({ url, source, facts }: { url: string; source: ShareS
         </div>
         {linkedIn === "post" ? <LinkedInComposer key={url} url={url} facts={facts} onPost={(tone, edited) => clicked("linkedin_post", { tone, edited })} /> : null}
         {linkedIn === "featured" ? (
-          <ol className="mt-2.5 list-decimal space-y-1 border border-[var(--site-rule-strong)] bg-[var(--site-sheet)] py-3 pl-8 pr-3 text-xs text-[var(--site-ink-2)] [border-radius:4px]">
+          <ol className="mt-2.5 list-decimal space-y-1 rounded-2xl bg-[var(--site-paper-deep)] py-4 pl-9 pr-4 text-sm text-[var(--site-ink-2)]">
             <li>
               Open{" "}
               <a href="https://www.linkedin.com/in/me/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">

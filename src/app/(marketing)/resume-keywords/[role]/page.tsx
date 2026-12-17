@@ -85,7 +85,6 @@ export default async function RolePage({ params }: Props) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
       <PageHead
-        running={["Resume keywords", r.title]}
         title={`${r.title} resume keywords`}
         lead={<p>{r.angle}</p>}
       />
@@ -169,7 +168,7 @@ export default async function RolePage({ params }: Props) {
         </div>
 
         <aside className="lg:col-span-4" aria-label="Check your resume">
-          <div className="border border-[var(--site-ink)] bg-[var(--site-sheet)] p-5 lg:sticky lg:top-24">
+          <div className="rounded-3xl bg-[var(--site-paper-deep)] p-6 lg:sticky lg:top-24">
             <p className="sp-data">Free tool</p>
             <p className="site-h3 mt-1">Match a real job post</p>
             <p className="mt-2 text-[0.9375rem] text-[var(--site-ink-2)]">
@@ -185,12 +184,12 @@ export default async function RolePage({ params }: Props) {
         </aside>
       </div>
 
-      <nav aria-label="Related roles" className="border-t border-[var(--site-rule-strong)] bg-[var(--site-paper-deep)] py-14">
+      <nav aria-label="Related roles" className="bg-[var(--site-paper-deep)] py-14">
         <div className="site-wrap">
           <p className="site-h3">Related roles</p>
-          <ul className="mt-6 grid gap-px border border-[var(--site-rule)] bg-[var(--site-rule)] sm:grid-cols-3">
+          <ul className="mt-6 sp-cells sm:grid-cols-3">
             {related.map((x) => (
-              <li key={x.slug} className="bg-[var(--site-paper)]">
+              <li key={x.slug}>
                 <Link href={`${ROUTES.resumeKeywords}/${x.slug}`} className="flex h-full min-h-24 items-end p-4 font-semibold hover:bg-[var(--site-sheet)]">
                   {x.title} resume keywords
                 </Link>

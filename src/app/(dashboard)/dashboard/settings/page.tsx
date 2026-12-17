@@ -24,15 +24,15 @@ export default async function SettingsPage() {
   const { data: prefs } = ctx.userId && ctx.supabase ? await ctx.supabase.from("users").select("email_product, email_offers").eq("id", ctx.userId).maybeSingle() : { data: null }
 
   return (
-    <div className="mx-auto max-w-3xl">
-      <h1 className="text-[clamp(1.75rem,4vw,2.5rem)] font-bold leading-[1.05] tracking-[-0.04em]" style={display}>
+    <div className="mx-auto max-w-[48rem]">
+      <h1 className="dash-title" style={display}>
         {messages.dashboard.nav.settings}
       </h1>
       <p className="mt-2 text-[var(--site-ink-2)]">{messages.seo.settingsDescription}</p>
 
-      <div className="mt-8 divide-y divide-[var(--site-rule)] overflow-hidden rounded-2xl border border-[var(--site-rule-strong)] bg-white">
+      <div className="mt-8 divide-y divide-[var(--site-rule)] overflow-hidden rounded-[1.75rem] bg-[var(--site-paper-deep)]">
         <section className="p-5 sm:p-7" aria-labelledby="account-h">
-          <h2 id="account-h" className="text-lg font-bold tracking-[-0.02em]" style={display}>
+          <h2 id="account-h" className="dash-h2" style={display}>
             Account
           </h2>
           <dl className="mt-4 text-sm">
@@ -45,20 +45,20 @@ export default async function SettingsPage() {
         </section>
 
         <section className="p-5 sm:p-7" aria-labelledby="email-h">
-          <h2 id="email-h" className="text-lg font-bold tracking-[-0.02em]" style={display}>
+          <h2 id="email-h" className="dash-h2" style={display}>
             Emails
           </h2>
           <p className="mt-2 text-sm text-[var(--site-ink-2)]">Receipts, password and security emails always come. These two are your choice.</p>
           <form action={saveEmailPrefsAction} className="mt-4 grid gap-3 text-sm">
             <label className="flex items-start gap-3">
-              <input type="checkbox" name="product" defaultChecked={prefs?.email_product ?? true} className="mt-0.5 size-4 accent-[var(--site-accent)]" />
+              <input type="checkbox" name="product" defaultChecked={prefs?.email_product ?? true} className="mt-0.5 size-5 accent-[var(--site-accent)]" />
               <span>
                 <strong className="font-semibold">Tips and updates about my site</strong>
                 <span className="block text-[var(--site-ink-2)]">Weekly visit counts, help getting started, Pro ending reminders. A few a month at most.</span>
               </span>
             </label>
             <label className="flex items-start gap-3">
-              <input type="checkbox" name="offers" defaultChecked={prefs?.email_offers ?? false} className="mt-0.5 size-4 accent-[var(--site-accent)]" />
+              <input type="checkbox" name="offers" defaultChecked={prefs?.email_offers ?? false} className="mt-0.5 size-5 accent-[var(--site-accent)]" />
               <span>
                 <strong className="font-semibold">Offers and discounts</strong>
                 <span className="block text-[var(--site-ink-2)]">Festival sales and new features. About four a year.</span>
@@ -72,7 +72,7 @@ export default async function SettingsPage() {
 
         <section className="p-5 sm:p-7" aria-labelledby="plan-h">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
-            <h2 id="plan-h" className="text-lg font-bold tracking-[-0.02em]" style={display}>
+            <h2 id="plan-h" className="dash-h2" style={display}>
               Plan
             </h2>
             <p className="text-sm text-[var(--site-ink-2)]">

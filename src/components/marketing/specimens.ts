@@ -54,13 +54,3 @@ export function getSpecimens(): Specimen[] {
     swatch: t.swatch,
   }))
 }
-
-/**
- * A Google Fonts stylesheet for the display faces of the given specimens, bold only and subset to the
- * characters in `text`, so a showing costs a few kilobytes per face rather than a full family.
- */
-export function specimenFontsHref(specimens: readonly Specimen[], text: string): string {
-  const families = [...new Set(specimens.map((s) => s.display))].map((f) => `family=${f.replace(/\s+/g, "+")}:wght@700`)
-  const glyphs = [...new Set(text.replace(/\s+/g, ""))].sort().join("")
-  return `https://fonts.googleapis.com/css2?${families.join("&")}&text=${encodeURIComponent(glyphs + " ")}&display=swap`
-}

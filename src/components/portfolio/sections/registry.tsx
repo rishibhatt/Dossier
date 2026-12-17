@@ -1,5 +1,6 @@
 import type { ComponentType } from "react"
 
+import { themeFor } from "@/components/portfolio/themes"
 import type { PortfolioSection, PortfolioSectionType } from "@/types/dossier"
 
 import { aboutModule } from "./about"
@@ -98,7 +99,9 @@ export function isSectionEmpty(section: PortfolioSection): boolean {
 
 export function renderSectionVariant(section: PortfolioSection, variant: string, ctx: RenderCtx) {
   const m = SECTION_MODULES[section.type]
-  const Comp = (m.variants[resolveVariant(section.type, variant)] ?? m.variants[m.fallback]) as ComponentType<{
+  const own = themeFor(ctx.config.meta.templateId)?.sections[section.type] as SectionModule<PortfolioSectionType>["variants"] | undefined
+  const themed = own?.[resolveVariant(section.type, variant)] ?? (section.type === "hero" && own ? Object.values(own)[0] : undefined)
+  const Comp = (themed ?? m.variants[resolveVariant(section.type, variant)] ?? m.variants[m.fallback]) as ComponentType<{
     section: PortfolioSection
     ctx: RenderCtx
   }>

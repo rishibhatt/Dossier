@@ -1,6 +1,6 @@
 "use client"
 
-import { useId, useMemo } from "react"
+import { useId, useMemo, useRef, useState, type CSSProperties } from "react"
 import { useRouter } from "next/navigation"
 import { Check, Loader2, Lock, Shuffle } from "lucide-react"
 
@@ -11,43 +11,86 @@ import { ProfessionSelect } from "@/features/studio/ProfessionAsk"
 import { changeDesign, persistNow } from "@/features/studio/studioActions"
 import { useStudioStatus } from "@/features/studio/studioStatus"
 import { TemplateThumb } from "@/features/studio/TemplateThumb"
-import { getTemplate, recommendTemplates, TEMPLATES, type DesignTemplate } from "@/lib/design/templates"
+import { colorsFromPalette, contrastRatio, getTemplateSpec, recommendTemplates, TEMPLATES, type DesignTemplate } from "@/lib/design/templates"
 import { getProfession, PROFESSION_GROUPS } from "@/lib/portfolio/professions"
 import { usePortfolioStore } from "@/store/usePortfolioStore"
 import { useStudioUiStore } from "@/store/useStudioUiStore"
 import type { MotionTier } from "@/types/resolvedDesignConfig"
 
-const ACCENTS = ["#101114", "#2f6b45", "#b4361f", "#1d4ed8", "#7c3aed", "#0f766e", "#b45309", "#be185d"] as const
+/** Offered only where they can be read on the page's background. */
+const ACCENTS = ["#0b0b0c", "#1d4ed8", "#0f766e", "#2f6b45", "#b4361f", "#be185d", "#b45309", "#ffffff", "#ffd23f", "#7dd3fc", "#86efac", "#fda4af", "#fb923c"] as const
 
-const CORNERS = [
-  { label: "Sharp", value: "rounded-none" },
-  { label: "Soft", value: "rounded-lg" },
-  { label: "Round", value: "rounded-2xl" },
-] as const
+const readable = (c: string, bg: string) => !/^#[0-9a-f]{6}$/i.test(bg) || contrastRatio(c, bg) >= 3
 
-const HEADLINES = [
-  { label: "Small", value: "clamp(2rem, 4.2vw, 3.35rem)" },
-  { label: "Medium", value: "clamp(2.65rem, 5.5vw, 4.85rem)" },
-  { label: "Large", value: "clamp(3.35rem, 7.5vw, 7rem)" },
-] as const
-
-/** Chip group: the chosen chip inverts to ink. */
-function Choice<T extends string>({ label, value, options, onChange }: { label: string; value: T | null; options: readonly { label: string; value: T }[]; onChange: (v: T) => void }) {
+/** A labelled slider. One drag is one undo step, and Reset appears once the value is the person's own. */
+function Slider({ label, value, natural, min, max, step, format, onChange }: { label: string; value: number | undefined; natural: number; min: number; max: number; step: number; format: (v: number) => string; onChange: (v: number | undefined) => void }) {
+  const id = useId()
+  const recorded = useRef(false)
+  const begin = () => {
+    if (recorded.current) return
+    recorded.current = true
+    useStudioStatus.getState().pushHistory()
+  }
+  const end = () => {
+    recorded.current = false
+  }
+  const v = value ?? natural
   return (
-    <div role="radiogroup" aria-label={label} className="grid auto-cols-fr grid-flow-col gap-1.5">
-      {options.map((o) => (
-        <button key={o.value} type="button" role="radio" aria-checked={value === o.value} onClick={() => onChange(o.value)} className="sp-chip justify-center">
-          {o.label}
-        </button>
-      ))}
+    <div>
+      <div className="flex min-h-8 items-center justify-between gap-3">
+        <label htmlFor={id} className="font-medium">
+          {label}
+        </label>
+        {value === undefined ? (
+          <span className="text-[var(--site-ink-2)]">As designed</span>
+        ) : (
+          <span className="flex items-center gap-3">
+            <output htmlFor={id} className="tabular-nums text-[var(--site-ink-2)]">
+              {format(v)}
+            </output>
+            <button
+              type="button"
+              className="ws-reset"
+              aria-label={`Reset ${label.toLowerCase()}`}
+              onClick={() => {
+                useStudioStatus.getState().pushHistory()
+                onChange(undefined)
+              }}
+            >
+              Reset
+            </button>
+          </span>
+        )}
+      </div>
+      <input
+        id={id}
+        type="range"
+        className="ws-range"
+        min={min}
+        max={max}
+        step={step}
+        value={v}
+        aria-valuetext={value === undefined ? "As designed" : format(v)}
+        style={{ "--at": `${((v - min) / (max - min)) * 100}%` } as CSSProperties}
+        onChange={(e) => {
+          begin()
+          onChange(Number(e.target.value))
+        }}
+        onPointerUp={end}
+        onPointerCancel={end}
+        onKeyUp={end}
+        onBlur={end}
+      />
     </div>
   )
 }
 
+const percent = (v: number) => `${Math.round(v * 100)}%`
+
 const TIERS: { value: MotionTier; label: string; note: string }[] = [
   { value: "calm", label: "Calm", note: "Blocks fade in gently. Nothing else moves." },
-  { value: "expressive", label: "Expressive", note: "Your name sets in word by word, lists stagger, numbers count up." },
-  { value: "awwwards", label: "Award", note: "Scroll-driven: images open as you scroll and the intro drifts away. On phones it stays Expressive." },
+  { value: "expressive", label: "Lively", note: "Your name arrives word by word and numbers count up." },
+  { value: "awwwards", label: "Full", note: "Pictures open as you scroll and the intro drifts away. Phones keep Lively." },
 ]
 
 function ProfessionPicker() {
@@ -69,7 +112,7 @@ function ProfessionPicker() {
           setProfession(v)
         }}
       />
-      <p className="mt-1.5 text-xs text-[var(--site-ink-2)]">{group ? group.blurb : "Your field decides which looks and profile links come first."}</p>
+      <p className="mt-2 text-[var(--site-ink-2)]">{group ? group.blurb : "Your field decides which looks and profile links come first."}</p>
     </PanelGroup>
   )
 }
@@ -97,12 +140,12 @@ function MotionPicker() {
           </button>
         ))}
       </div>
-      <p className="mt-1.5 text-xs text-[var(--site-ink-2)]">{TIERS.find((t) => t.value === tier)?.note}</p>
+      <p className="mt-2 text-[var(--site-ink-2)]">{TIERS.find((t) => t.value === tier)?.note}</p>
     </PanelGroup>
   )
 }
 
-function TemplateCard({ t, active, pending, locked, onPick, note }: { t: DesignTemplate; active: boolean; pending: boolean; locked: boolean; onPick: () => void; note?: string }) {
+function TemplateCard({ t, active, pending, locked, onPick }: { t: DesignTemplate; active: boolean; pending: boolean; locked: boolean; onPick: () => void }) {
   return (
     <button type="button" disabled={locked} onClick={onPick} aria-pressed={active} aria-busy={pending} className="ws-look group">
       <span className="relative block overflow-hidden">
@@ -117,9 +160,8 @@ function TemplateCard({ t, active, pending, locked, onPick, note }: { t: DesignT
       <span className="ws-look-cap">
         <span className="flex items-center gap-1.5">
           {active ? <Check className="size-3.5 shrink-0" strokeWidth={3} aria-hidden /> : null}
-          <span className="truncate text-sm font-semibold">{t.name}</span>
+          <span className="truncate font-semibold">{t.name}</span>
         </span>
-        <span className="ws-look-note mt-0.5 block truncate text-xs">{note ?? t.displayFont}</span>
       </span>
     </button>
   )
@@ -132,91 +174,120 @@ export function DesignPanel() {
   const patchDesignTokens = usePortfolioStore((s) => s.patchDesignTokens)
   const busy = useStudioUiStore((s) => s.busy.design)
   const pendingId = useStudioUiStore((s) => s.pendingTemplateId)
+  const [showAll, setShowAll] = useState(false)
+  const colourId = useId()
 
   const currentId = designConfig?.meta.templateId ?? null
-  const current = currentId ? getTemplate(currentId) : undefined
+  const spec = currentId ? getTemplateSpec(currentId) : undefined
   const profession = usePortfolioStore((s) => getProfession(s.document?.portfolioMeta?.profession))
-  const recommended = useMemo(
-    () => (parsedResume ? recommendTemplates(parsedResume, profession ? { category: profession.category, profession: profession.id, group: profession.group } : undefined, 3) : []),
-    [parsedResume, profession]
-  )
-  const others = useMemo(() => TEMPLATES.filter((t) => !recommended.some((r) => r.template.id === t.id)), [recommended])
+  // The current look first, then the ones that suit this person, then the rest.
+  const looks = useMemo(() => {
+    const suited = parsedResume ? recommendTemplates(parsedResume, profession ? { category: profession.category, profession: profession.id, group: profession.group } : undefined, 4).map((r) => r.template) : []
+    return [...new Set([...TEMPLATES.filter((t) => t.id === currentId), ...suited, ...TEMPLATES])]
+  }, [parsedResume, profession, currentId])
 
   const pick = (t: DesignTemplate) => {
     if (t.id !== currentId && !busy) void changeDesign(router, { templateId: t.id, templateName: t.name })
   }
-  /** Fine-tune changes are undoable: record before each one. */
+  /** One undoable change. */
   const tune = (patch: Parameters<typeof patchDesignTokens>[0]) => {
     useStudioStatus.getState().pushHistory()
     patchDesignTokens(patch)
   }
 
   const tokens = designConfig?.tokens
-  const corner = CORNERS.find((c) => c.value === tokens?.effects.borderRadius)?.value ?? null
-  const headline = HEADLINES.find((h) => h.value === tokens?.typography.scale.hero)?.value ?? null
-  const card = (t: DesignTemplate, note?: string) => (
-    <TemplateCard key={t.id} t={t} note={note} active={t.id === currentId} pending={pendingId === t.id} locked={busy} onPick={() => pick(t)} />
-  )
+  const original = spec ? colorsFromPalette(spec.palettes[(designConfig?.meta.variationSeed ?? 0) % spec.palettes.length]!) : null
+  const colours = tokens?.colors
+  const recoloured = Boolean(original && colours && (original.bg !== colours.bg || original.primary !== colours.primary || original.accent !== colours.accent))
+  const accent = colours?.primary.toLowerCase() ?? ""
 
   return (
-    <PanelFrame title="Design" hint="Change the look. Your words stay the same.">
-      <div className="flex items-center gap-3 border border-[var(--site-rule-strong)] bg-[var(--site-sheet)] p-2 [border-radius:4px]">
-        {current ? (
-          <span className="w-20 shrink-0 overflow-hidden rounded-[2px] border border-[var(--site-rule)]">
-            <TemplateThumb template={current} />
+    <PanelFrame title="Design" hint="Your words stay the same whatever you change here.">
+      <section aria-label="Looks">
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <h3 className="font-semibold">Look</h3>
+          <span className="flex items-center gap-1">
+            <button type="button" onClick={() => setShowAll((v) => !v)} aria-expanded={showAll} className="ws-quiet-btn">
+              {showAll ? "Show fewer" : "See all"}
+            </button>
+            <button type="button" disabled={busy} onClick={() => void changeDesign(router, { shuffle: true })} className="site-btn site-btn-secondary site-btn-sm shrink-0">
+              {busy && !pendingId ? <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden /> : <Shuffle className="size-4" aria-hidden />}
+              <span className="site-btn-label">Shuffle</span>
+            </button>
           </span>
-        ) : null}
-        <span className="min-w-0 flex-1">
-          <span className="sp-data block">Current look</span>
-          <span className="block truncate font-semibold">{current?.name ?? "Custom"}</span>
-        </span>
-        <button type="button" disabled={busy} onClick={() => void changeDesign(router, { shuffle: true })} className="site-btn site-btn-primary site-btn-sm shrink-0">
-          {busy && !pendingId ? <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden /> : <Shuffle className="size-4" aria-hidden />}
-          <span className="site-btn-label">Shuffle</span>
-        </button>
-      </div>
+        </div>
+        <div className={showAll ? "ws-looks" : "ws-looks ws-looks-rail"}>
+          {looks.map((t) => (
+            <TemplateCard key={t.id} t={t} active={t.id === currentId} pending={pendingId === t.id} locked={busy} onPick={() => pick(t)} />
+          ))}
+        </div>
+      </section>
 
-      <ProfessionPicker />
-
-      {recommended.length > 0 ? (
-        <PanelGroup title={profession ? "Suits your field" : "Suits your resume"}>
-          <div className="ws-looks">{recommended.map((r) => card(r.template, r.reason))}</div>
-        </PanelGroup>
-      ) : null}
-
-      <PanelGroup title={recommended.length > 0 ? "All looks" : "Looks"} aside={<span className="sp-data">{TEMPLATES.length}</span>}>
-        <div className="ws-looks">{others.map((t) => card(t))}</div>
-      </PanelGroup>
-
-      {tokens ? <MotionPicker /> : null}
-
-      {tokens ? (
-        <PanelGroup title="Fine-tune">
-          <div className="space-y-5">
-            <div>
-              <p className="sp-label !text-[0.8125rem]">Accent colour</p>
-              <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Accent colour">
-                {ACCENTS.map((c) => {
-                  const on = tokens.colors.accent.toLowerCase() === c
+      {tokens && colours ? (
+        <>
+          <PanelGroup
+            title="Colour"
+            aside={
+              recoloured ? (
+                <button type="button" className="ws-reset" aria-label="Reset colour" onClick={() => tune({ colors: original! })}>
+                  Reset
+                </button>
+              ) : null
+            }
+          >
+            {spec ? (
+              <div role="radiogroup" aria-label="Colour scheme" className="grid grid-cols-3 gap-2">
+                {spec.palettes.map((p, i) => {
+                  const on = p.bg === colours.bg && p.primary === colours.primary && p.accent === colours.accent
                   return (
-                    <button key={c} type="button" role="radio" aria-checked={on} aria-label={`Accent ${c}`} onClick={() => tune({ colors: { accent: c, primary: c } })} className="ws-swatch">
-                      <span style={{ background: c }}>{on ? <Check className="size-4 text-white" strokeWidth={3} aria-hidden /> : null}</span>
+                    <button key={i} type="button" role="radio" aria-checked={on} aria-label={`Colour scheme ${i + 1}`} onClick={() => tune({ colors: colorsFromPalette(p) })} className="ws-scheme" style={{ background: p.bg, color: p.text }}>
+                      <span aria-hidden>Aa</span>
+                      <i aria-hidden style={{ background: p.primary }} />
+                      <i aria-hidden style={{ background: p.accent }} />
                     </button>
                   )
                 })}
               </div>
+            ) : null}
+            <div className="mt-4 flex flex-wrap gap-1" role="group" aria-label="Accent colour">
+              {ACCENTS.filter((c) => readable(c, colours.bg)).map((c) => (
+                <button key={c} type="button" aria-pressed={accent === c} aria-label={`Accent ${c}`} onClick={() => tune({ colors: { accent: c, primary: c } })} className="ws-swatch">
+                  <span style={{ background: c }} />
+                </button>
+              ))}
+              <label htmlFor={colourId} className="ws-swatch ws-swatch-any" title="Any colour">
+                <span />
+                <span className="sr-only">Any accent colour</span>
+                <input
+                  id={colourId}
+                  type="color"
+                  value={/^#[0-9a-f]{6}$/.test(accent) ? accent : "#0b0b0c"}
+                  // The picker reports every drag: record once when it opens, then follow along.
+                  onClick={() => useStudioStatus.getState().pushHistory()}
+                  onChange={(e) => patchDesignTokens({ colors: { accent: e.target.value, primary: e.target.value } })}
+                />
+              </label>
             </div>
-            <div>
-              <p className="sp-label !text-[0.8125rem]">Corners</p>
-              <Choice label="Corners" value={corner} options={CORNERS} onChange={(v) => tune({ effects: { borderRadius: v } })} />
+            {readable(accent, colours.bg) ? null : (
+              <p role="status" className="mt-2 text-[var(--site-ink-2)]">
+                This accent is hard to read on your background. Try a stronger one.
+              </p>
+            )}
+          </PanelGroup>
+
+          <PanelGroup title="Size and shape">
+            <div className="space-y-4">
+              <Slider label="Headline" value={tokens.typography.headlineScale} natural={1} min={0.5} max={1.3} step={0.05} format={percent} onChange={(v) => patchDesignTokens({ typography: { headlineScale: v } })} />
+              <Slider label="Text" value={tokens.typography.textScale} natural={1} min={0.85} max={1.3} step={0.05} format={percent} onChange={(v) => patchDesignTokens({ typography: { textScale: v } })} />
+              <Slider label="Corners" value={tokens.effects.corners} natural={12} min={0} max={48} step={2} format={(v) => (v ? `${v}px` : "Square")} onChange={(v) => patchDesignTokens({ effects: { corners: v } })} />
             </div>
-            <div>
-              <p className="sp-label !text-[0.8125rem]">Headline size</p>
-              <Choice label="Headline size" value={headline} options={HEADLINES} onChange={(v) => tune({ typography: { scale: { ...tokens.typography.scale, hero: v } } })} />
-            </div>
-          </div>
-        </PanelGroup>
+          </PanelGroup>
+
+          <MotionPicker />
+        </>
       ) : null}
+
+      <ProfessionPicker />
     </PanelFrame>
   )
 }

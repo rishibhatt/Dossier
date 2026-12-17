@@ -7,6 +7,7 @@ import { useStudioStatus } from "@/features/studio/studioStatus"
 import { describeApiError } from "@/lib/api/clientErrors"
 import type { PlanId } from "@/lib/billing/plans"
 import { ROUTES } from "@/lib/constants/routes"
+import { getTemplate } from "@/lib/design/templates"
 import { saveEditorDraft } from "@/lib/portfolio/editorPersistence"
 import { ensurePortfolioMeta } from "@/lib/portfolio/ensurePortfolioMeta"
 import { currentSession } from "@/features/studio/siteSession"
@@ -53,14 +54,13 @@ function pagePayload() {
   return { portfolioData: s.document, designConfig: s.designConfig, ...selectPublishView(s) }
 }
 
-/** Writes the current work to this device. Called before anything that leaves the page, such as sign in. */
+/** Writes the current work to this device. False when there is nothing to save or no room. Called before anything that leaves the page, such as sign in. */
 export function persistNow(): boolean {
   const session = currentSession()
   if (!session) return false
   const { document, designConfig, hiddenSectionIds, sectionSurfaceOverrides = {} } = session
   saveEditorDraft({ document, designConfig, hiddenSectionIds, sectionSurfaceOverrides, savedAt: new Date().toISOString() })
-  saveLastSession(session)
-  return true
+  return saveLastSession(session)
 }
 
 /** Sign up, then come straight back to this work; with `publish`, it goes live as soon as they are back. */
@@ -105,7 +105,7 @@ export function saveDraft() {
   if (persistNow()) {
     useStudioUiStore.getState().markSaved()
     toast.success("Saved on this device")
-  }
+  } else toast.error("Not saved: this browser is out of space", { description: "Remove a few uploaded pictures, or publish so they move online." })
 }
 
 export async function copyText(text: string, label = "Link copied") {
@@ -237,7 +237,9 @@ export async function changeDesign(nav: Nav, opts: { templateId?: string; shuffl
   ui.setBusy("design", true)
   ui.setPendingTemplate(opts.templateId ?? null)
 
-  const templateId = opts.templateId ?? designConfig.meta.templateId
+  // A site saved with a retired look has no template to reroll: leave the id out and the server picks one by direction.
+  const current = designConfig.meta.templateId
+  const templateId = opts.templateId ?? (current && getTemplate(current) ? current : undefined)
   const seed = generationVariation + 1
   try {
     const { res, body } = await postJson("/api/regenerate-design", {
@@ -276,30 +278,5 @@ export async function changeDesign(nav: Nav, opts: { templateId?: string; shuffl
     const s = useStudioUiStore.getState()
     s.setBusy("design", false)
     s.setPendingTemplate(null)
-  }
-}
-
-/** Plain-language design command, handled by the rules-based refine route. */
-export async function refineDesign(nav: Nav, message: string): Promise<boolean> {
-  const ui = useStudioUiStore.getState()
-  const { document, designConfig } = usePortfolioStore.getState()
-  const text = message.trim()
-  if (!document || !designConfig || !text || ui.busy.ai) return false
-  ui.setBusy("ai", true)
-  try {
-    const { res, body } = await postJson("/api/portfolio-refine-design", { message: text, designConfig, portfolioData: document })
-    if (!res.ok || !body?.designConfig) {
-      const msg = body?.error === "invalidMessage" ? "Say the change in a few words." : describeApiError(res.status, body, "That change did not apply. Try other words.")
-      toast.error(msg, { action: res.status === 429 ? upgradeAction(nav) : undefined })
-      return false
-    }
-    useStudioStatus.getState().pushHistory()
-    usePortfolioStore.getState().setDesignConfig(keepTier(body.designConfig, designConfig))
-    return true
-  } catch {
-    toast.error("Could not reach Dossier", OFFLINE)
-    return false
-  } finally {
-    useStudioUiStore.getState().setBusy("ai", false)
   }
 }

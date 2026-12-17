@@ -45,7 +45,7 @@ export function PlanPrice({ plan, onInk = false, size = "lg", cadence }: { plan:
 }
 
 const SIZE = {
-  lg: { top: "mt-6", amount: "text-[3.5rem] leading-none tracking-[-0.04em]", was: "text-2xl" },
+  lg: { top: "mt-6", amount: "text-[4.5rem] leading-none tracking-[-0.05em]", was: "text-2xl" },
   md: { top: "mt-3", amount: "text-4xl tracking-[-0.04em]", was: "text-lg" },
 } as const
 
@@ -59,7 +59,7 @@ function FreePrice({ onInk, size, cadence }: { onInk: boolean; size: "lg" | "md"
   return (
     <>
       <p className={cn(SIZE[size].top, "flex flex-wrap items-baseline gap-x-1.5")} style={{ fontFamily: "var(--site-display)" }}>
-        <span className={cn(SIZE[size].amount, "font-bold")}>{formatPrice(0, cur)}</span>
+        <span className={cn(SIZE[size].amount, "font-semibold")}>{formatPrice(0, cur)}</span>
         <Cadence cadence={cadence} />
       </p>
       <p className={cn("sp-data mt-2", onInk && "!text-white/70")}>No card needed</p>
@@ -79,8 +79,7 @@ function PaidPrice({ plan, onInk, size, cadence }: { plan: Exclude<PlanId, "free
         <span
           className={cn(
             SIZE[size].amount,
-            "font-bold",
-            sale && "underline decoration-[var(--site-accent)] decoration-[4px] underline-offset-[8px]"
+            "font-semibold"
           )}
         >
           {formatPrice(price, cur)}

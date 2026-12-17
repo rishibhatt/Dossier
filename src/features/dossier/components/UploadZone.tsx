@@ -17,9 +17,9 @@ type UploadZoneProps = {
 
 export function ProblemNote({ problem, className }: { problem: ResumeFileProblem; className?: string }) {
   return (
-    <div role="alert" className={cn("flex gap-3 rounded-xl border border-[#f0b4ae] bg-[#fdf1f0] p-3.5 text-[#8a1c13] sm:p-4", className)}>
+    <div role="alert" className={cn("flex gap-3 rounded-2xl bg-[#fff0ee] p-3.5 text-[#8a1c13] sm:p-4", className)}>
       <AlertCircle className="mt-0.5 size-5 shrink-0" aria-hidden />
-      <div className="min-w-0 text-sm">
+      <div className="min-w-0">
         <p className="font-semibold">{problem.title}</p>
         <p className="mt-1">{problem.fix}</p>
       </div>
@@ -132,16 +132,13 @@ export function UploadZone({ className, onSelectFile, disabled }: UploadZoneProp
           "data-over": isDragActive,
           "data-problem": Boolean(problem) && !isDragActive,
           className: cn(
-            "bf-drop group flex min-h-[15rem] flex-1 cursor-pointer flex-col items-center justify-center gap-4 rounded-[1.5rem] px-5 py-6 text-center outline-none transition-[background-color,box-shadow] duration-300 sm:gap-5 sm:px-10 lg:max-h-[27rem]",
-            isDragActive ? "bg-[var(--site-accent-wash)]" : "bg-white hover:bg-[var(--site-paper-deep)]/40",
+            "bf-drop group flex min-h-[15rem] flex-1 cursor-pointer flex-col items-center justify-center gap-4 rounded-[1.5rem] px-5 py-6 text-center outline-none sm:gap-5 sm:px-10",
+            
             "focus-visible:ring-2 focus-visible:ring-[var(--site-accent-ink)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--site-paper)]",
             (disabled || checking) && "pointer-events-none"
           ),
         })}
       >
-        <svg className="bf-drop-border" aria-hidden>
-          <rect rx="24" />
-        </svg>
         <input {...getInputProps()} />
 
         <div className="[@media(max-height:620px)]:hidden">
@@ -150,18 +147,18 @@ export function UploadZone({ className, onSelectFile, disabled }: UploadZoneProp
 
         {checking ? (
           <div className="flex w-full max-w-xs items-center gap-3 rounded-xl border border-[var(--site-rule-strong)] bg-white p-3 text-left" role="status">
-            <FileText className="size-5 shrink-0 text-[var(--site-accent-ink)]" aria-hidden />
+            <FileText className="size-5 shrink-0" aria-hidden />
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-semibold">{checking.name}</span>
-              <span className="site-mono text-xs text-[var(--site-ink-2)]">{formatFileSize(checking.size)} · checking</span>
+              <span className="block truncate font-semibold">{checking.name}</span>
+              <span className="text-[0.9375rem] text-[var(--site-ink-2)]">{formatFileSize(checking.size)} · checking</span>
             </span>
           </div>
         ) : (
           <div>
-            <p className="text-xl font-bold leading-tight tracking-[-0.025em] sm:text-2xl" style={{ fontFamily: "var(--site-display)" }}>
+            <p className="text-2xl font-semibold leading-tight tracking-[-0.03em] sm:text-3xl" style={{ fontFamily: "var(--site-display)" }}>
               {isDragActive ? "Let go to add it" : "Drop your resume here"}
             </p>
-            <p className="mt-1.5 text-[0.9375rem] text-[var(--site-ink-2)]">{isDragActive ? "It stays on your device until you build." : "or choose a PDF from your device"}</p>
+            <p className="mt-2 text-base text-[var(--site-ink-2)]">{isDragActive ? "It stays on your device until you build." : "or choose a PDF from your device"}</p>
           </div>
         )}
 
@@ -169,9 +166,9 @@ export function UploadZone({ className, onSelectFile, disabled }: UploadZoneProp
           <span className="site-btn-label">Choose a PDF</span>
         </span>
 
-        <p className="text-sm text-[var(--site-ink-2)]">PDF only, up to {MAX_MB} MB. Text you can select works best.</p>
+        <p className="text-[0.9375rem] text-[var(--site-ink-2)]">PDF only, up to {MAX_MB} MB. Text you can select works best.</p>
       </div>
-      <p className="mt-3 text-center text-sm text-[var(--site-ink-2)]">
+      <p className="mt-4 text-center text-[0.9375rem] text-[var(--site-ink-2)]">
         No resume file? Use your LinkedIn profile: open it on a computer, press <strong className="font-semibold">More</strong>, then{" "}
         <strong className="font-semibold">Save to PDF</strong>, and drop that file here.
       </p>
