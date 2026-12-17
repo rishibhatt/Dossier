@@ -122,7 +122,7 @@ export function BarList({ data, label, className, empty = "No data yet." }: { da
     <ul aria-label={label} className={cn("grid gap-2.5", className)}>
       {data.map((d) => (
         <li key={d.label} className="relative flex items-center justify-between gap-3 px-2.5 py-1.5 text-sm">
-          <span className="absolute inset-y-0 left-0 rounded-[2px] bg-[var(--site-paper-deep)]" style={{ width: `${(d.value / max) * 100}%` }} role="presentation" />
+          <span className="absolute inset-y-0 left-0 rounded-lg bg-[var(--site-paper-deep)]" style={{ width: `${(d.value / max) * 100}%` }} role="presentation" />
           <span className="relative min-w-0 truncate">{d.label}</span>
           <span className="sp-no relative shrink-0 text-[var(--site-ink-2)]">
             <b className="font-semibold text-[var(--site-ink)]">{num(d.value)}</b> <span className="ml-1 inline-block w-9 text-right">{pct(d.value, total)}</span>
@@ -149,7 +149,7 @@ export function Stat({ label, value, note }: { label: string; value: string | nu
 /** A row of link tabs that write to the URL, so every filter is shareable and survives a reload. */
 export function Segmented({ items, label, className }: { items: { href: string; label: React.ReactNode; active: boolean }[]; label: string; className?: string }) {
   return (
-    <nav aria-label={label} className={cn("inline-flex flex-wrap rounded-[4px] border border-[var(--site-rule-strong)] bg-[var(--site-sheet)] p-0.5", className)}>
+    <nav aria-label={label} className={cn("inline-flex flex-wrap rounded-xl border border-[var(--site-rule-strong)] bg-[var(--site-sheet)] p-0.5", className)}>
       {items.map((it) => (
         <Link
           key={it.href}
@@ -157,7 +157,7 @@ export function Segmented({ items, label, className }: { items: { href: string; 
           scroll={false}
           aria-current={it.active ? "page" : undefined}
           className={cn(
-            "inline-flex min-h-9 items-center whitespace-nowrap rounded-[3px] px-3 text-sm font-medium transition-colors",
+            "inline-flex min-h-9 items-center whitespace-nowrap rounded-xl px-3 text-sm font-medium transition-colors",
             it.active ? "bg-[var(--site-ink)] text-[var(--site-paper)]" : "text-[var(--site-ink-2)] hover:bg-[var(--site-paper-deep)] hover:text-[var(--site-ink)]"
           )}
         >
@@ -186,7 +186,7 @@ export function PageHead({ title, children, actions }: { title: string; children
 /** A titled block on a console page. */
 export function Panel({ title, aside, children, className }: { title: string; aside?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
-    <section aria-label={title} className={cn("rounded-[2px] border border-[var(--site-rule-strong)] bg-[var(--site-sheet)]", className)}>
+    <section aria-label={title} className={cn("rounded-lg border border-[var(--site-rule-strong)] bg-[var(--site-sheet)]", className)}>
       <div className="flex items-baseline justify-between gap-3 border-b border-[var(--site-rule)] px-4 py-3">
         <h2 className="text-[0.9375rem] font-semibold">{title}</h2>
         {aside ? <div className="text-xs text-[var(--site-ink-2)]">{aside}</div> : null}

@@ -19,20 +19,19 @@ function usePhone() {
 }
 
 /*
- * Toasts are printed slips: sheet paper, a 1px ink rule, 4px corners, an icon cell on the left and a mono
- * status tag beside the title. No blur, no glow. Phones get them at the top, under the safe area, so they
- * never cover the action bar or the tool sheet; desktop keeps them bottom right. Styles: .dx-toast in
- * workspace-redesign.css (the toaster mounts outside the .site scope, so it carries its own values).
+ * Toasts are one black pill, with Undo as its button where a change can be taken back. Phones get them at the
+ * top, under the safe area, so they never cover the action bar or the tool sheet; desktop keeps them centred at
+ * the bottom. Styles: .dx-toast in workspace-redesign.css (the toaster mounts outside .site).
  */
 const Toaster = (props: ToasterProps) => {
   const phone = usePhone()
   return (
     <Sonner
       theme="light"
-      position={phone ? "top-center" : "bottom-right"}
+      position={phone ? "top-center" : "bottom-center"}
       offset={20}
       mobileOffset={{ top: "calc(env(safe-area-inset-top) + 0.5rem)", left: "0.5rem", right: "0.5rem" }}
-      visibleToasts={3}
+      visibleToasts={2}
       gap={8}
       duration={4500}
       className="dx-toaster"

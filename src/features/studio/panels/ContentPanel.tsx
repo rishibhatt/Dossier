@@ -18,7 +18,7 @@ import { usePortfolioStore } from "@/store/usePortfolioStore"
 import { useStudioUiStore } from "@/store/useStudioUiStore"
 import type { PortfolioSection } from "@/types/dossier"
 
-function SectionRow({ section, index }: { section: PortfolioSection; index: number }) {
+function SectionRow({ section }: { section: PortfolioSection }) {
   const hidden = usePortfolioStore((s) => Boolean(s.hiddenSectionIds[section.id]))
   const open = useStudioUiStore((s) => s.editorId === section.id)
   const selected = useStudioUiStore((s) => s.selectedId === section.id)
@@ -62,9 +62,8 @@ function SectionRow({ section, index }: { section: PortfolioSection; index: numb
           }}
           className="flex min-h-12 min-w-0 flex-1 items-center gap-2.5 text-left"
         >
-          <span className="sp-no w-5 shrink-0 text-xs text-[var(--site-ink-3)]">{String(index + 1).padStart(2, "0")}</span>
           <Icon className={cn("size-4 shrink-0", hidden && "opacity-40")} aria-hidden />
-          <span className={cn("shrink-0 text-sm font-semibold", hidden && "text-[var(--site-ink-3)] line-through")}>{label}</span>
+          <span className={cn("shrink-0 font-semibold", hidden && "text-[var(--site-ink-3)] line-through")}>{label}</span>
           {count ? <span className="sp-data min-w-0 truncate">{count}</span> : null}
           <ChevronDown className={cn("ml-auto size-4 shrink-0 text-[var(--site-ink-2)] transition-transform duration-200", open && "rotate-180")} aria-hidden />
         </button>
@@ -121,8 +120,8 @@ export function ContentPanel() {
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
         <SortableContext items={sections.map((s) => s.id)} strategy={verticalListSortingStrategy}>
           <ol className="ws-rows" aria-label="Sections on your page">
-            {sections.map((s, i) => (
-              <SectionRow key={s.id} section={s} index={i} />
+            {sections.map((s) => (
+              <SectionRow key={s.id} section={s} />
             ))}
           </ol>
         </SortableContext>
@@ -137,7 +136,7 @@ export function ContentPanel() {
         <div className="ws-row">
           <button type="button" aria-expanded={metaOpen} onClick={() => setEditorId(metaOpen ? null : "meta")} className="flex min-h-12 w-full items-center gap-2.5 px-3 text-left">
             <Globe className="size-4 shrink-0" aria-hidden />
-            <span className="truncate text-sm font-semibold">Page title and preview text</span>
+            <span className="truncate font-semibold">Page title and preview text</span>
             <ChevronDown className={cn("ml-auto size-4 shrink-0 text-[var(--site-ink-2)] transition-transform duration-200", metaOpen && "rotate-180")} aria-hidden />
           </button>
           {metaOpen ? (

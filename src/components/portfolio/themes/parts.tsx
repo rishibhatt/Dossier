@@ -2,8 +2,8 @@ import { Fragment, type CSSProperties, type ReactNode } from "react"
 
 import type { NavItem } from "@/components/layouts/PortfolioShell"
 import { cx, has } from "@/components/portfolio/sections/primitives"
-import type { RenderCtx } from "@/components/portfolio/sections/types"
-import type { PortfolioDocument, ProjectEntry } from "@/types/dossier"
+import type { RenderCtx, VariantProps } from "@/components/portfolio/sections/types"
+import type { PortfolioDocument, PortfolioSectionType, ProjectEntry } from "@/types/dossier"
 
 /**
  * Pieces shared by the themes. Server-safe, and whole without JavaScript (ZIP export): `enhance.ts` adds the
@@ -169,8 +169,51 @@ export const skillsOf = (doc: PortfolioDocument) => doc.sections.flatMap((s) => 
 /** Only figures the person gave: a value without a digit is a prompt, not a number. */
 export const figuresOf = (doc: PortfolioDocument) => doc.sections.flatMap((s) => (s.type === "highlights" ? s.data.items : [])).filter((h) => /\d/.test(h.value) && has(h.label))
 
+export const isNow = (duration: string) => /present|now|current|today|ongoing/i.test(duration)
+
+/** The opening text with the person's own skills marked where they mention them. Nothing is added to what they wrote. */
+export function Marked({ section, ctx }: VariantProps<"about">) {
+  const { T, editing } = ctx
+  const text = section.data.body
+  const words = skillsOf(ctx.doc)
+    .filter((s) => s.length > 2)
+    .sort((a, b) => b.length - a.length)
+    .map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+  if (editing || !words.length) return <T as="div" paragraphs className="pf-prose" path={{ sectionId: section.id, field: "body" }} value={text} />
+  const find = new RegExp(`(?<![\\w-])(${words.join("|")})(?![\\w-])`, "gi")
+  return (
+    <div className="pf-prose">
+      {text.split(/\n{2,}/).map((para, i) => (
+        <p key={i}>{para.split(find).map((bit, k) => (k % 2 ? <mark key={k} data-th-mark="">{bit}</mark> : bit))}</p>
+      ))}
+    </div>
+  )
+}
+
 /** Letters can only be split when the text is not being typed into. */
 export const canSplit = (ctx: RenderCtx) => !ctx.editing
+
+const stroke = (d: string) => <path pathLength="1" d={d} />
+/** One line icon per section. Every stroke has length 1, so a theme can draw it with a dash. */
+export const SECTION_ICON: Record<PortfolioSectionType, ReactNode> = {
+  hero: stroke("M3 11 12 4l9 7v9H3z"),
+  about: <>{stroke("M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z")}{stroke("M4 21a8 8 0 0 1 16 0")}</>,
+  experience: <>{stroke("M3 8h18v12H3z")}{stroke("M8 8V4h8v4M3 13h18")}</>,
+  projects: <>{stroke("M3 5h6l2 3h10v12H3z")}</>,
+  skills: stroke("M12 3l2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4z"),
+  education: <>{stroke("M2 9l10-5 10 5-10 5z")}{stroke("M6 11v5c3 3 9 3 12 0v-5")}</>,
+  highlights: stroke("M4 20V12M10 20V5M16 20v-6M22 20H2"),
+  certifications: <>{stroke("M12 14a5 5 0 1 0 0-10 5 5 0 0 0 0 10z")}{stroke("M9 13l-1 8 4-2 4 2-1-8")}</>,
+  gallery: <>{stroke("M3 4h18v16H3z")}{stroke("M3 17l5-5 4 4 3-3 6 5")}</>,
+  showreel: <>{stroke("M3 5h18v14H3z")}{stroke("M10 9l5 3-5 3z")}</>,
+  credits: stroke("M5 5h14M5 10h14M5 15h9M5 20h9"),
+  services: <>{stroke("M4 8h16l-1 12H5z")}{stroke("M9 8a3 3 0 0 1 6 0")}</>,
+  testimonials: stroke("M4 5h16v11H10l-5 4v-4H4z"),
+  press: <>{stroke("M4 4h13v16H4zM17 9h3v11h-3")}{stroke("M7 8h7M7 12h7M7 16h4")}</>,
+  publications: stroke("M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"),
+  practice: <>{stroke("M12 21c5-5 7-8 7-11a7 7 0 0 0-14 0c0 3 2 6 7 11z")}{stroke("M12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z")}</>,
+  contact: <>{stroke("M3 5h18v14H3z")}{stroke("M3 6l9 7 9-7")}</>,
+}
 
 export const PARTS_CSS = String.raw`
 .pf{--th-ease:cubic-bezier(.22,1,.36,1);--de-pad-y:clamp(3rem,7.5cqi,6rem)!important}
@@ -213,6 +256,7 @@ summary.th-fold__head{cursor:pointer}
 summary.th-fold__head::-webkit-details-marker{display:none}
 .th-fold__head>svg{width:1.1rem;height:1.1rem;color:var(--de-muted);transition:rotate .35s var(--th-ease)}
 .th-fold[open]>.th-fold__head>svg{rotate:180deg}
+.pf-prose mark{padding:.08em .18em;margin-inline:-.1em;border-radius:.15em;background:linear-gradient(var(--th-mark,var(--de-accent)),var(--th-mark,var(--de-accent))) 0 0/var(--th-ink,100%) 100% no-repeat;color:inherit;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .th-beam{position:absolute;display:block;width:2px;background:var(--de-border)}
 .th-beam::after{content:"";position:absolute;inset:0;background:var(--de-primary);transform:scaleY(var(--th-beam,1));transform-origin:top}
 .th-reading,.th-reading *{color:transparent!important}

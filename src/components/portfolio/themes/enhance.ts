@@ -65,7 +65,9 @@ function rails(root: HTMLElement) {
 
 /** Gallery pictures open large over the page: arrows, arrow keys, swipe. Without a script the link opens the picture. */
 function openViewer(root: HTMLElement, from: HTMLAnchorElement) {
-  const list = all<HTMLAnchorElement>(root, "[data-pf-view]")
+  const set = from.closest("[data-pf-set]")
+  // a project pages through its own pictures, a gallery through every picture that belongs to no project
+  const list = all<HTMLAnchorElement>(set ?? root, "[data-pf-view]").filter((a) => a.closest("[data-pf-set]") === set)
   let i = list.indexOf(from)
   const d = document.createElement("dialog")
   d.className = "pf-viewer"
@@ -111,6 +113,12 @@ export function enhance(root: HTMLElement) {
     e.preventDefault()
     openViewer(root, view)
   }
+  // pointing at one of a project's pictures puts it in the cover
+  const swap = (e: Event) => {
+    const a = (e.target as Element).closest<HTMLAnchorElement>("[data-pf-swap]")
+    const cover = a?.closest(".pf-item, .pf-feature")?.querySelector<HTMLImageElement>(".pf-media img")
+    if (a && cover && cover.src !== a.href) cover.src = a.href
+  }
   const key = (e: KeyboardEvent) => {
     const open = e.key === "Escape" ? drawers.find((d) => d.open) : undefined
     if (!open) return
@@ -122,11 +130,15 @@ export function enhance(root: HTMLElement) {
   const broken = (e: Event) => e.target instanceof HTMLImageElement && drop(e.target)
   all<HTMLImageElement>(root, ".pf-media img").forEach((img) => img.complete && !img.naturalWidth && img.currentSrc && drop(img))
   root.addEventListener("click", click)
+  root.addEventListener("pointerover", swap)
+  root.addEventListener("focusin", swap)
   root.addEventListener("keydown", key)
   root.addEventListener("error", broken, true)
   return () => {
     stops.forEach((s) => s())
     root.removeEventListener("click", click)
+    root.removeEventListener("pointerover", swap)
+    root.removeEventListener("focusin", swap)
     root.removeEventListener("keydown", key)
     root.removeEventListener("error", broken, true)
   }

@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next"
 import dynamic from "next/dynamic"
-import { Bricolage_Grotesque, Geist_Mono, Inter, Inter_Tight, Mr_Dafoe } from "next/font/google"
+import { Funnel_Display, Funnel_Sans, Geist_Mono, Inter, Inter_Tight, Mr_Dafoe } from "next/font/google"
 
 import { Analytics, AuthEventTracker } from "@/components/analytics/Analytics"
 import { AppProviders } from "@/components/providers/app-providers"
@@ -31,9 +31,16 @@ const geistMono = Geist_Mono({
 })
 
 /** Display face for marketing and app headings. Named `--font-site-display` so it never collides with the portfolio engine's `--font-display`. */
-const bricolage = Bricolage_Grotesque({
+const funnelDisplay = Funnel_Display({
   subsets: ["latin"],
   variable: "--font-site-display",
+  display: "swap",
+})
+
+/** Reading face for the site and the app. */
+const funnelSans = Funnel_Sans({
+  subsets: ["latin"],
+  variable: "--font-site-sans",
   display: "swap",
 })
 
@@ -62,7 +69,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f5f0" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
     { media: "(prefers-color-scheme: dark)", color: "#111827" },
   ],
 }
@@ -73,7 +80,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${interTight.variable} ${geistMono.variable} ${bricolage.variable} ${wmScript.variable} h-full`}>
+    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${interTight.variable} ${geistMono.variable} ${funnelDisplay.variable} ${funnelSans.variable} ${wmScript.variable} h-full`}>
       <body className="min-h-full" suppressHydrationWarning>
         <AppProviders>{children}</AppProviders>
         <Analytics />

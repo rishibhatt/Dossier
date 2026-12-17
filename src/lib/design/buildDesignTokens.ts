@@ -42,6 +42,9 @@ function padY(sectionPadding: string) {
   return "clamp(3.5rem, 9cqi, 6.5rem)"
 }
 
+/** Published configs are stored JSON: only a finite number may reach the stylesheet. */
+const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v)
+
 /** Viewport units -> container units, so the studio's phone frame sizes type like a real phone. */
 const cq = (v: string) => v.replace(/(\d)vw/g, "$1cqi")
 
@@ -50,6 +53,7 @@ export function portfolioCssVars(config: DesignConfig): Record<string, string> {
   const ty = config.tokens.typography
   const sp = config.tokens.spacing
   const display = fontStack(ty.displayFont)
+  const { corners } = config.tokens.effects
   return {
     "--de-bg": c.bg,
     "--de-bg2": c.bgSecondary,
@@ -70,7 +74,9 @@ export function portfolioCssVars(config: DesignConfig): Record<string, string> {
     "--de-track-display": ty.letterSpacing.display,
     "--de-lead-display": String(ty.lineHeight.display),
     "--de-lead-body": String(ty.lineHeight.body),
-    "--de-radius": radiusCss(config.tokens.effects.borderRadius),
+    "--de-radius": isNum(corners) ? `${corners}px` : radiusCss(config.tokens.effects.borderRadius),
+    ...(isNum(ty.headlineScale) ? { "--pf-headline": String(ty.headlineScale) } : {}),
+    ...(isNum(ty.textScale) ? { "--pf-text": String(ty.textScale) } : {}),
     "--de-pad-x": "clamp(1rem, 5cqi, 3.5rem)",
     "--de-pad-y": padY(sp.sectionPadding),
     "--de-max": maxCss(sp.containerMax),
@@ -137,5 +143,9 @@ export function portfolioDataAttrs(config: DesignConfig): Record<string, string>
     "data-pf-bg": config.layout.backgroundType === "BRUTALIST_RAW" ? "grid" : "flat",
     "data-pf-dir": config.meta.direction,
     "data-pf-theme": config.meta.templateId ?? "",
+    // Present only after the owner moved that slider, so an untouched look renders exactly as designed.
+    ...(isNum(config.tokens.typography.headlineScale) ? { "data-pf-headline": "" } : {}),
+    ...(isNum(config.tokens.typography.textScale) ? { "data-pf-text": "" } : {}),
+    ...(isNum(config.tokens.effects.corners) ? { "data-pf-corners": "" } : {}),
   }
 }

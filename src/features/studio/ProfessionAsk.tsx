@@ -52,7 +52,7 @@ export function ProfessionAsk() {
   return (
     <section
       aria-labelledby={`${id}-title`}
-      className="absolute inset-x-3 bottom-3 border border-[var(--site-rule-strong)] bg-[var(--site-sheet)] p-4 shadow-[0_12px_32px_-12px_rgba(16,17,20,0.35)] [border-radius:4px] sm:inset-x-auto sm:right-4 sm:bottom-4 sm:w-[22rem]"
+      className="absolute inset-x-3 bottom-3 rounded-3xl bg-white p-5 shadow-[0_0_0_1px_rgb(11_11_12/0.06),0_1.5rem_3rem_-1rem_rgb(11_11_12/0.35)] sm:inset-x-auto sm:right-4 sm:bottom-4 sm:w-[22rem]"
     >
       <div className="flex items-start justify-between gap-3">
         <h2 id={`${id}-title`} className="text-sm font-semibold">

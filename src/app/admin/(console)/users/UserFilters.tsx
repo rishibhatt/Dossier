@@ -6,7 +6,7 @@ import { useRef } from "react"
 
 type Values = { q: string; plan: string; who: string; joined: string; sort: string }
 
-const field = "min-h-10 rounded-[4px] border border-[var(--site-rule-strong)] bg-[var(--site-sheet)] px-3 text-sm text-[var(--site-ink)] focus-visible:border-[var(--site-ink)]"
+const field = "min-h-10 rounded-xl border border-[var(--site-rule-strong)] bg-[var(--site-sheet)] px-3 text-sm text-[var(--site-ink)] focus-visible:border-[var(--site-ink)]"
 
 /** Filters apply as soon as a choice changes (search after a short pause), and live in the URL. */
 export function UserFilters({ values, filtered }: { values: Values; filtered: boolean }) {

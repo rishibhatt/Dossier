@@ -67,7 +67,11 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     // The old resume checker was folded into the ATS scanner. Keep its links and rankings.
-    return [{ source: "/tools/resume-checker", destination: "/tools/ats-checker", permanent: true }]
+    return [
+      { source: "/tools/resume-checker", destination: "/tools/ats-checker", permanent: true },
+      // The feature list was dropped: /how-it-works and /pricing say it better.
+      { source: "/features", destination: "/how-it-works", permanent: true },
+    ]
   },
   images: {
     remotePatterns: [

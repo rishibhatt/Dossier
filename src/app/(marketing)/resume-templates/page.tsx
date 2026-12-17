@@ -85,7 +85,6 @@ export default async function ResumeTemplatesPage({ searchParams }: { searchPara
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
       <PageHead
-        running={["Resume templates", `${all.length} in the library`]}
         title="Resume templates, each with its test results"
         lead={
           <p>
@@ -100,7 +99,7 @@ export default async function ResumeTemplatesPage({ searchParams }: { searchPara
           <div className="flex flex-col gap-7">
             {FACET_GROUPS.map((g) => (
               <fieldset key={g.key} className="min-w-0">
-                <legend className="mb-3 w-full border-b border-[var(--site-ink)] pb-2 text-[0.9375rem] font-semibold">{g.label}</legend>
+                <legend className="mb-3 w-full border-b border-[var(--site-rule)] pb-2 text-[0.9375rem] font-semibold">{g.label}</legend>
                 <ul className="flex flex-wrap gap-2">
                   {(g.options as readonly { id: string; label: string }[]).map((o) => {
                     const on = filters[g.key] === o.id
@@ -149,7 +148,7 @@ export default async function ResumeTemplatesPage({ searchParams }: { searchPara
               ))}
             </div>
           ) : (
-            <div className="border-t border-[var(--site-ink)] pt-6" aria-live="polite">
+            <div className="border-t border-[var(--site-rule)] pt-6" aria-live="polite">
               <p className="site-h3">No templates match {activeList.map((a) => a.label).join(" + ")}.</p>
               <ul className="mt-4 flex flex-wrap gap-2">
                 {activeList.map((a) => (

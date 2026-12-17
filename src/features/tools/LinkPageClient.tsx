@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState, type ReactNode } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 import gsap from "gsap"
 import { SplitText } from "gsap/SplitText"
 import { useGSAP } from "@gsap/react"
@@ -13,53 +13,29 @@ gsap.registerPlugin(useGSAP, SplitText)
 const MOTION_OK = "(prefers-reduced-motion: no-preference)"
 
 /**
- * The page's one authored moment, per look. Every look: name, links and logos rise into place in reading order.
- * Marquee: the bio runs as a ticker strip that slows and stops under the pointer or a finger. Highlight: the name's
- * letters rise from the baseline, a violet marker sweeps behind it, and the links wipe in. Reduced motion: nothing
- * moves and the still state is complete (the marker drawn, the ticker still).
+ * The one entrance every look shares, played once on open: the photo settles, the name's letters rise out of
+ * their line, then the links and logos follow in reading order. Reduced motion or a background tab: the page is
+ * simply there.
  */
 export function LinkPageMotion({ theme, name, children }: { theme: ThemeId; name: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
   useGSAP(
-    (_, contextSafe) => {
+    () => {
       const mm = gsap.matchMedia()
       mm.add(MOTION_OK, () => {
         // A background tab draws no frames: the entrance would hold the page hidden until it is opened. Skip it there.
         if (document.visibilityState !== "visible") return
         const root = ref.current
-        if (!root) return
-
-        if (theme === "highlight") {
-          const el = root.querySelector<HTMLElement>("[data-lp-name]")
-          if (!el) return
-          const split = SplitText.create(el, { type: "chars", mask: "chars" })
-          gsap
-            .timeline()
-            .fromTo(root.querySelectorAll(".lp-photo, .lp-bio, .lp-icons"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6, ease: "power2.out" }, 0)
-            .fromTo(split.chars, { yPercent: 110 }, { yPercent: 0, duration: 0.8, ease: "expo.out", stagger: 0.025 }, 0.1)
-            .fromTo(el, { backgroundSize: "0% 0.38em" }, { backgroundSize: "100% 0.38em", duration: 0.9, ease: "power3.inOut" }, 0.55)
-            .fromTo(root.querySelectorAll(".lp-links > li"), { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.7, ease: "expo.out", stagger: 0.07 }, 0.7)
-          return () => split.revert()
-        }
-
-        gsap.fromTo(root.querySelectorAll("[data-lp-rise]"), { y: 16, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.9, ease: "expo.out", stagger: 0.05 })
-
-        if (theme === "marquee") {
-          const strip = root.querySelector<HTMLElement>(".lp-ticker")
-          const track = root.querySelector<HTMLElement>(".lp-ticker-track")
-          if (!strip || !track) return
-          const tick = gsap.fromTo(track, { xPercent: 0 }, { xPercent: -50, duration: 28, ease: "none", repeat: -1 })
-          const hold = contextSafe!(() => gsap.to(tick, { timeScale: 0, duration: 0.5, ease: "power2.out" }))
-          const go = contextSafe!(() => gsap.to(tick, { timeScale: 1, duration: 0.6, ease: "power2.in" }))
-          strip.addEventListener("pointerenter", hold)
-          strip.addEventListener("pointerleave", go)
-          strip.addEventListener("pointercancel", go)
-          return () => {
-            strip.removeEventListener("pointerenter", hold)
-            strip.removeEventListener("pointerleave", go)
-            strip.removeEventListener("pointercancel", go)
-          }
-        }
+        const el = root?.querySelector<HTMLElement>("[data-lp-name]")
+        if (!root || !el) return
+        // Words too, so a long name wraps between words, never inside one.
+        const split = SplitText.create(el, { type: "words,chars", mask: "chars" })
+        gsap
+          .timeline({ defaults: { ease: "expo.out" } })
+          .fromTo(root.querySelectorAll(".lp-photo"), { scale: 0.86, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.9 }, 0)
+          .fromTo(split.chars, { yPercent: 105 }, { yPercent: 0, duration: 0.9, stagger: 0.022 }, 0.08)
+          .fromTo(root.querySelectorAll(".lp-bio, .lp-links > li, .lp-icons, .lp-empty"), { y: 18, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.8, stagger: 0.05 }, 0.3)
+        return () => split.revert()
       })
     },
     { scope: ref, dependencies: [theme, name], revertOnUpdate: true }
@@ -69,6 +45,37 @@ export function LinkPageMotion({ theme, name, children }: { theme: ThemeId; name
       {children}
     </div>
   )
+}
+
+/**
+ * Counts the visit (once a day per browser) and every link opened, for the owner's stats. sendBeacon, so a click
+ * that leaves the page is still counted and nothing waits on it. The server rate-limits and drops owner visits.
+ */
+export function LinkStats({ handle }: { handle: string }) {
+  useEffect(() => {
+    const send = (link?: string) => navigator.sendBeacon?.("/api/link-page/hit", JSON.stringify({ handle, link }))
+    const key = `dossier_lp_seen_${handle}`
+    const today = new Date().toISOString().slice(0, 10)
+    try {
+      if (localStorage.getItem(key) !== today) {
+        localStorage.setItem(key, today)
+        send()
+      }
+    } catch {
+      send()
+    }
+    const click = (e: MouseEvent) => {
+      const id = (e.target as Element | null)?.closest<HTMLElement>("[data-link]")?.dataset.link
+      if (id) send(id)
+    }
+    document.addEventListener("click", click)
+    document.addEventListener("auxclick", click)
+    return () => {
+      document.removeEventListener("click", click)
+      document.removeEventListener("auxclick", click)
+    }
+  }, [handle])
+  return null
 }
 
 /** Native share sheet on phones; copies the link elsewhere. */

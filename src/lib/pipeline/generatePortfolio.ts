@@ -25,6 +25,7 @@ import type { PortfolioGenerationContext } from "@/lib/design/generationContext"
 import {
   STYLE_PRESET_TEMPLATE_BIAS,
   buildConfigFromTemplate,
+  getTemplate,
   getTemplateSpec,
   normalizeCategory,
   orderSectionsForTemplate,
@@ -263,6 +264,9 @@ export async function executePortfolioPipeline(
     const match = ranked.find((r) => r.template.direction === generationContext.designDirection)
     if (match && match.score >= top.score - 35) top = match
   }
+
+  const chosen = generationContext.templateId ? getTemplate(generationContext.templateId) : undefined
+  if (chosen) top = { ...top, template: chosen }
 
   const spec = getTemplateSpec(top.template.id)
   if (spec) {

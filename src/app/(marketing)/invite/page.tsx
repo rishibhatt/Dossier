@@ -33,16 +33,15 @@ export default async function InvitePage({ searchParams }: Props) {
   return (
     <>
       <PageHead
-        running={["Invitation", valid ? `Code ${code.toUpperCase()}` : "Dossier"]}
         title="Someone thinks your resume deserves a website."
         lead={<p>Dossier sets your resume as a portfolio site you can send as a link. Publish your first one and you and your friend each get a credit.</p>}
       >
-        <div className="grid gap-10 border-t border-[var(--site-ink)] py-10 lg:grid-cols-12">
+        <div className="mt-10 grid gap-10 lg:grid-cols-12">
           <UploadSlot className="lg:col-span-5" label="Upload my resume" id="invite-upload" />
           <dl className="lg:col-span-6 lg:col-start-7">
             {STEPS.map((s) => (
               <div key={s.k} className="grid grid-cols-[7rem_minmax(0,1fr)] gap-4 border-b border-[var(--site-rule)] py-4 first:pt-0">
-                <dt className="sp-no text-sm text-[var(--site-accent-ink)]">{s.k}</dt>
+                <dt className="font-semibold">{s.k}</dt>
                 <dd className="text-[0.9375rem] leading-relaxed">{s.v}</dd>
               </div>
             ))}
@@ -50,7 +49,7 @@ export default async function InvitePage({ searchParams }: Props) {
         </div>
       </PageHead>
 
-      <section aria-labelledby="rules-title" className="border-t border-[var(--site-rule-strong)] bg-[var(--site-paper-deep)] py-16">
+      <section aria-labelledby="rules-title" className="bg-[var(--site-paper-deep)] py-16">
         <div className="site-wrap grid gap-8 lg:grid-cols-12">
           <h2 id="rules-title" className="site-h3 lg:col-span-4">
             The small print, in large print

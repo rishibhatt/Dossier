@@ -1,8 +1,10 @@
 import { z } from "zod"
 
 import { apiError, resolveCaller } from "@/lib/api/guard"
+import { siteSeoSchema } from "@/lib/portfolio/siteSeo"
 import { SLUG_PATTERN } from "@/lib/portfolio/published"
 import { createAdminSupabaseClient } from "@/lib/supabase/admin"
+import type { Json } from "@/types/database"
 
 export const runtime = "nodejs"
 
@@ -40,9 +42,9 @@ export async function GET(_request: Request, ctx: Ctx) {
   return Response.json({ site: { ...data, path } }, { headers: PRIVATE })
 }
 
-const patchSchema = z.object({ indexable: z.boolean() })
+const patchSchema = z.object({ indexable: z.boolean().optional(), seo: siteSeoSchema.optional() }).refine((b) => b.indexable !== undefined || b.seo !== undefined)
 
-/** Owner settings for a live site. Today: whether search engines may list it. */
+/** Owner settings for a live site: whether search engines may list it, and its search title, description and share card. */
 export async function PATCH(request: Request, ctx: Ctx) {
   const o = await owner(ctx)
   if ("error" in o) return o.error
@@ -50,12 +52,21 @@ export async function PATCH(request: Request, ctx: Ctx) {
   if (!parsed.success) return apiError("invalid_body", 400)
   const admin = createAdminSupabaseClient()
   if (!admin) return apiError("unavailable", 503, { message: "This is not set up on this server yet." })
+  const patch: { indexable?: boolean; payload?: Json } = {}
+  if (parsed.data.indexable !== undefined) patch.indexable = parsed.data.indexable
+  if (parsed.data.seo) {
+    const { data: row } = await admin.from("published_portfolios").select("payload").eq("slug", o.slug).eq("user_id", o.user.id).maybeSingle()
+    if (!row) return apiError("not_found", 404)
+    // Empty strings clear a field, so the page falls back to its name and role.
+    const seo = Object.fromEntries(Object.entries(parsed.data.seo).filter(([, v]) => v !== "")) as Json
+    patch.payload = { ...(row.payload as Record<string, Json>), seo }
+  }
   const { data, error } = await admin
     .from("published_portfolios")
-    .update({ indexable: parsed.data.indexable })
+    .update(patch)
     .eq("slug", o.slug)
     .eq("user_id", o.user.id)
-    .select("slug, indexable")
+    .select("slug, indexable, seo:payload->seo")
     .maybeSingle()
   if (error) return apiError("update_failed", 503, { message: "That did not save. Try again." })
   if (!data) return apiError("not_found", 404)

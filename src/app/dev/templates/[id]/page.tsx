@@ -22,7 +22,7 @@ export default async function TemplatePreviewPage({ params, searchParams }: Prop
   if (hero?.type === "hero" && typeof sp.photo === "string") hero.data = { ...hero.data, imageUrl: sp.photo }
   const projects = built.document.sections.find((s) => s.type === "projects")
   if (projects?.type === "projects" && sp.covers === "1")
-    projects.data.items = projects.data.items.map((p, i) => (i % 3 === 2 ? p : { ...p, imageUrl: `https://picsum.photos/id/${[180, 1060, 366, 119][i % 4]}/1200/800` }))
+    projects.data.items = projects.data.items.map((p, i) => (i % 3 === 2 ? p : { ...p, imageUrl: `https://picsum.photos/id/${[180, 1060, 366, 119][i % 4]}/1200/800`, ...(i ? {} : { images: [1015, 1035, 1043].map((n) => `https://picsum.photos/id/${n}/900/${n === 1035 ? 1200 : 700}`) }) }))
   const contact = built.document.sections.find((s) => s.type === "contact")
   if (contact?.type === "contact") contact.data = { ...contact.data, showSocialInHero: true }
   const heroConfig = built.designConfig.sections.find((s) => s.type === "hero")

@@ -27,10 +27,10 @@ class Guard extends Component<{ fallback: ReactNode; children: ReactNode }, { fa
 function Schematic({ bg, fg, accent }: { bg: string; fg: string; accent: string }) {
   return (
     <div className="flex h-44 flex-col gap-2 p-5" style={{ background: bg }}>
-      <span className="block h-4 w-2/5 rounded-[2px]" style={{ background: fg }} />
-      <span className="block h-2 w-4/5 rounded-[2px] opacity-40" style={{ background: fg }} />
-      <span className="block h-2 w-3/5 rounded-[2px] opacity-40" style={{ background: fg }} />
-      <span className="mt-2 block h-6 w-1/4 rounded-[2px]" style={{ background: accent }} />
+      <span className="block h-4 w-2/5 rounded-lg" style={{ background: fg }} />
+      <span className="block h-2 w-4/5 rounded-lg opacity-40" style={{ background: fg }} />
+      <span className="block h-2 w-3/5 rounded-lg opacity-40" style={{ background: fg }} />
+      <span className="mt-2 block h-6 w-1/4 rounded-lg" style={{ background: accent }} />
     </div>
   )
 }

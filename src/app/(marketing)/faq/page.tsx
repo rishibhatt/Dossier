@@ -27,7 +27,6 @@ export default function FaqPage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
       <PageHead
-        running={["Questions", `${String(FAQ_ITEMS.length).padStart(3, "0")} answers`]}
         title="Straight answers before you upload."
         lead={<p>About your data, the design engine, publishing and plans. If something is planned and not built yet, it says so.</p>}
       />

@@ -49,7 +49,7 @@ export function QrPreview({ url, onDownload }: { url: string; onDownload: (forma
   }
 
   return (
-    <figure className="mt-2.5 grid gap-3 border border-[var(--site-rule-strong)] bg-[var(--site-sheet)] p-3 [border-radius:4px] @[22rem]:grid-cols-[9rem_minmax(0,1fr)] @[22rem]:items-center">
+    <figure className="mt-2.5 grid gap-3 rounded-2xl bg-black/[0.04] p-4 @[22rem]:grid-cols-[9rem_minmax(0,1fr)] @[22rem]:items-center">
       <div className="mx-auto grid aspect-square w-full max-w-[11rem] place-items-center border border-[var(--site-rule)] bg-white p-1.5 [border-radius:2px] @[22rem]:max-w-none">
         {png ? (
           // eslint-disable-next-line @next/next/no-img-element -- data URL generated in the browser

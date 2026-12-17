@@ -4,6 +4,6 @@
  * People who dismiss the card, or open the studio from it, never see those ids again (stored on their device).
  */
 export const NEW_TEMPLATE_IDS: readonly { id: string; name: string }[] = [
-  { id: "night-shift", name: "Night Shift" },
-  { id: "slow-sunday", name: "Slow Sunday" },
+  { id: "red-thread", name: "Red Thread" },
+  { id: "pixel-dust", name: "Pixel Dust" },
 ]

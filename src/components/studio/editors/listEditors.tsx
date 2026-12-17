@@ -2,7 +2,8 @@
 
 import { useState } from "react"
 
-import { ChipsField, Field, ImageField, ItemList, SplitField } from "@/components/studio/editors/fields"
+import { ChipsField, Field, ItemList, SplitField } from "@/components/studio/editors/fields"
+import { PicturesField } from "@/components/studio/editors/pictureFields"
 import { patchSection } from "@/features/studio/sectionOps"
 import type {
   PortfolioCertificationsSection,
@@ -79,7 +80,13 @@ export function ProjectsEditor({ s }: { s: PortfolioProjectsSection }) {
           <Field label="What it is" multiline value={it.description} onChange={(description) => set({ description })} />
           <Field label="Link" type="url" placeholder="https://" value={it.link ?? ""} onChange={(v) => set({ link: v.trim() || null })} />
           <SplitField label="Tools" sep="," hint="Separate with commas." values={it.tech} onChange={(tech) => set({ tech })} />
-          <ImageField label="Cover image" value={it.imageUrl} onChange={(imageUrl) => set({ imageUrl })} />
+          <PicturesField
+            label="Pictures"
+            firstIs="Cover"
+            max={8}
+            values={[it.imageUrl, ...(it.images ?? [])].filter((v): v is string => Boolean(v?.trim()))}
+            onChange={([cover, ...images]) => set({ imageUrl: cover ?? null, images })}
+          />
           {it.link?.trim() && !it.imageUrl ? <CoverFromLink key={it.link} link={it.link} onFound={(imageUrl) => set({ imageUrl })} /> : null}
         </>
       )}

@@ -6,5 +6,5 @@ export async function GET(_req: Request, { params }: { params: Promise<{ handle:
   const { handle } = await params
   const row = await loadLinkPage(handle)
   if (!row) return new Response("Not found", { status: 404 })
-  return specimenCard({ title: row.page.name, running: `Links / @${row.handle}`, no: "004", footnote: "Made with Dossier" })
+  return specimenCard({ title: row.page.name, running: `@${row.handle}`, footnote: "Made with Dossier" })
 }

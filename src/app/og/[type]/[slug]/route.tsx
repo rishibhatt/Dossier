@@ -25,8 +25,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ type: s
     if (!post) return new Response("Not found", { status: 404 })
     return specimenCard({
       title: post.title,
-      running: `Blog / ${post.category}`,
-      no: String(POSTS.findIndex((p) => p.slug === slug) + 1).padStart(3, "0"),
+      running: post.category,
       footnote: "By Rishab Bhatt",
     })
   }
@@ -36,5 +35,5 @@ export async function GET(_req: Request, { params }: { params: Promise<{ type: s
   }
   const tool = type === "tools" ? getFreeTool(slug) : undefined
   if (!tool) return new Response("Not found", { status: 404 })
-  return specimenCard({ title: tool.h1, running: `Free tools / ${tool.name}`, no: tool.no, footnote: "Free, runs in your browser" })
+  return specimenCard({ title: tool.h1, running: tool.name, footnote: "Free tool" })
 }

@@ -39,7 +39,7 @@ export default async function AdminUsers({ searchParams }: Props) {
 
       <UserFilters values={{ q, plan, who, joined: joined ? String(joined) : "", sort }} filtered={filtered} />
 
-      <div className="overflow-x-auto rounded-[2px] border border-[var(--site-rule-strong)] bg-[var(--site-sheet)]">
+      <div className="overflow-x-auto rounded-lg border border-[var(--site-rule-strong)] bg-[var(--site-sheet)]">
         <table className="w-full min-w-[46rem] border-collapse text-sm">
           <thead className="border-b border-[var(--site-rule-strong)] bg-[var(--site-paper)]">
             <tr>
@@ -59,7 +59,7 @@ export default async function AdminUsers({ searchParams }: Props) {
                   <Link href={`/admin/users/${u.id}`} className="font-medium after:absolute after:inset-0 hover:underline hover:underline-offset-4">
                     {u.email ?? u.id}
                   </Link>
-                  {u.is_test ? <span className="sp-data ml-2 rounded-[2px] border border-[var(--site-rule-strong)] px-1">test</span> : null}
+                  {u.is_test ? <span className="sp-data ml-2 rounded-lg border border-[var(--site-rule-strong)] px-1">test</span> : null}
                   {u.username ? <p className="text-xs text-[var(--site-ink-2)]">@{u.username}</p> : null}
                 </td>
                 <td className={td}>

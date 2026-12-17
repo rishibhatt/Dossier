@@ -1,6 +1,7 @@
 "use client"
 
-import { EditorStack, Field, ImageField, ItemList, SplitField } from "@/components/studio/editors/fields"
+import { EditorStack, Field, ItemList, SplitField } from "@/components/studio/editors/fields"
+import { AddPictures, ImageField } from "@/components/studio/editors/pictureFields"
 import { patchSection } from "@/features/studio/sectionOps"
 import { videoEmbed } from "@/lib/portfolio/media"
 import type {
@@ -20,7 +21,10 @@ import type {
 export function GalleryEditor({ s }: { s: PortfolioGallerySection }) {
   return (
     <>
-      <p className="px-4 pt-4 text-sm text-[var(--site-ink-2)]">Paste links to your pictures, for example from Instagram, Behance, Pinterest or your own site. Only pictures with a link show on your page.</p>
+      <div className="space-y-2 px-4 pt-4">
+        <p className="text-sm text-[var(--site-ink-2)]">Add several at once, or add one below and paste its link.</p>
+        <AddPictures label="Choose or drop pictures" room={40 - s.data.items.length} onAdd={(srcs) => patchSection(s.id, "gallery", { items: [...s.data.items, ...srcs.map((imageUrl) => ({ imageUrl, caption: "", link: null }))] })} />
+      </div>
       <ItemList
         items={s.data.items}
         onChange={(items) => patchSection(s.id, "gallery", { items })}
@@ -30,10 +34,10 @@ export function GalleryEditor({ s }: { s: PortfolioGallerySection }) {
         noun="picture"
         render={(it, set) => (
           <>
-            <ImageField label="Picture" upload={false} value={it.imageUrl} onChange={(v) => set({ imageUrl: v ?? "" })} />
+            <ImageField label="Picture" value={it.imageUrl} onChange={(v) => set({ imageUrl: v ?? "" })} />
             <Field label="Caption" value={it.caption} placeholder="Living room, Bandra apartment, 2024" onChange={(caption) => set({ caption })} />
             <Field label="Project link (optional)" type="url" placeholder="https://" value={it.link ?? ""} onChange={(v) => set({ link: v.trim() || null })} />
-            <ImageField label="Before picture (optional, for the before and after layout)" upload={false} value={it.beforeUrl} onChange={(beforeUrl) => set({ beforeUrl })} />
+            <ImageField label="Before picture (optional, for the before and after layout)" value={it.beforeUrl} onChange={(beforeUrl) => set({ beforeUrl })} />
           </>
         )}
       />

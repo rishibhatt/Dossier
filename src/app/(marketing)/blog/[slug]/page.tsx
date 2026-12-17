@@ -94,21 +94,21 @@ export default async function PostPage({ params }: Props) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
-      <PageHead running={[`Blog / ${post.category}`, `${readingMinutes(post)} min read`]} title={post.title} lead={<p>{post.description}</p>}>
+      <PageHead title={post.title} lead={<p>{post.description}</p>}>
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--site-rule)] py-4">
           <Byline meta={`${AUTHOR.role} · ${formatDate(post.published)}`} />
         </div>
       </PageHead>
 
       <article className="site-wrap pb-16">
-        <Image src={heroSrc} alt={`Cover for: ${post.title}`} width={1200} height={630} priority unoptimized={!post.hero} className="mb-12 h-auto w-full border border-[var(--site-rule)]" />
+        <Image src={heroSrc} alt={`Cover for: ${post.title}`} width={1200} height={630} priority unoptimized={!post.hero} className="mb-12 h-auto w-full rounded-3xl" />
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-8">
             {tool && ctaAt > 0 ? (
               <>
                 <Prose blocks={post.body.slice(0, ctaAt)} />
                 {/* On phones the sidebar box only appears after the whole article, so readers get one inline offer early. */}
-                <aside aria-label="Free tool" className="my-10 max-w-[40rem] border border-[var(--site-ink)] bg-[var(--site-sheet)] p-5 lg:hidden">
+                <aside aria-label="Free tool" className="my-10 max-w-[40rem] rounded-3xl bg-[var(--site-paper-deep)] p-5 lg:hidden">
                   <p className="font-semibold">{tool.name}</p>
                   <p className="mt-1 text-[0.9375rem] text-[var(--site-ink-2)]">{post.toolPitch}</p>
                   <Link href={tool.href} className="site-btn site-btn-primary mt-4 w-full">
@@ -154,7 +154,7 @@ export default async function PostPage({ params }: Props) {
           </div>
           {tool ? (
             <aside className="lg:col-span-4" aria-label="Free tool">
-              <div className="border border-[var(--site-ink)] bg-[var(--site-sheet)] p-5 lg:sticky lg:top-24">
+              <div className="rounded-3xl bg-[var(--site-paper-deep)] p-6 lg:sticky lg:top-24">
                 <p className="sp-data">{post.tool === "resume-builder" ? "Dossier Resume" : post.tool === "cover-letter" ? "Dossier Cover Letter" : "Free tool"}</p>
                 <p className="site-h3 mt-1">{tool.name}</p>
                 <p className="mt-2 text-[0.9375rem] text-[var(--site-ink-2)]">{post.toolPitch}</p>
@@ -167,12 +167,12 @@ export default async function PostPage({ params }: Props) {
         </div>
       </article>
 
-      <nav aria-label="More guides" className="border-t border-[var(--site-rule-strong)] bg-[var(--site-paper-deep)] py-14">
+      <nav aria-label="More guides" className="bg-[var(--site-paper-deep)] py-14">
         <div className="site-wrap">
           <p className="site-h3">More guides</p>
-          <ul className="mt-6 grid gap-px border border-[var(--site-rule)] bg-[var(--site-rule)] sm:grid-cols-3">
+          <ul className="mt-6 sp-cells sm:grid-cols-3">
             {related.map((p) => (
-              <li key={p.slug} className="bg-[var(--site-paper)]">
+              <li key={p.slug}>
                 <Link href={`${ROUTES.blog}/${p.slug}`} className="flex h-full min-h-28 flex-col justify-between gap-3 p-4 hover:bg-[var(--site-sheet)]">
                   <span className="sp-data">{p.category}</span>
                   <span className="font-semibold">{p.title}</span>

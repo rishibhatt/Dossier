@@ -37,7 +37,7 @@ export default async function AdminMessages({ searchParams }: { searchParams: Pr
       {list.length ? (
         <ul className="grid gap-3">
           {list.map((m) => (
-            <li key={m.id} className="rounded-[2px] border border-[var(--site-rule-strong)] bg-[var(--site-sheet)] p-4 sm:p-5">
+            <li key={m.id} className="rounded-lg border border-[var(--site-rule-strong)] bg-[var(--site-sheet)] p-4 sm:p-5">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <p className="min-w-0 font-semibold">
                   {m.name} <span className="font-normal text-[var(--site-ink-2)]">{m.email}</span>
@@ -69,7 +69,7 @@ export default async function AdminMessages({ searchParams }: { searchParams: Pr
           ))}
         </ul>
       ) : (
-        <p className="rounded-[2px] border border-dashed border-[var(--site-rule-strong)] px-4 py-10 text-center text-sm text-[var(--site-ink-2)]">
+        <p className="rounded-lg border border-dashed border-[var(--site-rule-strong)] px-4 py-10 text-center text-sm text-[var(--site-ink-2)]">
           {view === "new" ? "Inbox zero. Nothing waiting for a reply." : "No messages here."}
         </p>
       )}

@@ -1,10 +1,6 @@
 "use client"
 
-/* Hallmark · component: banner · genre: editorial · theme: Dossier DESIGN.md (locked)
- * states: default · hover · focus · active (button, dismiss) · dismissed · ended (unmounts)
- */
-
-import { ArrowRight, X } from "lucide-react"
+import { X } from "lucide-react"
 import Link from "next/link"
 import { useState, useSyncExternalStore } from "react"
 
@@ -12,12 +8,10 @@ import { timeLeft, useOffer } from "@/features/billing/useOffer"
 import { ROUTES } from "@/lib/constants/routes"
 
 const noop = () => () => {}
-const pad = (n: number) => String(n).padStart(2, "0")
 
 /**
- * The festival sale strip: one compact ink band (about 48px on desktop, two tight rows on a phone). The discount
- * carries the violet mark, a live d/h/m/s countdown sits in ruled mono cells, and one paper button claims it.
- * Hidden once dismissed (per offer, in this browser). `cta={false}` drops the button where buy buttons are already on screen.
+ * The sale strip, shown only while a real sale runs. One ink line: the discount, when it ends, one button.
+ * Dismissed per offer, in this browser. `cta={false}` drops the button where buy buttons are already on screen.
  */
 export function OfferBar({ cta = true }: { cta?: boolean }) {
   const { now, offer } = useOffer()
@@ -37,25 +31,24 @@ export function OfferBar({ cta = true }: { cta?: boolean }) {
   if (!offer || dismissed || hidden === offer.id) return null
 
   const t = timeLeft(Date.parse(offer.ends) - now)
-  const cells = (t.d > 0 ? [[t.d, "d"], [t.h, "h"], [t.m, "m"], [t.s, "s"]] : [[t.h, "h"], [t.m, "m"], [t.s, "s"]]) as [number, string][]
-  const spoken = t.d > 0 ? `${t.d} days ${t.h} hours` : `${t.h} hours ${t.m} minutes`
+  const spoken = t.d > 0 ? `${t.d} ${t.d === 1 ? "day" : "days"}` : t.h > 0 ? `${t.h} ${t.h === 1 ? "hour" : "hours"}` : `${t.m} minutes`
 
   return (
     <aside aria-label={`${offer.name}: ${offer.percent}% off`} className="bg-[var(--site-ink)] text-[var(--site-paper)]">
-      <div className="site-wrap flex flex-wrap items-center gap-x-4 gap-y-1.5 py-2 sm:flex-nowrap sm:py-1.5">
-        <p className="flex min-w-0 flex-1 items-baseline gap-2 text-sm sm:flex-none">
-          <span
-            className="whitespace-nowrap text-base font-bold tracking-[-0.02em] underline decoration-[var(--site-accent)] decoration-2 underline-offset-4"
-            style={{ fontFamily: "var(--site-display)" }}
-          >
-            {offer.percent}% off
-          </span>
-          <span className="truncate text-white/75">
-            <strong className="font-semibold text-[var(--site-paper)]">{offer.name}</strong>
-            <span className="hidden md:inline"> on Starter and Pro</span>
+      <div className="site-wrap flex items-center gap-3 py-2">
+        <p className="min-w-0 flex-1 leading-snug">
+          <b className="font-semibold">
+            {offer.name}: {offer.percent}% off
+          </b>{" "}
+          <span className="text-white/70">
+            <span className="max-sm:hidden">Starter and Pro. </span>Ends in {spoken}.
           </span>
         </p>
-
+        {cta ? (
+          <Link href={ROUTES.pricing} className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-white px-5 font-semibold text-[var(--site-ink)] transition-transform duration-300 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+            See prices
+          </Link>
+        ) : null}
         <button
           type="button"
           aria-label="Hide this offer"
@@ -67,32 +60,10 @@ export function OfferBar({ cta = true }: { cta?: boolean }) {
             }
             setHidden(offer.id)
           }}
-          className="order-2 -mr-3 grid size-11 shrink-0 place-items-center text-white/60 transition-colors hover:text-white focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-[var(--site-paper)] sm:order-last"
+          className="-mr-2 grid size-11 shrink-0 place-items-center rounded-full text-white/70 hover:text-white focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
         >
-          <X className="size-4" aria-hidden />
+          <X className="size-5" aria-hidden />
         </button>
-
-        <div className="order-3 flex w-full items-center justify-between gap-3 sm:order-2 sm:ml-auto sm:w-auto sm:justify-end">
-          <span role="timer" aria-label={`Ends in ${spoken}`} className="flex gap-px border border-white/20 bg-white/20">
-            {cells.map(([n, unit]) => (
-              <span key={unit} aria-hidden className="bg-[var(--site-ink)] px-1.5 py-0.5 font-mono text-sm tabular-nums">
-                {pad(n)}
-                <span className="text-xs text-white/55">{unit}</span>
-              </span>
-            ))}
-          </span>
-
-          {cta ? (
-            <Link
-              href={ROUTES.pricing}
-              className="relative inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-[4px] before:absolute before:-inset-y-1 before:inset-x-0 before:content-[''] bg-[var(--site-paper)] px-3 text-sm font-semibold text-[var(--site-ink)] transition-colors hover:bg-[var(--site-accent)] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--site-paper)] active:translate-y-px active:bg-[var(--site-ink)] active:text-[var(--site-paper)] active:outline active:outline-1 active:outline-[var(--site-paper)]"
-            >
-              <span className="sm:hidden">Claim</span>
-              <span className="hidden sm:inline">Claim {offer.percent}% off</span>
-              <ArrowRight className="size-3.5" aria-hidden />
-            </Link>
-          ) : null}
-        </div>
       </div>
     </aside>
   )

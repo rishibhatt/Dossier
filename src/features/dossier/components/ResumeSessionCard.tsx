@@ -37,8 +37,8 @@ export function ResumeSessionCard() {
           <History className="size-5" aria-hidden />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold tracking-[-0.01em] sm:text-base">Continue your last portfolio</p>
-          <p className="truncate text-sm text-[var(--site-ink-2)]">
+          <p className="font-semibold tracking-[-0.01em]">Continue your last portfolio</p>
+          <p className="truncate text-[0.9375rem] text-[var(--site-ink-2)]">
             {last.document.meta.title || "Untitled portfolio"}, edited {ago(last.savedAt)} · {state}
           </p>
         </div>

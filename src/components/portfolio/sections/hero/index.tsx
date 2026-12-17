@@ -1,7 +1,8 @@
 import { linkText, socialLinks } from "@/lib/portfolio/links"
 
 import { firstOfType } from "../anchors"
-import { Arrow, cx, has, Media } from "../primitives"
+import { Icon } from "../Icon"
+import { Arrow, cx, has, Media, Roll } from "../primitives"
 import { SocialIcon } from "../SocialIcon"
 import type { SectionModule, VariantProps } from "../types"
 
@@ -36,12 +37,13 @@ export function Ctas({ ctx }: { ctx: P["ctx"] }) {
     <div className="pf-ctas" data-pf-reveal="">
       {email ? (
         <a className="pf-btn" href={`mailto:${email}`}>
-          Email me
+          <Icon name="mail" />
+          <Roll>Email me</Roll>
         </a>
       ) : null}
       {work ? (
         <a className="pf-btn pf-btn--quiet" href={`#portfolio-section-${work[0]}`}>
-          {work[1]}
+          <Roll>{work[1]}</Roll>
           <Arrow />
         </a>
       ) : null}

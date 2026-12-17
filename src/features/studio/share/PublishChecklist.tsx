@@ -52,7 +52,7 @@ export function PublishChecklist() {
   const items = useMemo(() => readiness(doc, hidden), [doc, hidden])
   const done = items.filter((i) => i.done).length
   return (
-    <div className="mb-3 border border-[var(--site-rule-strong)] bg-[var(--site-sheet)] p-3 [border-radius:4px]">
+    <div className="mb-3 rounded-2xl bg-black/[0.04] p-4">
       <div className="flex items-baseline justify-between gap-3">
         <p className="text-sm font-semibold">{done === items.length ? "Ready to publish" : "Before you publish"}</p>
         <p className="sp-data sp-no">

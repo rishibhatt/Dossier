@@ -115,12 +115,12 @@ export function BulletGenerator() {
         ) : null}
         {bullets.length ? (
           <>
-            <ol className="border-t border-[var(--site-ink)]">
+            <ol className="border-t border-[var(--site-rule)]">
               {bullets.map((b, k) => (
                 <li key={b.formula} className="border-b border-[var(--site-rule)] py-5">
                   <div className="sp-data flex justify-between gap-3">
                     <span>
-                      <span className="sp-no">{String(k + 1).padStart(2, "0")}</span> {b.formula}
+                      {b.formula}
                     </span>
                     <span className={b.text.length > BULLET_LIMIT ? "text-[var(--site-danger)]" : undefined}>
                       {b.text.length} / {BULLET_LIMIT}
@@ -143,7 +143,7 @@ export function BulletGenerator() {
             />
           </>
         ) : notes.length ? null : (
-          <p className="border-t border-[var(--site-ink)] pt-5 text-[var(--site-ink-2)]">Type what you did, or paste a bullet from your resume. Rewrites appear here as you type.</p>
+          <p className="border-t border-[var(--site-rule)] pt-5 text-[var(--site-ink-2)]">Type what you did, or paste a bullet from your resume. Rewrites appear here as you type.</p>
         )}
       </div>
     </div>

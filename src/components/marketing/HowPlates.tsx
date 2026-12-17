@@ -122,7 +122,7 @@ export function HowPlate({ step, person, className }: { step: number; person: Sa
 
   return (
     <div className={cn("grid gap-4", className)}>
-      <div className="border border-[var(--site-ink)] bg-[var(--site-sheet)] p-5">
+      <div className="rounded-3xl bg-[var(--site-paper-deep)] p-6 sm:p-8">
         <p className="sp-data">Published</p>
         <p className="site-mono mt-2 break-all text-lg font-medium sm:text-xl">
           dossier-cv.com/p/<mark className="hl">k3m9x2qa7d</mark>

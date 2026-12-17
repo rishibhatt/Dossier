@@ -7,6 +7,7 @@ import type { RefObject } from "react"
 
 import { enhance } from "@/components/portfolio/themes/enhance"
 import { THEME_MOTION, sharedMotion } from "@/components/portfolio/themes/motion"
+import { TITLES } from "@/components/portfolio/themes/titles"
 
 gsap.registerPlugin(useGSAP, ScrollTrigger)
 
@@ -133,7 +134,20 @@ export function usePortfolioMotion(rootRef: RefObject<HTMLElement | null>, { dis
         // blocks (titles, lead text, feature project)
         const wipe = sig === "wipe"
         const blockTo = { ...(TO[sig] ?? TO.rise!), duration: wipe ? 0.7 : 0.9, ease: wipe ? "power4.inOut" : EASE }
-        cleanups.push(onceVisible(q("[data-pf-reveal]"), (el) => reveal(el, FROM[sig] ?? FROM.rise!, blockTo)))
+        const title = TITLES[root.dataset.pfTheme ?? ""]
+        const isTitle = (el: Element) => Boolean(title) && el.matches(".pf-title, .pf-contact__headline")
+        cleanups.push(onceVisible(q("[data-pf-reveal]").filter((el) => !isTitle(el)), (el) => reveal(el, FROM[sig] ?? FROM.rise!, blockTo)))
+        if (title)
+          cleanups.push(
+            onceVisible(q("[data-pf-reveal]").filter(isTitle), (el) =>
+              gctx.add(() => {
+                // the innermost element, so React keeps the nodes it made
+                const t = title((el.firstElementChild ?? el) as HTMLElement)
+                const timer = window.setTimeout(() => t.progress(1), t.totalDuration() * 1000 + 600)
+                cleanups.push(() => window.clearTimeout(timer))
+              })
+            )
+          )
 
         // list items: small stagger per list
         cleanups.push(

@@ -76,7 +76,7 @@ export default async function AdminOverview({ searchParams }: Props) {
               className="inline-flex min-h-10 items-center gap-2 text-sm text-[var(--site-ink-2)] hover:text-[var(--site-ink)]"
               aria-pressed={includeTest}
             >
-              <span aria-hidden className={`grid size-4 place-items-center rounded-[3px] border ${includeTest ? "border-[var(--site-ink)] bg-[var(--site-ink)]" : "border-[var(--site-rule-strong)] bg-[var(--site-sheet)]"}`}>
+              <span aria-hidden className={`grid size-4 place-items-center rounded-xl border ${includeTest ? "border-[var(--site-ink)] bg-[var(--site-ink)]" : "border-[var(--site-rule-strong)] bg-[var(--site-sheet)]"}`}>
                 {includeTest ? <span className="size-1.5 rounded-[1px] bg-[var(--site-paper)]" /> : null}
               </span>
               Include test accounts ({t.test_users})
@@ -88,7 +88,7 @@ export default async function AdminOverview({ searchParams }: Props) {
       </PageHead>
 
       {todo.length ? (
-        <div role="status" className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-[2px] border border-[var(--site-rule-strong)] bg-[var(--site-accent-wash)] px-4 py-3 text-sm">
+        <div role="status" className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-lg border border-[var(--site-rule-strong)] bg-[var(--site-accent-wash)] px-4 py-3 text-sm">
           <span className="font-semibold">Needs you</span>
           {todo.map((x) => (
             <Link key={x.href} href={x.href} className="underline decoration-[var(--site-accent)] underline-offset-4 hover:decoration-[var(--site-ink)]">
@@ -98,7 +98,7 @@ export default async function AdminOverview({ searchParams }: Props) {
         </div>
       ) : null}
 
-      <section aria-label="Key numbers" className="grid grid-cols-2 gap-px overflow-hidden rounded-[2px] border border-[var(--site-rule-strong)] bg-[var(--site-rule)] xl:grid-cols-5 [&>*:last-child]:col-span-2 xl:[&>*:last-child]:col-span-1">
+      <section aria-label="Key numbers" className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-[var(--site-rule-strong)] bg-[var(--site-rule)] xl:grid-cols-5 [&>*:last-child]:col-span-2 xl:[&>*:last-child]:col-span-1">
         <Stat label={`New sign-ups, ${rangeName(days)}`} value={t.users_range} note={`${num(t.users)} users in total`} />
         <Stat label="Saved a resume" value={pct(c.made_resume, c.signed_up)} note={`${num(c.made_resume)} of ${num(c.signed_up)} new users`} />
         <Stat label="Published a site" value={pct(c.published, c.signed_up)} note={`${num(c.published)} of ${num(c.signed_up)} new users`} />

@@ -47,8 +47,14 @@ async function main() {
   const ok = cleanPage({ ...page, photoUrl: "javascript:x", links: [...page.links.slice(0, 3), { id: "e", title: "", url: "  ", on: true, icon: false }] })
   assert.ok(ok.ok && ok.page.links.length === 3 && ok.page.links[0]!.url === "https://github.com/dev" && ok.page.photoUrl === "" && !("favicon" in ok.page.links[1]!))
 
+  // One featured link per page: the first one wins.
+  const two = cleanPage({ ...blankPage(), name: "A", links: [{ id: "x", title: "", url: "a.co", on: true, icon: false, featured: true }, { id: "y", title: "", url: "b.co", on: true, icon: false, featured: true }] })
+  assert.ok(two.ok && two.page.links[0]!.featured === true && !("featured" in two.page.links[1]!))
+  assert.equal(readPage({ ...blankPage(), name: "A", theme: "bento" }).theme, "blush")
+  assert.equal(upgradeDraft({ links: [], theme: "flap" as never }).theme, "noir")
+
   assert.deepEqual(readPage({ junk: true }), blankPage())
-  assert.equal(readPage({ ...blankPage(), name: "A", theme: "stock" }).theme, "specimen")
+  assert.equal(readPage({ ...blankPage(), name: "A", theme: "stock" }).theme, "atelier")
   assert.equal(upgradeDraft({ name: "A", bio: "", theme: "paper" as never, photo: false, links: [] }).photoUrl, "")
 
   const head = `<html><head><title>Rishab &amp; Co</title><link rel="icon" href="/f.ico"><link rel="apple-touch-icon" sizes="180x180" href="/apple.png"></head>`

@@ -7,8 +7,7 @@ export const contentType = "image/png"
 export default function OpengraphImage() {
   return specimenCard({
     title: "Your resume, set as a website.",
-    running: "Dossier specimens",
-    no: "001",
+    running: "Resume and portfolio site, from one PDF",
     footnote: "dossier-cv.com",
   })
 }

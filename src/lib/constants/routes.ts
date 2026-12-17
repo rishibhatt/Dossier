@@ -20,7 +20,6 @@ export const ROUTES = {
   signup: "/signup",
   pricing: "/pricing",
   howItWorks: "/how-it-works",
-  features: "/features",
   faq: "/faq",
   tools: "/tools",
   blog: "/blog",

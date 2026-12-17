@@ -93,7 +93,7 @@ export default async function ExamplePage({ params }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
 
       <div className="site-wrap pt-6 sm:pt-10">
-        <nav aria-label="Breadcrumb" className="sp-data flex items-center justify-between gap-4 border-b border-[var(--site-ink)] pb-2">
+        <nav aria-label="Breadcrumb" className="sp-data flex items-center justify-between gap-4 border-b border-[var(--site-rule)] pb-2">
           <ol className="flex min-w-0 flex-wrap items-center gap-x-2">
             <li>
               <Link href={ROUTES.resume} className="hover:text-[var(--site-ink)] hover:underline">
@@ -149,7 +149,7 @@ export default async function ExamplePage({ params }: Props) {
 
             {v ? <TestStamp v={v} id="example" className="mt-6" /> : null}
 
-            <table className="rs-table mt-8 border-t border-[var(--site-ink)]">
+            <table className="rs-table mt-8 border-t border-[var(--site-rule)]">
               <caption className="sr-only">About this sample</caption>
               <tbody>
                 <tr>
@@ -178,12 +178,12 @@ export default async function ExamplePage({ params }: Props) {
         </aside>
       </div>
 
-      <section aria-labelledby="guide" className="border-t border-[var(--site-rule-strong)] bg-[var(--site-paper-deep)] py-16 sm:py-24">
+      <section aria-labelledby="guide" className="bg-[var(--site-paper-deep)] py-16 sm:py-24">
         <div className="site-wrap grid gap-10 lg:grid-cols-12">
           <h2 id="guide" className="site-h2 lg:col-span-4">
             How {firstName}’s resume is built
           </h2>
-          <div className="min-w-0 border-t border-[var(--site-ink)] lg:col-span-8">
+          <div className="min-w-0 border-t border-[var(--site-rule)] lg:col-span-8">
             {e.guidance.map((g) => (
               <div key={g.heading} className="grid gap-2 border-b border-[var(--site-rule)] py-6 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-8">
                 <h3 className="site-h3 !text-[1.125rem]">{g.heading}</h3>
@@ -211,7 +211,7 @@ export default async function ExamplePage({ params }: Props) {
           <h2 id="ex-faq" className="site-h2 lg:col-span-4">
             {e.title} resume questions
           </h2>
-          <div className="min-w-0 border-t border-[var(--site-ink)] lg:col-span-8">
+          <div className="min-w-0 border-t border-[var(--site-rule)] lg:col-span-8">
             {e.faqs.map((f) => (
               <details key={f.q} className="group border-b border-[var(--site-rule)]">
                 <summary className="flex min-h-16 cursor-pointer items-center justify-between gap-6 py-4 text-left">

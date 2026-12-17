@@ -1,3 +1,5 @@
+import type { PortfolioDocument } from "@/types/dossier"
+
 /** Media links: which video links can be embedded, and whether an image link is usable. Pure. */
 
 export type VideoEmbed = { provider: "youtube" | "vimeo"; src: string; poster: string | null }
@@ -53,4 +55,30 @@ export function shareLinkHint(raw: string): string | null {
   if (host.endsWith("dropbox.com") && !u.searchParams.has("raw")) return "Dropbox share links open a viewer page. Change the end of the link to ?raw=1 so it points at the picture."
   if (host === "photos.app.goo.gl" || host === "photos.google.com") return "Google Photos links open an album page, not the picture. Use a direct image link."
   return null
+}
+
+/** A picture kept inside the document (a raster image as base64), as the studio writes them. */
+export const INLINE_PICTURE = /^data:(image\/(?:webp|jpeg|png|gif|avif));base64,([A-Za-z0-9+/]+=*)$/
+
+/** Rewrites every picture address in a document: intro photo, project pictures, gallery. */
+export function mapPictures(doc: PortfolioDocument, fn: (src: string) => string): PortfolioDocument {
+  const opt = <T extends string | null | undefined>(src: T) => (src ? fn(src) : src)
+  return {
+    ...doc,
+    sections: doc.sections.map((s) => {
+      if (s.type === "hero") return { ...s, data: { ...s.data, imageUrl: opt(s.data.imageUrl) } }
+      if (s.type === "projects") return { ...s, data: { items: s.data.items.map((p) => ({ ...p, imageUrl: opt(p.imageUrl), ...(p.images ? { images: p.images.map(fn) } : {}) })) } }
+      if (s.type === "gallery") return { ...s, data: { items: s.data.items.map((g) => ({ ...g, imageUrl: fn(g.imageUrl), beforeUrl: opt(g.beforeUrl) })) } }
+      return s
+    }),
+  }
+}
+
+export function inlinePictures(doc: PortfolioDocument): string[] {
+  const found = new Set<string>()
+  mapPictures(doc, (src) => {
+    if (INLINE_PICTURE.test(src)) found.add(src)
+    return src
+  })
+  return [...found]
 }

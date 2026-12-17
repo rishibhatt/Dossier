@@ -3,7 +3,7 @@ import { notFound, permanentRedirect } from "next/navigation"
 
 import { buildPageMetadata } from "@/config/seo"
 import { siteConfig } from "@/config/site"
-import { LinkPageMotion, LinkShare } from "@/features/tools/LinkPageClient"
+import { LinkPageMotion, LinkShare, LinkStats } from "@/features/tools/LinkPageClient"
 import { LinkPageView } from "@/features/tools/LinkPageView"
 import { safeImageUrl, THEMES, visibleLinks, type ThemeId } from "@/features/tools/linkPage"
 import { loadLinkPage } from "@/lib/profile/linkPage"
@@ -65,8 +65,9 @@ export default async function LinkPage({ params, searchParams }: PageProps) {
     <main className="site">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
       <LinkPageMotion theme={page.theme} name={page.name}>
-        <LinkPageView full page={page} handle={row.handle} avatarUrl={row.avatarUrl} action={<LinkShare url={url} title={page.name} />} />
+        <LinkPageView full page={page} handle={row.handle} avatarUrl={row.avatarUrl} credit={row.credit} action={<LinkShare url={url} title={page.name} />} />
       </LinkPageMotion>
+      <LinkStats handle={row.handle} />
     </main>
   )
 }

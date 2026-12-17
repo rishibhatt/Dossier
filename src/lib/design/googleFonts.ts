@@ -70,6 +70,12 @@ const WEIGHTS: Record<string, string> = {
   "Zilla Slab": "400;500;600;700",
   Anton: "400",
   "Bagel Fat One": "400",
+  "Pixelify Sans": "400;500;600;700",
+  "Geist Mono": "400;500;600;700",
+  "Dela Gothic One": "400",
+  "Bowlby One": "400",
+  B612: "400;700",
+  "B612 Mono": "400;700",
 }
 
 const FALLBACK_WEIGHTS = "400;700"

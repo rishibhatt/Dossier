@@ -2,7 +2,6 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { ArrowRight, Check, Plus } from "lucide-react"
 
-import { RunningHead } from "@/components/marketing/PageHead"
 import { SiteButton } from "@/components/marketing/primitives"
 import { buildPageMetadata, SCHEMA_IDS } from "@/config/seo"
 import { siteConfig } from "@/config/site"
@@ -72,7 +71,7 @@ const FAQ = [
 /** The hero plate: a sample draft for a fictional person, with the four parts the maker builds marked. */
 function LetterPlate() {
   const mark = (n: number) => (
-    <sup className="sp-no ml-0.5 font-[family-name:var(--site-mono-face)] text-[0.625rem] font-semibold text-[var(--site-accent-ink)]" aria-hidden>
+    <sup className="sp-no ml-0.5 text-[0.6875rem] font-semibold text-[var(--site-accent-ink)]" aria-hidden>
       {n}
     </sup>
   )
@@ -80,7 +79,7 @@ function LetterPlate() {
   return (
     <figure className="min-w-0">
       <div className="rs-page px-5 py-6 text-[0.8125rem] leading-[1.6] text-[var(--site-ink)] sm:px-9 sm:py-9 sm:text-[0.875rem]">
-        <div className="border-b border-[var(--site-ink)] pb-3">
+        <div className="border-b border-[var(--site-rule)] pb-3">
           <p className="font-[family-name:var(--site-display)] text-[1.375rem] font-bold leading-none tracking-[-0.03em] sm:text-[1.625rem]">Meera Iyer</p>
           <p className="sp-data mt-2 break-words">Senior Accountant · meera@example.com · Pune, India</p>
         </div>
@@ -95,7 +94,7 @@ function LetterPlate() {
           {mark(2)}, and prepare GST returns and reconciliations for clients with ₹2–40 crore turnover.
         </p>
         <p className="mt-3">
-          <span className="rounded-[2px] border border-dashed border-[var(--site-ink-3)] px-1 font-[family-name:var(--site-mono-face)] text-[0.75rem] text-[var(--site-ink-2)]">
+          <span className="rounded-lg border border-dashed border-[var(--site-ink-3)] px-1 font-[family-name:var(--site-mono-face)] text-[0.75rem] text-[var(--site-ink-2)]">
             [Why Deccan Foods: add one specific thing]
           </span>
           {mark(3)}
@@ -111,7 +110,7 @@ function LetterPlate() {
         <ol className="grid gap-x-6 gap-y-1.5 text-sm text-[var(--site-ink-2)] sm:grid-cols-2">
           {["Names the role, from the job ad", "A result with a number, from her resume", "Left for her: the one fact a draft can't know", "Asks for a next step"].map((t, i) => (
             <li key={t} className="flex gap-2">
-              <span className="sp-no font-[family-name:var(--site-mono-face)] text-xs font-semibold text-[var(--site-accent-ink)]">{i + 1}</span>
+              <span className="sp-no font-semibold">{i + 1}</span>
               {t}
             </li>
           ))}
@@ -168,14 +167,8 @@ export default function CoverLetterLandingPage() {
       {/* Hero */}
       <section aria-labelledby="hero-title">
         <div className="site-wrap pt-6 sm:pt-10">
-          <div className="sp-data flex items-center justify-between gap-4 border-b border-[var(--site-ink)] pb-2">
-            <span>Dossier Cover Letter</span>
-            <span className="hidden sm:inline">{PRESET_IDS.length} country formats · free PDF</span>
-            <span className="sp-no">No. 003</span>
-          </div>
-
-          <div className="sp-columns grid grid-cols-1 lg:grid-cols-12">
-            <div className="flex min-w-0 flex-col justify-center gap-6 pb-10 pt-8 lg:col-span-6 lg:border-r lg:border-[var(--site-rule-strong)] lg:py-14 lg:pr-10 lg:[&>*]:bg-[var(--site-paper)]">
+          <div className="grid grid-cols-1 lg:grid-cols-12">
+            <div className="flex min-w-0 flex-col justify-center gap-6 pb-10 pt-8 lg:col-span-6 lg:py-14 lg:pr-10">
               <h1 id="hero-title" className="site-h1 max-w-[16ch] lg:text-[clamp(3rem,4.4vw,4.25rem)]">
                 Write your cover letter from your resume and the job ad
               </h1>
@@ -184,7 +177,7 @@ export default function CoverLetterLandingPage() {
                 comes out in the same design as your resume.
               </p>
 
-              <div className="border border-dashed border-[var(--site-ink)] bg-[var(--site-sheet)] p-2">
+              <div>
                 <div className="flex flex-col gap-2 sm:flex-row">
                   <SiteButton href={ROUTES.coverLetterNew} size="lg" arrow className="sm:flex-1">
                     Write my cover letter
@@ -215,9 +208,8 @@ export default function CoverLetterLandingPage() {
       </section>
 
       {/* How it works */}
-      <section aria-labelledby="how-title" className="border-t border-[var(--site-rule-strong)] bg-[var(--site-paper-deep)] py-20 sm:py-28">
+      <section aria-labelledby="how-title" className="bg-[var(--site-paper-deep)] py-20 sm:py-28">
         <div className="site-wrap">
-          <RunningHead label="How it works" no="004" />
           <div className="grid gap-6 lg:grid-cols-12">
             <h2 id="how-title" className="site-h2 lg:col-span-7">
               Three steps, and the facts come from you
@@ -228,14 +220,13 @@ export default function CoverLetterLandingPage() {
             </p>
           </div>
 
-          <ol className="mt-12 grid border-y border-[var(--site-ink)] sm:grid-cols-3">
+          <ol className="mt-12 grid border-y border-[var(--site-rule)] sm:grid-cols-3">
             {[
               ["Start from your resume", "Pick one of your Dossier resumes, or start blank and type your details."],
               ["Paste the job ad", "The draft names the role and the company, and picks the results from your resume that match the ad."],
               ["Edit, check, download", "Change any line, run the check, and download the PDF free once you sign in."],
             ].map(([k, v], i) => (
               <li key={k} className={`p-6 sm:p-8 ${i > 0 ? "border-t border-[var(--site-rule-strong)] sm:border-l sm:border-t-0" : ""}`}>
-                <span className="sp-data sp-no">Step {i + 1} of 3</span>
                 <p className="site-h3 mt-3 !text-[1.25rem]">{k}</p>
                 <p className="site-body mt-2">{v}</p>
               </li>
@@ -247,7 +238,6 @@ export default function CoverLetterLandingPage() {
       {/* Why it matches */}
       <section aria-labelledby="match-title" className="py-20 sm:py-28">
         <div className="site-wrap">
-          <RunningHead label="Matches your resume" no="005" />
           <div className="grid gap-10 lg:grid-cols-12">
             <div className="lg:col-span-5">
               <h2 id="match-title" className="site-h2">
@@ -258,7 +248,7 @@ export default function CoverLetterLandingPage() {
                 twice.
               </p>
             </div>
-            <dl className="min-w-0 border-t border-[var(--site-ink)] lg:col-span-7">
+            <dl className="min-w-0 border-t border-[var(--site-rule)] lg:col-span-7">
               {[
                 ["Your details", "Name, headline, email, phone, city and links come from the resume you pick."],
                 ["Your results", "The proof paragraph uses lines from your resume that carry a number, ranked by how well they match the job ad. Nothing is estimated."],
@@ -277,9 +267,8 @@ export default function CoverLetterLandingPage() {
       </section>
 
       {/* Country formats */}
-      <section aria-labelledby="formats-title" className="border-t border-[var(--site-rule-strong)] bg-[var(--site-paper-deep)] py-20 sm:py-28">
+      <section aria-labelledby="formats-title" className="bg-[var(--site-paper-deep)] py-20 sm:py-28">
         <div className="site-wrap">
-          <RunningHead label="Country formats" no="006" />
           <div className="grid gap-6 lg:grid-cols-12">
             <h2 id="formats-title" className="site-h2 lg:col-span-7">
               A letter to Berlin is laid out differently from one to Boston
@@ -292,7 +281,7 @@ export default function CoverLetterLandingPage() {
 
           <p className="sp-data mt-12 pb-3">Defaults per format. Date shown for 3 November 2026.</p>
           {/* Phone: one ruled block per format. */}
-          <ul className="border-t border-[var(--site-ink)] sm:hidden">
+          <ul className="border-t border-[var(--site-rule)] sm:hidden">
             {PRESET_IDS.map((id) => {
               const c = LETTER_CONVENTIONS[id]
               const guide = FORMAT_GUIDES[id]
@@ -369,7 +358,6 @@ export default function CoverLetterLandingPage() {
       {/* Checker */}
       <section aria-labelledby="check-title" className="py-20 sm:py-28">
         <div className="site-wrap">
-          <RunningHead label="Cover letter checker" no="007" />
           <div className="grid gap-6 lg:grid-cols-12">
             <h2 id="check-title" className="site-h2 lg:col-span-7">
               Already wrote one? Check it against the job ad.
@@ -382,7 +370,7 @@ export default function CoverLetterLandingPage() {
             </div>
           </div>
 
-          <ul className="mt-12 grid border-t border-[var(--site-ink)] sm:grid-cols-2">
+          <ul className="mt-12 grid border-t border-[var(--site-rule)] sm:grid-cols-2">
             {CHECKS.map(([k, v], i) => (
               <li key={k} className={`flex gap-3 border-b border-[var(--site-rule)] py-5 sm:px-1 ${i % 2 === 1 ? "sm:border-l sm:pl-6" : "sm:pr-6"}`}>
                 <Check className="mt-1 size-4 shrink-0 text-[var(--site-accent-ink)]" aria-hidden />
@@ -403,13 +391,12 @@ export default function CoverLetterLandingPage() {
       </section>
 
       {/* Guides */}
-      <section aria-labelledby="guides-title" className="border-t border-[var(--site-rule-strong)] bg-[var(--site-paper-deep)] py-20 sm:py-28">
+      <section aria-labelledby="guides-title" className="bg-[var(--site-paper-deep)] py-20 sm:py-28">
         <div className="site-wrap">
-          <RunningHead label="Guides" no="008" />
           <h2 id="guides-title" className="site-h2 max-w-[20ch]">
             Before you write it
           </h2>
-          <ul className="mt-12 border-t border-[var(--site-ink)]">
+          <ul className="mt-12 border-t border-[var(--site-rule)]">
             {[
               ["Cover letter for a fresher in India: format and 3 samples", "fresher-cover-letter-india"],
               ["German cover letter (Anschreiben): format guide in English", "german-cover-letter-anschreiben"],
@@ -430,11 +417,10 @@ export default function CoverLetterLandingPage() {
       {/* FAQ */}
       <section aria-labelledby="faq-title" className="faq border-t border-[var(--site-rule-strong)] py-20 sm:py-28">
         <div className="site-wrap grid grid-cols-1 gap-10 lg:grid-cols-12">
-          <RunningHead label="Questions" no="009" className="!mb-0 lg:col-span-12" />
           <h2 id="faq-title" className="site-h2 lg:col-span-4">
-            Fair questions.
+            Good questions
           </h2>
-          <div className="min-w-0 border-t border-[var(--site-ink)] lg:col-span-8">
+          <div className="min-w-0 border-t border-[var(--site-rule)] lg:col-span-8">
             {FAQ.map((f) => (
               <details key={f.q} className="group border-b border-[var(--site-rule)]">
                 <summary className="flex min-h-16 cursor-pointer items-center justify-between gap-6 py-4 text-left">

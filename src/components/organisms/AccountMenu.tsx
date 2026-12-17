@@ -11,7 +11,7 @@ import { clearResumeDrafts } from "@/features/resume/lib/drafts"
 import { ROUTES } from "@/lib/constants/routes"
 
 const itemClass =
-  "flex min-h-11 w-full items-center gap-2.5 rounded-lg px-3 text-sm font-medium text-[var(--site-ink)] transition-colors hover:bg-black/[0.05] focus-visible:bg-black/[0.05]"
+  "flex min-h-11 w-full items-center gap-2.5 rounded-2xl px-3 font-medium text-[var(--site-ink)] transition-colors hover:bg-black/[0.05] focus-visible:bg-black/[0.05]"
 
 export function AccountMenu({ email, planName }: { email: string | null; planName: string }) {
   const [open, setOpen] = useState(false)
@@ -48,18 +48,17 @@ export function AccountMenu({ email, planName }: { email: string | null; planNam
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
         aria-label={messages.dashboard.userMenuLabel}
-        className="flex min-h-11 items-center gap-2 rounded-xl border border-[var(--site-rule-strong)] bg-white py-1 pl-1 pr-2.5 text-sm font-medium transition-colors hover:border-[var(--site-ink)] sm:pr-3"
+        className="flex min-h-11 items-center gap-2 rounded-full bg-[var(--site-paper-deep)] p-1 pr-3 font-medium transition-colors hover:bg-[#e9e9eb]"
       >
-        <span className="grid size-8 place-items-center rounded-lg bg-[var(--site-accent-wash)] text-sm font-bold text-[var(--site-accent-ink)]" aria-hidden>
+        <span className="grid size-9 place-items-center rounded-full bg-[var(--site-ink)] font-semibold text-[var(--site-paper)]" aria-hidden>
           {initial}
         </span>
-        <span className="hidden max-w-[12rem] truncate sm:block">{email ?? "Account"}</span>
         <ChevronDown className="size-4 text-[var(--site-ink-2)]" aria-hidden />
       </button>
       {open ? (
         <div
           id={panelId}
-          className="absolute right-0 top-[calc(100%+0.5rem)] z-50 w-64 rounded-xl border border-[var(--site-rule-strong)] bg-white p-1.5 shadow-[0_12px_32px_-12px_rgba(16,17,20,0.25)]"
+          className="absolute right-0 top-[calc(100%+0.5rem)] z-50 w-64 rounded-3xl bg-white p-2 shadow-[0_0_0_1px_rgb(11_11_12/0.06),0_1.5rem_3rem_-1rem_rgb(11_11_12/0.25)]"
         >
           <div className="px-3 pb-2 pt-2">
             <p className="truncate text-sm font-semibold" title={email ?? undefined}>

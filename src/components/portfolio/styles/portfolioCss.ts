@@ -22,15 +22,15 @@ export const PORTFOLIO_CSS = String.raw`
 
 .pf-skip{position:absolute;left:1rem;top:-5rem;z-index:60;padding:.65rem 1rem;background:var(--de-fg);color:var(--de-bg);border-radius:var(--de-radius);font-weight:600}
 .pf-float{position:sticky;bottom:0;z-index:40;height:0;display:flex;justify-content:flex-end;padding-inline:max(.75rem,env(safe-area-inset-right));pointer-events:none}
-.pf-float a{pointer-events:auto;display:flex;align-items:center;height:2.75rem;padding-inline:.6875rem;border-radius:999px;background:#fffefb;border:1px solid rgba(16,17,20,.14);box-shadow:0 10px 28px -14px rgba(16,17,20,.55);transform:translateY(calc(-100% - .75rem - env(safe-area-inset-bottom)));transition:box-shadow .3s,transform .3s cubic-bezier(.22,1,.36,1)}
+.pf-float a{pointer-events:auto;display:flex;align-items:center;height:2.75rem;padding-inline:.6875rem;border-radius:999px;background:var(--de-bg,#fffefb);color:var(--de-fg,#101114);font-family:var(--de-font-body,system-ui);border:1px solid color-mix(in srgb,var(--de-fg,#101114) 14%,transparent);box-shadow:0 10px 28px -14px rgba(16,17,20,.55);text-decoration:none;transform:translateY(calc(-100% - .75rem - env(safe-area-inset-bottom)));transition:box-shadow .3s,transform .3s cubic-bezier(.22,1,.36,1)}
 .pf-float__tile{display:block;flex:none;width:1.375rem;height:1.375rem}
 .pf-float__label{display:block;overflow:hidden;max-width:0;transition:max-width .55s cubic-bezier(.22,1,.36,1)}
-.pf-float__label img{display:block;height:1.6rem;width:auto;max-width:none;margin-left:.5rem}
-.pf-float a:hover .pf-float__label,.pf-float a:focus-visible .pf-float__label{max-width:8rem}
+.pf-float__mark{fill:var(--de-bg,#fffefb);stroke:var(--de-bg,#fffefb)}.pf-float__mark path+path{fill:none}.pf-float__label{white-space:nowrap;font-size:.875rem;font-weight:500;line-height:1}.pf-float__label b{font-weight:700}.pf-float__label::before{content:"";display:inline-block;width:.5rem}
+.pf-float a:hover .pf-float__label,.pf-float a:focus-visible .pf-float__label{max-width:10rem}
 .pf-float a:hover,.pf-float a:focus-visible{box-shadow:0 14px 32px -14px rgba(16,17,20,.6)}
 .pf-float a:active{transform:translateY(calc(-100% - .7rem - env(safe-area-inset-bottom))) scale(.97)}
 @keyframes pf-float-in{from{transform:translateY(calc(-100% + .5rem))}}
-@keyframes pf-float-peek{0%,8%{max-width:0}22%,80%{max-width:8rem}100%{max-width:0}}
+@keyframes pf-float-peek{0%,8%{max-width:0}22%,80%{max-width:10rem}100%{max-width:0}}
 @media (prefers-reduced-motion:no-preference){.pf-float a{animation:pf-float-in .7s cubic-bezier(.22,1,.36,1) .5s backwards}.pf-float__label{animation:pf-float-peek 5.5s cubic-bezier(.22,1,.36,1) .5s backwards}}@media print{.pf-float{display:none}}.pf-skip:focus{top:1rem}
 
 /* ---------- frame ---------- */
@@ -70,16 +70,46 @@ export const PORTFOLIO_CSS = String.raw`
 .pf-link{display:inline-flex;align-items:baseline;gap:.35em;max-width:100%;min-width:0;color:var(--de-primary);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.22em;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent);transition:text-decoration-color .2s,color .2s}
 .pf-link:hover{text-decoration-color:currentColor}
 .pf-link:active{opacity:.7}
-.pf-link__text{min-width:0;overflow-wrap:anywhere}
-.pf-arrow{flex:none;width:.8em;height:.8em;align-self:center;transition:transform .2s cubic-bezier(.2,.7,.2,1)}
-.pf-link:hover .pf-arrow{transform:translate(2px,-2px)}
+.pf-link__text{min-width:0;overflow-wrap:anywhere;background:linear-gradient(currentColor,currentColor) 100% 100%/0 1.5px no-repeat;transition:background-size .45s cubic-bezier(.22,1,.36,1)}
+.pf-link:is(:hover,:focus-visible) .pf-link__text{background-size:100% 1.5px;background-position:0 100%}
+.pf-link__site{flex:none;align-self:center;width:1.05em;height:1.05em;transition:transform .4s cubic-bezier(.34,1.4,.5,1)}
+.pf-link:hover .pf-link__site{transform:rotate(-10deg) scale(1.14)}
+.pf-arrow{flex:none;width:.8em;height:.8em;align-self:center;overflow:hidden;transition:transform .2s cubic-bezier(.2,.7,.2,1)}
+.pf-ic{flex:none;width:1.15em;height:1.15em;overflow:visible}
+.pf-roll{display:inline-grid;overflow:clip;overflow-clip-margin:.15em}
+.pf-roll>span{grid-area:1/1;transition:transform .45s cubic-bezier(.22,1,.36,1),opacity .25s}
+.pf-roll>span+span{transform:translateY(115%);opacity:0}
+:is(a,button):is(:hover,:focus-visible)>.pf-roll>span{transform:translateY(-115%);opacity:0}
+:is(a,button):is(:hover,:focus-visible)>.pf-roll>span+span{transform:none;opacity:1}
+.pf-ic__a{transform-box:fill-box;transition:transform .4s cubic-bezier(.34,1.4,.5,1)}
+:is(a,.pf-contact__rows>div):is(:hover,:focus-visible) .pf-ic--mail .pf-ic__a{transform-origin:50% 0;transform:scaleY(-.8)}
+@media (prefers-reduced-motion:no-preference){
+  .pf-link:hover .pf-arrow path{animation:pf-fly .5s cubic-bezier(.22,1,.36,1)}
+  .pf-btn:hover .pf-arrow path{animation:pf-go .5s cubic-bezier(.22,1,.36,1)}
+  :is(a,.pf-contact__rows>div):hover .pf-ic--phone{animation:pf-ring .6s ease-in-out}
+  :is(a,.pf-contact__rows>div):hover .pf-ic--phone .pf-ic__a{animation:pf-blink .6s steps(2) 2}
+  :is(a,.pf-contact__rows>div):hover .pf-ic--pin .pf-ic__a{animation:pf-drop .6s cubic-bezier(.34,1.4,.5,1)}
+  .pf-social__link:hover .pf-social__icon{animation:pf-hop .5s cubic-bezier(.34,1.4,.5,1)}
+}
+@keyframes pf-fly{0%{transform:none}49%{transform:translate(110%,-110%)}50%{transform:translate(-110%,110%)}to{transform:none}}
+@keyframes pf-go{0%{transform:none}49%{transform:translateX(110%)}50%{transform:translateX(-110%)}to{transform:none}}
+@keyframes pf-ring{0%,to{rotate:0deg}20%,60%{rotate:-14deg}40%,80%{rotate:12deg}}
+@keyframes pf-blink{from{opacity:0}}
+@keyframes pf-drop{0%{transform:translateY(-70%);opacity:0}}
+@keyframes pf-hop{30%{transform:translateY(-35%) rotate(-12deg)}}
+@media (prefers-reduced-motion:reduce){.pf-roll>span,.pf-ic__a,.pf-link__text,.pf-link__site{transition:none}}
+.pf-shots{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.9rem}
+.pf-shots li{width:3.5rem;aspect-ratio:1;overflow:hidden;border-radius:calc(var(--de-radius) * .5);background:var(--de-bg2)}
+.pf-shots a{display:block;height:100%;cursor:zoom-in}
+.pf-shots a:focus-visible{outline-offset:-3px}
+.pf-shots img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.pf-shots a:hover img{transform:scale(1.1)}
 .pf-ctas{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:clamp(1.5rem,4cqi,2.25rem)}
 .pf-btn{display:inline-flex;align-items:center;gap:.5rem;min-height:2.75rem;padding:.65rem 1.25rem;border:1px solid var(--de-primary);border-radius:var(--de-radius);background:var(--de-primary);color:var(--de-on-primary,var(--de-bg));font-weight:600;font-size:.9375rem;line-height:1.2;white-space:nowrap;transition:background-color .2s,color .2s,border-color .2s,transform .15s}
 .pf-btn:hover{background:color-mix(in srgb,var(--de-primary) 84%,var(--de-fg))}
 .pf-btn:active{transform:translateY(1px)}
 .pf-btn--quiet{background:transparent;color:var(--de-fg);border-color:var(--de-border)}
 .pf-btn--quiet:hover{background:transparent;border-color:var(--de-fg)}
-.pf-btn--quiet:hover .pf-arrow{transform:translateX(3px)}
 .pf[data-pf-btn=text] .pf-btn{padding-inline:0;border:0;background:none;color:var(--de-primary);text-decoration:underline;text-underline-offset:.3em;text-decoration-thickness:1px}
 .pf[data-pf-btn=text] .pf-btn--quiet{color:var(--de-fg)}
 .pf[data-pf-btn=text] .pf-btn:hover{text-decoration-thickness:2px}
@@ -208,8 +238,8 @@ export const PORTFOLIO_CSS = String.raw`
 .pf-contact__lead{display:inline-flex;max-width:100%;margin-top:clamp(1.25rem,4cqi,2rem);font-family:var(--de-font-display);font-size:clamp(1.25rem,4.6cqi,2.25rem);font-weight:var(--de-w-heading);line-height:1.2;letter-spacing:-0.015em}
 .pf-contact__rows{display:grid;margin-top:clamp(1.5rem,4cqi,2.5rem)}
 .pf-contact__rows>div{display:grid;grid-template-columns:minmax(0,1fr);gap:.1rem;padding-block:.85rem;border-top:1px solid var(--de-border)}
-@container pf (min-width:36rem){.pf-contact__rows>div{grid-template-columns:8rem minmax(0,1fr);gap:1.5rem;align-items:baseline}}
-.pf-contact__rows dt{font-size:.875rem;color:var(--de-muted)}
+@container pf (min-width:36rem){.pf-contact__rows>div{grid-template-columns:10rem minmax(0,1fr);gap:1.5rem;align-items:baseline}}
+.pf-contact__rows dt{display:flex;align-items:center;gap:.55rem;font-size:.875rem;color:var(--de-muted)}
 .pf-contact__rows dd{min-width:0;overflow-wrap:anywhere}
 .pf-contact--card .pf-contact__rows,.pf-contact--list .pf-contact__rows{margin-top:0}
 .pf-contact--card .pf-contact__rows>div:first-child{padding-top:0;border-top:0}
@@ -321,6 +351,15 @@ export const PORTFOLIO_CSS = String.raw`
 .pf-practice__actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.25rem}
 .pf-practice__split .pf-practice__actions{margin-top:0}
 @media (prefers-reduced-motion:reduce){.pf-shot img{transition:none}.pf-figure:hover .pf-shot img{transform:none}}
+
+/* ---------- owner's own sizes: each look sets its own, so these scale or override whatever it chose ---------- */
+.pf[data-pf-headline] :is(.pf-hero__name,.bn-name){zoom:var(--pf-headline)}
+.pf[data-pf-headline][data-pf-theme=slow-sunday] .pf-hero__name{zoom:min(var(--pf-headline),1)}
+.pf[data-pf-headline] .lc-board{zoom:min(var(--pf-headline),1)}
+/* Long names already fill a phone: bigger there would split a word. */
+@container pf (max-width:40rem){.pf[data-pf-headline] :is(.pf-hero__name,.bn-name){zoom:min(var(--pf-headline),1)}}
+.pf[data-pf-text] .pf-sec :is(p,.pf-prose,.pf-desc,.pf-bullets):not(:is(p,.pf-prose,.pf-desc,.pf-bullets) *){zoom:var(--pf-text)}
+.pf.pf[data-pf-corners] :is(.pf-btn,.pf-card,.pf-media,.pf-shot,.pf-video,.pf-tile,.pf-shots li,.pf-float__tile){border-radius:var(--de-radius)!important}
 
 /* ---------- credit ---------- */
 

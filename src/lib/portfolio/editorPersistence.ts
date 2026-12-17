@@ -39,17 +39,19 @@ export function loadEditorDraft(doc: PortfolioDocument): EditorPersistedPayload 
   }
 }
 
-export function saveEditorDraft(payload: EditorPersistedPayload): void {
-  if (typeof window === "undefined") return
+/** False when the browser has no room left for it. */
+export function saveEditorDraft(payload: EditorPersistedPayload): boolean {
+  if (typeof window === "undefined") return false
   const key = editorStorageKey(payload.document)
-  if (!key) return
+  if (!key) return false
   try {
     window.localStorage.setItem(
       key,
       JSON.stringify({ ...payload, savedAt: new Date().toISOString() })
     )
+    return true
   } catch {
-    /* quota */
+    return false
   }
 }
 

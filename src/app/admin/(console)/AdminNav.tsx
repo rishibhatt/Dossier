@@ -28,7 +28,7 @@ export function AdminNav({ inbox }: { inbox: { messages: number; gallery: number
             href={l.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "inline-flex min-h-11 shrink-0 items-center gap-2.5 whitespace-nowrap border-b-2 px-3 text-sm font-medium transition-colors lg:min-h-10 lg:rounded-[3px] lg:border-b-0 lg:px-2.5",
+              "inline-flex min-h-11 shrink-0 items-center gap-2.5 whitespace-nowrap border-b-2 px-3 text-sm font-medium transition-colors lg:min-h-10 lg:rounded-xl lg:border-b-0 lg:px-2.5",
               active
                 ? "border-[var(--site-ink)] text-[var(--site-ink)] lg:bg-[var(--site-ink)] lg:text-[var(--site-paper)]"
                 : "border-transparent text-[var(--site-ink-2)] hover:text-[var(--site-ink)] lg:hover:bg-[var(--site-paper-deep)]"
@@ -40,7 +40,7 @@ export function AdminNav({ inbox }: { inbox: { messages: number; gallery: number
               <span
                 aria-label={`${count} waiting`}
                 className={cn(
-                  "sp-no min-w-5 rounded-[2px] px-1.5 text-center text-[0.6875rem] leading-5",
+                  "sp-no min-w-5 rounded-lg px-1.5 text-center text-[0.6875rem] leading-5",
                   active ? "bg-[var(--site-paper)] text-[var(--site-ink)]" : "bg-[var(--site-accent)] text-white"
                 )}
               >

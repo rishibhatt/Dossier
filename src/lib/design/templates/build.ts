@@ -74,7 +74,7 @@ function mixHex(a: string, b: string, t: number): string {
   return `#${[16, 8, 0].map((s) => ch(s).toString(16).padStart(2, "0")).join("")}`
 }
 
-function colorsFromPalette(p: PaletteInput): DesignConfig["tokens"]["colors"] {
+export function colorsFromPalette(p: PaletteInput): DesignConfig["tokens"]["colors"] {
   const light = isLightHex(p.bg)
   return {
     bg: p.bg,

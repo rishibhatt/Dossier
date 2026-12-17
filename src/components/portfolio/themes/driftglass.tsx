@@ -1,13 +1,10 @@
-import type { ReactNode } from "react"
-
 import type { NavItem } from "@/components/layouts/PortfolioShell"
 import { contactModule } from "@/components/portfolio/sections/contact"
 import { Ctas, Name, Role, Socials, Tagline } from "@/components/portfolio/sections/hero"
 import { Block, Bullets, has, Meta } from "@/components/portfolio/sections/primitives"
 import type { VariantProps } from "@/components/portfolio/sections/types"
-import type { PortfolioSectionType } from "@/types/dossier"
 
-import { nameVars, Photo } from "./parts"
+import { nameVars, Photo, SECTION_ICON } from "./parts"
 import type { PortfolioTheme } from "./types"
 
 /* ---------- the sea ---------- */
@@ -173,27 +170,6 @@ function Contact(p: VariantProps<"contact">) {
 
 /* ---------- dock ---------- */
 
-const path = (d: string) => <path pathLength="1" d={d} />
-const ICON: Record<PortfolioSectionType, ReactNode> = {
-  hero: path("M3 11 12 4l9 7v9H3z"),
-  about: <>{path("M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z")}{path("M4 21a8 8 0 0 1 16 0")}</>,
-  experience: <>{path("M3 8h18v12H3z")}{path("M8 8V4h8v4M3 13h18")}</>,
-  projects: <>{path("M3 5h6l2 3h10v12H3z")}</>,
-  skills: path("M12 3l2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4z"),
-  education: <>{path("M2 9l10-5 10 5-10 5z")}{path("M6 11v5c3 3 9 3 12 0v-5")}</>,
-  highlights: path("M4 20V12M10 20V5M16 20v-6M22 20H2"),
-  certifications: <>{path("M12 14a5 5 0 1 0 0-10 5 5 0 0 0 0 10z")}{path("M9 13l-1 8 4-2 4 2-1-8")}</>,
-  gallery: <>{path("M3 4h18v16H3z")}{path("M3 17l5-5 4 4 3-3 6 5")}</>,
-  showreel: <>{path("M3 5h18v14H3z")}{path("M10 9l5 3-5 3z")}</>,
-  credits: path("M5 5h14M5 10h14M5 15h9M5 20h9"),
-  services: <>{path("M4 8h16l-1 12H5z")}{path("M9 8a3 3 0 0 1 6 0")}</>,
-  testimonials: path("M4 5h16v11H10l-5 4v-4H4z"),
-  press: <>{path("M4 4h13v16H4zM17 9h3v11h-3")}{path("M7 8h7M7 12h7M7 16h4")}</>,
-  publications: path("M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"),
-  practice: <>{path("M12 21c5-5 7-8 7-11a7 7 0 0 0-14 0c0 3 2 6 7 11z")}{path("M12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z")}</>,
-  contact: <>{path("M3 5h18v14H3z")}{path("M3 6l9 7 9-7")}</>,
-}
-
 /** Icons name themselves on hover, focus, and while their section is on screen (set by the theme's motion). */
 function Dock({ items, name }: { items: NavItem[]; name: string }) {
   const all: NavItem[] = [{ href: "#pf-top", label: "Top", type: "hero" }, ...items]
@@ -205,7 +181,7 @@ function Dock({ items, name }: { items: NavItem[]; name: string }) {
             <li key={it.href}>
               <a href={it.href} data-th-spy="">
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                  {ICON[it.type]}
+                  {SECTION_ICON[it.type]}
                 </svg>
                 <span>{it.label}</span>
               </a>

@@ -1,4 +1,6 @@
 import type { DesignTemplate } from "@/lib/design/templates"
+import { LookShot } from "@/components/marketing/LookShot"
+import { LOOKS } from "@/components/marketing/looks"
 import { cn } from "@/lib/utils"
 
 /**
@@ -6,6 +8,8 @@ import { cn } from "@/lib/utils"
  * It is a schematic, not a screenshot, so it stays crisp and costs nothing to render.
  */
 export function TemplateThumb({ template, className }: { template: DesignTemplate; className?: string }) {
+  // A look that has not been photographed yet keeps the drawing below.
+  if (LOOKS.some((l) => l.id === template.id)) return <LookShot id={template.id} sizes="240px" className={cn("aspect-[16/10] h-auto w-full object-cover object-top", className)} />
   const { bg, surface, text, accent } = template.swatch
   const bar = (w: string, h: string, o = 1, color = text) => (
     <span className="block rounded-full" style={{ width: w, height: h, background: color, opacity: o }} />
@@ -13,7 +17,7 @@ export function TemplateThumb({ template, className }: { template: DesignTemplat
   const rule = `${text}33`
 
   return (
-    <div className={cn("relative aspect-[4/3] w-full overflow-hidden", className)} style={{ background: bg }} aria-hidden>
+    <div className={cn("relative aspect-[16/10] w-full overflow-hidden", className)} style={{ background: bg }} aria-hidden>
       {template.layout === "split-fixed" ? (
         <div className="grid h-full grid-cols-[34%_1fr]">
           <div className="flex flex-col gap-[0.35rem] p-[9%]" style={{ background: surface }}>

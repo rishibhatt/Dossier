@@ -2,8 +2,14 @@ import type { PortfolioSectionType } from "@/types/dossier"
 
 import { bigNoise } from "./bigNoise"
 import { driftglass } from "./driftglass"
+import { freefall } from "./freefall"
+import { lastCall } from "./lastCall"
+import { lavaLounge } from "./lavaLounge"
 import { nightShift } from "./nightShift"
 import { paperTrail } from "./paperTrail"
+import { pixelDust } from "./pixelDust"
+import { redThread } from "./redThread"
+import { sideB } from "./sideB"
 import { silverHour } from "./silverHour"
 import { slowSunday } from "./slowSunday"
 import { softSignal } from "./softSignal"
@@ -24,6 +30,12 @@ const THEMES: Record<string, PortfolioTheme | undefined> = {
   "zero-g": zeroG,
   "night-shift": nightShift,
   "sugar-rush": sugarRush,
+  freefall,
+  "last-call": lastCall,
+  "lava-lounge": lavaLounge,
+  "pixel-dust": pixelDust,
+  "red-thread": redThread,
+  "side-b": sideB,
 }
 
 export const themeFor = (templateId: string | undefined): PortfolioTheme | undefined => (templateId ? THEMES[templateId] : undefined)

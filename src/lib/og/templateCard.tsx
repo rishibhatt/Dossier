@@ -7,9 +7,9 @@ import { getThumb, getVerification } from "@/content/resume/evidence"
 import { getTemplatePage } from "@/content/resume/templates"
 import { Glyph, loadFont, OG_SIZE } from "./specimenCard"
 
-const INK = "#101114"
-const PAPER = "#f7f5f0"
-const MUTED = "#4f5562"
+const INK = "#0b0b0c"
+const PAPER = "#f3f3f4"
+const MUTED = "#5c5c62"
 const OK = "#1f7a4d"
 
 /**
@@ -21,7 +21,7 @@ export async function templateCard(slug: string) {
   const v = t ? getVerification(t.templateId) : null
   const og = t ? getThumb(t.templateId, t.sample, "a4")?.og : null
   const [display, script, png] = await Promise.all([
-    loadFont("Bricolage Grotesque", 700),
+    loadFont("Funnel Display", 700),
     loadFont("Mr Dafoe", 400, "Dossier"),
     og ? readFile(join(process.cwd(), "public", og)).catch(() => null) : null,
   ])
@@ -31,16 +31,12 @@ export async function templateCard(slug: string) {
     (
       <div style={{ width: "100%", height: "100%", display: "flex", background: PAPER, position: "relative", overflow: "hidden", color: INK }}>
         <div style={{ display: "flex", flexDirection: "column", width: 640, padding: "44px 0 44px 56px", fontFamily: display ? "Display" : undefined }}>
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 22, color: MUTED, paddingBottom: 14, borderBottom: `2px solid ${INK}` }}>
-            <span>Resume templates</span>
-            <span>No. {t?.engine.no ?? "R-000"}</span>
-          </div>
+          <div style={{ display: "flex", fontSize: 28, color: MUTED }}>Resume templates</div>
           <div style={{ display: "flex", flexDirection: "column", flex: 1, justifyContent: "center" }}>
             <div style={{ fontSize: 112, fontWeight: 700, letterSpacing: -4, lineHeight: 0.95 }}>{t?.engine.name ?? "Resume"}</div>
             <div style={{ fontSize: 40, fontWeight: 700, letterSpacing: -1, lineHeight: 1.1, marginTop: 14, color: MUTED }}>resume template, free PDF</div>
             {v ? (
-              <div style={{ display: "flex", alignSelf: "flex-start", alignItems: "center", gap: 10, marginTop: 30, border: `2px solid ${OK}`, color: OK, padding: "8px 16px", fontSize: 24 }}>
-                <div style={{ width: 14, height: 14, background: OK }} />
+              <div style={{ display: "flex", alignSelf: "flex-start", alignItems: "center", gap: 10, marginTop: 30, borderRadius: 999, background: OK, color: "#fff", padding: "10px 22px", fontSize: 24 }}>
                 Tested {v.testedLabel} · {v.passed}/{v.runs} passed
               </div>
             ) : null}
@@ -60,7 +56,8 @@ export async function templateCard(slug: string) {
               width: 440,
               display: "flex",
               transform: "rotate(4deg)",
-              border: "1px solid rgba(16,17,20,0.24)",
+              borderRadius: 12,
+              overflow: "hidden",
               boxShadow: "0 18px 40px -18px rgba(16,17,20,0.45)",
               background: "#fff",
             }}

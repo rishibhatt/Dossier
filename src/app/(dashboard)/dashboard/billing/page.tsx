@@ -33,11 +33,11 @@ export default async function BillingPage({ searchParams }: PageProps) {
   const autoPlan = autoBuy ? PRODUCTS[autoBuy].plan : undefined
 
   return (
-    <div className="mx-auto max-w-5xl">
+    <div >
       <div className="mb-6">
         <OfferBar cta={false} />
       </div>
-      <h1 className="text-[clamp(1.75rem,4vw,2.5rem)] font-bold leading-[1.05] tracking-[-0.04em]" style={display}>
+      <h1 className="dash-title" style={display}>
         {messages.dashboard.nav.billing}
       </h1>
       <p className="mt-2 max-w-xl text-[var(--site-ink-2)]">
@@ -60,7 +60,7 @@ export default async function BillingPage({ searchParams }: PageProps) {
               aria-label={`${p.name} plan${current ? ", your current plan" : ""}`}
             >
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-lg font-bold tracking-[-0.02em]" style={display}>
+                <h2 className="dash-h2" style={display}>
                   {p.name}
                 </h2>
                 {current ? (
