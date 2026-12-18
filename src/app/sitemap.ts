@@ -13,7 +13,7 @@ import { createAdminSupabaseClient } from "@/lib/supabase/admin"
 export const revalidate = 3600
 
 /** Bump when the static pages change in a way worth recrawling. Real dates beat a fresh timestamp on every build. */
-const SITE_UPDATED = "2026-11-29"
+const SITE_UPDATED = "2026-12-18"
 
 type Entry = { path: string; priority: number; updated?: string }
 
@@ -43,6 +43,15 @@ function buildEntries(): Entry[] {
     { path: "/terms", priority: 0.3 },
     { path: "/refund-policy", priority: 0.3 },
     { path: ROUTES.signup, priority: 0.5 },
+    // Dossier Links, the link-in-bio product.
+    { path: LINKS_HOME, priority: 0.9, updated: "2026-12-18" },
+    { path: `${LINKS_HOME}/studio`, priority: 0.8, updated: "2026-12-18" },
+    ...RIVALS.map((r) => ({ path: `${LINKS_HOME}/vs/${r.slug}`, priority: 0.7, updated: "2026-12-18" })),
+    ...PROFESSIONS.map((p) => ({ path: `${LINKS_HOME}/for/${p.slug}`, priority: 0.7, updated: "2026-12-18" })),
+    { path: `${LINKS_HOME}/templates`, priority: 0.8, updated: "2026-12-18" },
+    { path: `${LINKS_HOME}/import/linktree`, priority: 0.7, updated: "2026-12-18" },
+    { path: `${LINKS_HOME}/qr-code`, priority: 0.7, updated: "2026-12-18" },
+    ...LINK_TEMPLATES.map((t) => ({ path: `${LINKS_HOME}/templates/${t.slug}`, priority: 0.6, updated: "2026-12-18" })),
 
   ]
 }

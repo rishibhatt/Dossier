@@ -1,6 +1,6 @@
 import { timingSafeEqual } from "node:crypto"
 
-import { runLifecycleEmails } from "@/lib/email/events"
+import { runLifecycleEmails, runNewsEmails } from "@/lib/email/events"
 
 export const runtime = "nodejs"
 export const maxDuration = 60
@@ -17,8 +17,10 @@ export async function GET(request: Request) {
 
   try {
     const result = await runLifecycleEmails()
-    console.log("[cron] lifecycle emails:", result)
-    return Response.json(result)
+    // After lifecycle mail, so a user picked today is skipped by the 3-day rule.
+    const news = await runNewsEmails().catch((e) => ({ error: String(e) }))
+    console.log("[cron] lifecycle emails:", result, "news:", news)
+    return Response.json({ ...result, news })
   } catch (e) {
     console.error("[cron] lifecycle emails failed:", e)
     return new Response("failed", { status: 500 })

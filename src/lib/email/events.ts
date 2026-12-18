@@ -137,6 +137,33 @@ export async function notifyPublished(userId: string): Promise<void> {
   }
 }
 
+/** One-time announcement. Change the kind to send a new one; email_log stops anyone getting the same one twice. */
+export const NEWS_KIND = "news:2026-12-new-looks"
+
+/**
+ * Drips the announcement to opted-in users, `perRun` a day, so a free Brevo plan is never flooded.
+ * Skips anyone mailed in the last 3 days, same rule as lifecycle emails. Stops by itself once everyone has it.
+ */
+export async function runNewsEmails(perRun = 20): Promise<{ left: number; sent: number }> {
+  const admin = createAdminSupabaseClient()
+  if (!admin || process.env.EMAIL_NEWS === "0") return { left: 0, sent: 0 }
+  const { data: users, error } = await admin.from("users").select("id, email, full_name, email_token").eq("email_product", true).eq("is_test", false).not("email", "is", null).order("created_at")
+  if (error || !users) throw new Error(error?.message ?? "no users")
+  const since = new Date(Date.now() - 3 * DAY_MS).toISOString()
+  const { data: logs } = await admin.from("email_log").select("user_id, kind, created_at").or(`kind.eq.${NEWS_KIND},created_at.gt."${since}"`)
+  const skip = new Set((logs ?? []).filter((l) => l.kind === NEWS_KIND || l.kind.startsWith("life:") || l.kind.startsWith("views:")).map((l) => l.user_id))
+  const due = users.filter((u) => !skip.has(u.id))
+  const doneBefore = new Set((logs ?? []).filter((l) => l.kind === NEWS_KIND).map((l) => l.user_id))
+  let sent = 0
+  for (const u of due.slice(0, perRun)) {
+    const unsubscribe = unsubscribeUrl(u.id, u.email_token)
+    const name = u.full_name?.split(" ")[0] || undefined
+    const mail = lifecycleEmail({ kind: NEWS_KIND, name, unsubscribe })
+    if (mail && (await sendOnce(admin, u.id, NEWS_KIND, u.email!, name, mail, unsubscribe))) sent++
+  }
+  return { left: users.filter((u) => !doneBefore.has(u.id)).length - sent, sent }
+}
+
 /** The daily job: sends what lifecycle_candidates picks. Returns counts for the cron log. */
 // 25 per run, 5 at a time, keeps the job well inside Netlify's function time limit. The rest go out on the next run.
 export async function runLifecycleEmails(limit = 25): Promise<{ picked: number; sent: number }> {
