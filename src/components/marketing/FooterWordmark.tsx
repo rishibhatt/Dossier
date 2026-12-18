@@ -3,12 +3,12 @@
 import { useEffect, useRef } from "react"
 
 import { gsap, MOTION_OK, ScrollTrigger, useGSAP } from "@/components/marketing/motion/gsap"
-import { DOTLESS_I, InkDot } from "@/components/marketing/primitives"
+import { DossierMark } from "@/components/marketing/primitives"
 
-const CHARS = ["D", "o", "s", "s", DOTLESS_I, "e", "r"] as const
+const CHARS = ["d", "o", "s", "s", "i", "e", "r"] as const
 
 /**
- * Oversized signature wordmark that ripples: the letters near the pointer (or finger) lift, lean and turn pink,
+ * Oversized wordmark (lane mark, then the letters) that ripples: the letters near the pointer (or finger) lift, lean and turn pink,
  * like a wave riding under it. A tap sends one ripple across; scrolling it into view plays one ripple left to right.
  * Decorative; the real name is in the header and the page title. Reduced motion shows it still.
  */
@@ -101,10 +101,12 @@ export function FooterWordmark() {
   return (
     <div ref={root} className="wm-foot" aria-hidden>
       <div className="wm-foot-row wordmark">
+        <span data-l className="wm-l wm-l-mark">
+          <DossierMark />
+        </span>
         {CHARS.map((c, i) => (
-          <span key={i} data-l className={c === DOTLESS_I ? "wm-l wm-i" : "wm-l"}>
+          <span key={i} data-l className="wm-l">
             {c}
-            {c === DOTLESS_I ? <InkDot /> : null}
           </span>
         ))}
       </div>

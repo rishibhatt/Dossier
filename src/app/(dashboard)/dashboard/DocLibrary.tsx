@@ -27,9 +27,9 @@ const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "n
  * Every resume and cover letter, built to stay usable at hundreds: tabs, search, sort and paging.
  * Delete asks first, hides the row at once and offers Undo; the request goes out only when Undo has passed.
  */
-export function DocLibrary({ resumes, letters, limits }: { resumes: LibraryRow[]; letters: LibraryRow[]; limits: Record<Kind, number | null> }) {
+export function DocLibrary({ resumes, letters, limits, start }: { resumes: LibraryRow[]; letters: LibraryRow[]; limits: Record<Kind, number | null>; start?: Kind }) {
   const router = useRouter()
-  const [kind, setKind] = useState<Kind>("resumes")
+  const [kind, setKind] = useState<Kind>(start ?? "resumes")
   const [query, setQuery] = useState("")
   const [sort, setSort] = useState<"recent" | "name">("recent")
   const [shown, setShown] = useState(PAGE)
@@ -87,20 +87,18 @@ export function DocLibrary({ resumes, letters, limits }: { resumes: LibraryRow[]
 
   return (
     <section aria-labelledby="lib-h" className="dash-lib">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="lib-h" className="dsh-stage-title">
-          Your documents
-        </h2>
-        <Link href={k.make} className="ws-quiet-btn" data-mi>
-          <MotionIcon name="plus" className="size-4" />
+      <h2 id="lib-h" className="sr-only">
+        {k.label}
+      </h2>
+      <div className="flex flex-wrap items-center gap-2">
+        <Link href={k.make} className="dsh-new" data-mi>
+          <MotionIcon name="plus" className="size-[1.125rem]" />
           New {k.one}
         </Link>
-      </div>
-
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        <div className="ws-tabs flex" role="tablist" aria-label="Document type">
+        {/* Inside a folder the folder already says which kind this is. */}
+        <div hidden={start !== undefined} className="ws-tabs grid w-full grid-cols-2 sm:flex sm:w-auto" role="tablist" aria-label="Document type">
           {(Object.keys(KINDS) as Kind[]).map((id) => (
-            <button key={id} type="button" role="tab" className="ws-tab px-4" aria-selected={kind === id} onClick={() => (setKind(id), setShown(PAGE), setQuery(""))}>
+            <button key={id} type="button" role="tab" className="ws-tab px-3 sm:px-4" aria-selected={kind === id} onClick={() => (setKind(id), setShown(PAGE), setQuery(""))}>
               <MotionIcon name={KINDS[id].icon} className="size-[1.125rem]" />
               {KINDS[id].label}
               <span className="dsh-n">{all[id].filter((r) => !gone.has(r.id)).length}</span>
@@ -126,7 +124,7 @@ export function DocLibrary({ resumes, letters, limits }: { resumes: LibraryRow[]
       </div>
 
       {rows.length ? (
-        <ul className="dash-lib-list" role="tabpanel">
+        <ul className="dash-lib-list" role={start ? undefined : "tabpanel"}>
           {rows.slice(0, shown).map((r) => (
             <li key={r.id} className="dash-lib-row">
               <Link href={`${k.edit}?id=${r.id}`} className="dash-lib-open" data-mi>

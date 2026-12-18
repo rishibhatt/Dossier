@@ -157,7 +157,7 @@ export default function ResumeLandingPage() {
                 </p>
               </div>
 
-              <p className="text-sm text-[var(--site-ink-2)]">
+              <p className="text-[0.9375rem] text-[var(--site-ink-2)]">
                 Your old resume is read on your device, never uploaded.{" "}
                 <Link href={ROUTES.resumeNew} className="site-link-mark font-medium text-[var(--site-ink)]">
                   Or start from a sample
@@ -181,23 +181,27 @@ export default function ResumeLandingPage() {
             </p>
           </div>
 
-          <ul className="mt-12 border-t border-[var(--site-rule)]">
+          <ul className="mt-12 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {SITUATIONS.map(([situation, slug]) => {
               const t = entries.find((x) => x.slug === slug)
               if (!t) return null
+              const th = getThumb(t.templateId, t.sample, "a4")
               return (
-                <li key={slug} className="border-b border-[var(--site-rule)]">
+                <li key={slug} className="min-w-0">
                   <Link
                     href={`${ROUTES.resumeTemplates}/${t.slug}`}
-                    className="group grid min-h-16 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-1 py-4 sm:grid-cols-[minmax(0,1fr)_14rem_auto]"
+                    className="rs-pick group flex h-full min-h-24 items-center gap-4 rounded-[1.25rem] bg-white p-3 pr-5"
                   >
-                    <span className="text-[1.0625rem] font-semibold leading-snug group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4">
-                      {situation}
+                    <span className="rs-pick-page relative h-[4.75rem] w-14 shrink-0 overflow-hidden rounded-lg bg-white" aria-hidden>
+                      {th ? <img src={th.src} alt="" loading="lazy" decoding="async" className="block w-full" /> : null}
                     </span>
-                    <span className="sp-data col-start-1 row-start-2 sm:col-start-2 sm:row-start-1">
-                      {t.engine.no} {t.engine.name} · {t.engine.layout.toLowerCase()}
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[1.0625rem] font-semibold leading-snug">{situation}</span>
+                      <span className="mt-1 block text-[0.9375rem] text-[var(--site-ink-2)]">
+                        {t.engine.name} · {t.engine.layout.toLowerCase()}
+                      </span>
                     </span>
-                    <ArrowRight className="size-4 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 sm:col-start-3" aria-hidden />
+                    <ArrowRight className="size-5 shrink-0 transition-transform duration-300 group-hover:translate-x-1" aria-hidden />
                   </Link>
                 </li>
               )
@@ -237,7 +241,7 @@ export default function ResumeLandingPage() {
             <div className="min-w-0 overflow-x-auto lg:col-span-8">
               <table className="rs-table">
                 <caption className="sp-data pb-3 text-left">
-                  R-001 Ledger · A4 · read {PARSE_SAMPLE.testedAt} with {PARSE_SAMPLE.extractor} · {parseFound}/{PARSE_SAMPLE.fields.length} fields found
+                  Ledger · A4 · read {PARSE_SAMPLE.testedAt} with {PARSE_SAMPLE.extractor} · {parseFound}/{PARSE_SAMPLE.fields.length} fields found
                 </caption>
                 <thead>
                   <tr>
@@ -257,12 +261,12 @@ export default function ResumeLandingPage() {
                       <td className="rs-num !whitespace-normal">{f.value}</td>
                       <td className="!pr-0 text-right">
                         {f.found ? (
-                          <span className="rs-ok inline-flex items-center gap-1 text-sm">
+                          <span className="rs-ok inline-flex items-center gap-1 text-[0.9375rem]">
                             <Check className="size-3.5" aria-hidden />
                             <span className="max-sm:sr-only">Yes</span>
                           </span>
                         ) : (
-                          <span className="text-sm text-[var(--site-danger)]">No</span>
+                          <span className="text-[0.9375rem] text-[var(--site-danger)]">No</span>
                         )}
                       </td>
                     </tr>
@@ -271,7 +275,7 @@ export default function ResumeLandingPage() {
                     <th scope="row">PDF title</th>
                     <td className="rs-num !whitespace-normal">{PARSE_SAMPLE.pdfTitle}</td>
                     <td className="!pr-0 text-right">
-                      <span className="rs-ok inline-flex items-center gap-1 text-sm">
+                      <span className="rs-ok inline-flex items-center gap-1 text-[0.9375rem]">
                         <Check className="size-3.5" aria-hidden />
                         <span className="max-sm:sr-only">Set</span>
                       </span>
@@ -358,14 +362,17 @@ export default function ResumeLandingPage() {
             </div>
           </div>
 
-          <ol className="mt-12 grid border-y border-[var(--site-rule)] sm:grid-cols-3">
+          <ol className="mt-12 grid gap-3 sm:grid-cols-3">
             {[
               ["Download your PDF", "Free with a free account. The file is yours to send anywhere."],
               ["Press “Turn it into a website”", "The editor hands the PDF straight to the website builder. Nothing to upload again."],
               ["Pick a look and publish", "Shuffle through the looks, then publish at a Dossier link you can put on the resume itself."],
             ].map(([k, v], i) => (
-              <li key={k} className={`p-6 sm:p-8 ${i > 0 ? "border-t border-[var(--site-rule-strong)] sm:border-l sm:border-t-0" : ""}`}>
-                <p className="site-h3 mt-3 !text-[1.25rem]">{k}</p>
+              <li key={k} className="rounded-3xl bg-[var(--site-paper-deep)] p-6 sm:p-8">
+                <span className="grid size-10 place-items-center rounded-full bg-[var(--site-ink)] font-semibold text-white" aria-hidden>
+                  {i + 1}
+                </span>
+                <p className="site-h3 mt-5 !text-[1.25rem]">{k}</p>
                 <p className="site-body mt-2">{v}</p>
               </li>
             ))}
@@ -399,8 +406,8 @@ export default function ResumeLandingPage() {
               Paid plans are for the portfolio site. If you already have one, it covers more resumes too.
             </p>
           </div>
-          <div className="mt-12 grid grid-cols-1 border-y border-[var(--site-rule)] lg:grid-cols-2">
-            <div className="bg-[var(--site-ink)] p-6 text-[var(--site-paper)] sm:p-8">
+          <div className="mt-12 grid grid-cols-1 gap-3 lg:grid-cols-2">
+            <div className="rounded-3xl bg-[var(--site-ink)] p-6 text-[var(--site-paper)] sm:p-8">
               <div className="flex items-baseline justify-between gap-3">
                 <h3 className="site-h3">Free</h3>
                 <span className="sp-data !text-white/70">No card</span>
@@ -418,7 +425,7 @@ export default function ResumeLandingPage() {
                 Pick a template
               </SiteButton>
             </div>
-            <div className="border-t border-[var(--site-rule-strong)] p-6 sm:p-8 lg:border-l lg:border-t-0">
+            <div className="rounded-3xl bg-[var(--site-paper-deep)] p-6 sm:p-8">
               <div className="flex items-baseline justify-between gap-3">
                 <h3 className="site-h3">Starter or Pro</h3>
                 <span className="sp-data">Portfolio plans</span>

@@ -39,11 +39,23 @@ function Hero() {
 
   const wear = (look: Look, x: string, y: string) => setOn((s) => (s.look.id === look.id ? s : { look, from: s.look, x, y }))
 
-  // One change by itself, so people see that the page can change. After that it waits for them.
+  // The page tries on the first ten looks by itself while it is on screen, until someone taps one.
   useEffect(() => {
     if (!matchMedia(MOTION_OK).matches) return
-    const t = window.setTimeout(() => !touched.current && wear(LOOKS[1], "72%", "60%"), 2600)
-    return () => window.clearTimeout(t)
+    let seen = true
+    const io = new IntersectionObserver(([e]) => (seen = !!e?.isIntersecting))
+    if (root.current) io.observe(root.current)
+    const t = window.setInterval(() => {
+      if (touched.current || !seen || document.hidden) return
+      setOn((s) => {
+        const i = LOOKS.findIndex((l) => l.id === s.look.id)
+        return { look: LOOKS[(i + 1) % 10]!, from: s.look, x: "72%", y: "60%" }
+      })
+    }, 3800)
+    return () => {
+      window.clearInterval(t)
+      io.disconnect()
+    }
   }, [])
 
   // The header sits on this section, so the shell wears the same two colours.
@@ -221,7 +233,7 @@ function Looks() {
 
 /** Colour schemes and faces as the studio's Design panel offers them; Shuffle picks a new pair, like the real one. */
 const SCHEMES = [
-  { label: "Paper", bg: "#f5f1e8", ink: "#1b1a17", dot: "#c2410c" },
+  { label: "Paper", bg: "#ffffff", ink: "#0b0b0c", dot: "#2148d9" },
   { label: "Sun", bg: "#ffd84a", ink: "#1a1303", dot: "#1a1303" },
   { label: "Cobalt", bg: "#2148d9", ink: "#ffffff", dot: "#ffd84a" },
   { label: "Night", bg: "#17181b", ink: "#ffffff", dot: "#ffb7da" },
@@ -240,6 +252,76 @@ const TOOLS = [
 function ThumbStudio() {
   const [s, setS] = useState(START)
   const set = (patch: Partial<typeof START>) => setS((v) => ({ ...v, ...patch }))
+  const phone = useRef<HTMLDivElement>(null)
+  const [finger, setFinger] = useState<{ x: number; y: number; down: boolean } | null>(null)
+  const [demo, setDemo] = useState(true)
+
+  // A finger shows what the panel does while it is in view; the first real touch hands it over for good.
+  useEffect(() => {
+    const el = phone.current
+    if (!el || !demo || !matchMedia(MOTION_OK).matches) return
+    let live = true
+    let seen = false
+    const io = new IntersectionObserver(([e]) => (seen = !!e?.isIntersecting), { threshold: 0.5 })
+    io.observe(el)
+    const sleep = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms))
+    const at = (q: string, fx = 0.5) => {
+      const b = el.getBoundingClientRect()
+      const r = el.querySelector(q)!.getBoundingClientRect()
+      return { x: r.left - b.left + r.width * fx, y: r.top - b.top + r.height / 2 }
+    }
+    const tap = async (q: string) => {
+      setFinger({ ...at(q), down: false })
+      await sleep(650)
+      setFinger((f) => f && { ...f, down: true })
+      await sleep(160)
+      setFinger((f) => f && { ...f, down: false })
+    }
+    const slide = async (q: string, key: "headline" | "corners", from: number, to: number, min: number, max: number) => {
+      const fx = (v: number) => 0.06 + ((v - min) / (max - min)) * 0.88
+      setFinger({ ...at(q, fx(from)), down: false })
+      await sleep(650)
+      setFinger((f) => f && { ...f, down: true })
+      for (let i = 1; i <= 12 && live; i++) {
+        const v = Math.round((from + ((to - from) * i) / 12) / (key === "headline" ? 5 : 2)) * (key === "headline" ? 5 : 2)
+        setS((x) => ({ ...x, [key]: v }))
+        setFinger({ ...at(q, fx(v)), down: true })
+        await sleep(55)
+      }
+      setFinger((f) => f && { ...f, down: false })
+    }
+    ;(async () => {
+      while (live) {
+        if (!seen || document.hidden) {
+          await sleep(400)
+          continue
+        }
+        await sleep(700)
+        for (const step of [
+          () => tap('[aria-label="Cobalt"]').then(() => set({ scheme: 2 })),
+          () => slide('[data-demo="headline"]', "headline", 100, 130, 60, 130),
+          () => slide('[data-demo="corners"]', "corners", 18, 0, 0, 40),
+          () => tap('[data-demo="shuffle"]').then(() => set({ scheme: 4, face: 1 })),
+          () => tap('[data-demo="reset"]').then(() => setS(START)),
+        ]) {
+          if (!live) return
+          await step()
+          await sleep(900)
+        }
+        setFinger(null)
+        await sleep(1600)
+      }
+    })()
+    return () => {
+      live = false
+      io.disconnect()
+    }
+  }, [demo])
+  const takeOver = () => {
+    if (!demo) return
+    setDemo(false)
+    setFinger(null)
+  }
   const scheme = SCHEMES[s.scheme]!
   const changed = JSON.stringify(s) !== JSON.stringify(START)
   const shuffle = () => {
@@ -250,9 +332,9 @@ function ThumbStudio() {
     <section className="hm-sec site-wrap hm-edit" aria-labelledby="edit-t">
       <div>
         <h2 id="edit-t">Edit it with your thumb</h2>
-        <p className="hm-lead">This is the studio&rsquo;s Design panel, working. The page changes as you drag, and Reset puts everything back.</p>
+        <p className="hm-lead">This is the studio&rsquo;s Design panel, working. Watch it, or tap anything to take over. Reset puts everything back.</p>
       </div>
-      <div className="hm-phone hm-studio">
+      <div ref={phone} className="hm-phone hm-studio" onPointerDownCapture={takeOver} onKeyDownCapture={takeOver}>
         <div className="hm-canvas" style={{ background: scheme.bg, color: scheme.ink, fontFamily: FACES[s.face] }}>
           <p className="hm-canvas-name" style={{ fontSize: `${(46 * s.headline) / 100}px` }}>
             Kai Tanaka
@@ -267,13 +349,13 @@ function ThumbStudio() {
         <div className="hm-sheet">
           <div className="hm-sheet-top">
             <b>Design</b>
-            <button type="button" disabled={!changed} onClick={() => (tick(), setS(START))}>
+            <button type="button" data-demo="reset" disabled={!changed} onClick={() => (tick(), setS(START))}>
               <RotateCcw aria-hidden /> Reset
             </button>
           </div>
           <div className="hm-sheet-row">
             <span>Look</span>
-            <button type="button" className="site-btn site-btn-ghost site-btn-sm" onClick={shuffle} data-mi>
+            <button type="button" data-demo="shuffle" className="site-btn site-btn-ghost site-btn-sm" onClick={shuffle} data-mi>
               <MotionIcon name="sliders" className="size-4" />
               <span className="site-btn-label">Shuffle</span>
             </button>
@@ -290,13 +372,13 @@ function ThumbStudio() {
             <span>
               Headline <output>{s.headline}%</output>
             </span>
-            <input type="range" min={60} max={130} step={5} value={s.headline} onChange={(e) => set({ headline: +e.target.value })} />
+            <input data-demo="headline" type="range" min={60} max={130} step={5} value={s.headline} onChange={(e) => set({ headline: +e.target.value })} />
           </label>
           <label>
             <span>
               Corners <output>{s.corners ? `${s.corners}px` : "Square"}</output>
             </span>
-            <input type="range" min={0} max={40} step={2} value={s.corners} onChange={(e) => set({ corners: +e.target.value })} />
+            <input data-demo="corners" type="range" min={0} max={40} step={2} value={s.corners} onChange={(e) => set({ corners: +e.target.value })} />
           </label>
         </div>
         <div className="hm-actionbar" aria-hidden>
@@ -311,6 +393,7 @@ function ThumbStudio() {
             Publish
           </span>
         </div>
+        {finger ? <i className="hm-finger" data-down={finger.down || undefined} style={{ translate: `${finger.x}px ${finger.y}px` }} aria-hidden /> : null}
       </div>
     </section>
   )
@@ -326,15 +409,38 @@ function Kit() {
       <h2 id="kit-t">It comes with the rest of it</h2>
       <div className="hm-kit">
         <div className="hm-tile hm-tile-pdf" data-mi data-play-in>
-          <div>
-            <MotionIcon name="download" />
-            <h3>The PDF as well</h3>
-            <p>Build your resume here and download it free, with no watermark. The same details fill your site.</p>
-            <SiteButton href={ROUTES.resumeNew} arrow>
-              Build my resume
-            </SiteButton>
+          <Image src="/resume-templates/r001-ledger/meera-a4-p1-600.webp" alt="Sample resume PDF for Meera Iyer" width={600} height={849} sizes="200px" />
+          <MotionIcon name="download" />
+          <h3>The PDF as well</h3>
+          <p>Download your resume free, with no watermark. The same details fill your site.</p>
+          <SiteButton href={ROUTES.resumeNew} arrow size="sm" className="mt-5">
+            Build my resume
+          </SiteButton>
+        </div>
+
+        <div className="hm-tile" style={{ "--t": "#ffb7da", "--ti": "#2a0716" } as React.CSSProperties} data-mi data-play-in>
+          <div className="hm-letter" aria-hidden>
+            <span>Dear hiring team,</span>
+            <i />
+            <i />
+            <i />
           </div>
-          <Image src="/resume-templates/r001-ledger/meera-a4-p1-1200.webp" alt="Sample resume PDF for Meera Iyer" width={1200} height={1697} sizes="(min-width: 1024px) 420px, 60vw" />
+          <MotionIcon name="mail" />
+          <h3>A cover letter to match</h3>
+          <p>Written from your resume for the job you paste in.</p>
+          <SiteButton href={ROUTES.coverLetterNew} arrow size="sm" variant="paper" className="mt-5">
+            Write one
+          </SiteButton>
+        </div>
+
+        <div className="hm-tile" style={{ "--t": "#14432f", "--ti": "#fff" } as React.CSSProperties} data-mi data-play-in>
+          <div className="hm-link hm-kit-link" aria-hidden>
+            <Link2 />
+            <span>dossier-cv.com/p/meera</span>
+          </div>
+          <MotionIcon name="link" />
+          <h3>Your own short link</h3>
+          <p>Pick the name at the end. Put it on your resume, LinkedIn and email.</p>
         </div>
 
         <div className="hm-tile" style={{ "--t": "#c3cde0" } as React.CSSProperties} data-mi data-play-in>

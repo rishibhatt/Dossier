@@ -348,7 +348,7 @@ export function ResumeEditor() {
             )}
           </div>
         </div>
-        <PreviewStage state={preview} paperLabel={paper === "a4" ? "A4" : "US Letter"} templateLabel={template ? `${template.no} ${template.name}` : ""} />
+        <PreviewStage state={preview} paperLabel={paper === "a4" ? "A4" : "US Letter"} templateLabel={template ? template.name : ""} />
       </div>
 
       {peekUrl && tab === "content" ? (

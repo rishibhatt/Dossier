@@ -1,12 +1,11 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { X } from "lucide-react"
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, X } from "lucide-react"
 
 import { LOOKS } from "@/components/marketing/looks"
 import { LookShot } from "@/components/marketing/LookShot"
 import { MotionIcon } from "@/components/marketing/MotionIcon"
-import { BtnArrow } from "@/components/marketing/primitives"
 import { ProblemNote } from "@/features/dossier/components/UploadZone"
 import { checkPdfReadable, formatFileSize, problemFromRejection, type ResumeFileProblem } from "@/features/dossier/lib/resumeFile"
 import { PDF_UPLOAD_MAX_BYTES } from "@/lib/constants/upload"
@@ -18,13 +17,15 @@ type PortfolioStyleConfigureCardProps = {
   onGenerate: (ctx: PortfolioGenerationContext, options: { auto: boolean }) => void
   onPickDifferent: () => void
   onReplaceFile: (file: File) => void
+  /** Back to the upload step; the file is kept. */
+  onBack: () => void
   busy: boolean
 }
 
 /** Three different looks side by side: what "let Dossier choose" means. */
 const FAN = ["sugar-rush", "true-north", "paper-trail"] as const
 
-export function PortfolioStyleConfigureCard({ file, onGenerate, onPickDifferent, onReplaceFile, busy }: PortfolioStyleConfigureCardProps) {
+export function PortfolioStyleConfigureCard({ file, onGenerate, onPickDifferent, onReplaceFile, onBack, busy }: PortfolioStyleConfigureCardProps) {
   const grid = useRef<HTMLDivElement>(null)
   // A look tapped on the home, looks or gallery page arrives as ?look=<id>.
   const [id, setId] = useState<string | null>(() => LOOKS.find((l) => l.id === new URLSearchParams(window.location.search).get("look"))?.id ?? null)
@@ -108,6 +109,7 @@ export function PortfolioStyleConfigureCard({ file, onGenerate, onPickDifferent,
       </section>
       {problem ? <ProblemNote problem={problem} /> : null}
 
+      <div className="bf-chips-row">
       <div ref={grid} role="radiogroup" aria-label="Look" className="bf-chips">
         <button type="button" role="radio" aria-checked={!look} disabled={busy} onClick={() => pick(null)} className="bf-chip" data-mi>
           <span className="bf-chip-dots" aria-hidden>
@@ -127,12 +129,41 @@ export function PortfolioStyleConfigureCard({ file, onGenerate, onPickDifferent,
         ))}
       </div>
 
+        <button type="button" className="bf-chips-nav" aria-label="Earlier looks" onClick={() => grid.current?.scrollBy({ left: -grid.current.clientWidth * 0.8, behavior: "smooth" })}>
+          <ChevronLeft className="size-5" aria-hidden />
+        </button>
+        <button type="button" className="bf-chips-nav" aria-label="More looks" onClick={() => grid.current?.scrollBy({ left: grid.current.clientWidth * 0.8, behavior: "smooth" })}>
+          <ChevronRight className="size-5" aria-hidden />
+        </button>
+      </div>
+
       <div className="bf-go">
-        <p className="max-sm:hidden text-[var(--site-ink-2)]">Your words, this look. Switch any time in the editor.</p>
+        <button type="button" className="bf-go-back" onClick={onBack} disabled={busy}>
+          <ArrowLeft aria-hidden />
+          <span className="max-sm:sr-only">Back</span>
+        </button>
+        <p className="bf-go-pick">
+          {look ? (
+            <span className="bf-chip-swatch" style={{ background: look.stage }} aria-hidden>
+              <LookShot id={look.id} device="phone" sizes="44px" />
+            </span>
+          ) : (
+            <span className="bf-chip-dots" aria-hidden>
+              <i />
+              <i />
+              <i />
+            </span>
+          )}
+          <span className="min-w-0">
+            <b>{look ? look.name : "Dossier picks"}</b>
+            <span>Switch any time in the editor</span>
+          </span>
+        </p>
         <button
           type="button"
           disabled={busy}
-          className="site-btn site-btn-primary site-btn-lg w-full sm:ml-auto sm:w-auto sm:min-w-64"
+          aria-label="Build my site"
+          className="bf-build"
           onClick={() =>
             onGenerate(
               {
@@ -145,8 +176,13 @@ export function PortfolioStyleConfigureCard({ file, onGenerate, onPickDifferent,
             )
           }
         >
-          <span className="site-btn-label">{look ? `Build it in ${look.name}` : "Build my site"}</span>
-          <BtnArrow />
+          {/* Letter swap on hover (after Fancy Components): the label rolls up and a copy rolls in under it. */}
+          <span className="bf-build-label" data-text="Build my site">
+            <span>Build my site</span>
+          </span>
+          <span className="bf-build-arrow" aria-hidden>
+            <ArrowRight />
+          </span>
         </button>
       </div>
     </div>

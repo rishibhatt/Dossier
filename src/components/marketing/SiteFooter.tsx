@@ -1,12 +1,11 @@
 "use client"
 
-import { useEffect, useRef } from "react"
 import Link from "next/link"
-import { ArrowUp, ArrowUpRight } from "lucide-react"
+import { ArrowUpRight } from "lucide-react"
 
 import { BuilderAvatar } from "@/components/marketing/BuilderAvatar"
 import { FooterWordmark } from "@/components/marketing/FooterWordmark"
-import { MotionIcon, type MotionIconName } from "@/components/marketing/MotionIcon"
+import { MotionIcon } from "@/components/marketing/MotionIcon"
 import { ROUTES } from "@/lib/constants/routes"
 
 const BUILDER = {
@@ -70,66 +69,11 @@ const LEGAL = [
   { label: "Refunds", href: "/refund-policy" },
 ]
 
-const START: { label: string; href: string; icon: MotionIconName; c: string; ci: string }[] = [
-  { label: "Turn my resume into a site", href: ROUTES.build, icon: "upload", c: "#ffb7da", ci: "#2a0716" },
-  { label: "Build a resume PDF", href: ROUTES.resumeNew, icon: "file", c: "#ffd84a", ci: "#1a1303" },
-  { label: "Scan my resume", href: `${ROUTES.tools}/ats-checker`, icon: "scan", c: "#c3cde0", ci: "#10141c" },
-]
-
-/** Back to the top: a round button whose ring fills as the page is read; the arrow flies out and back in on hover. */
-function BackToTop() {
-  const ring = useRef<HTMLButtonElement>(null)
-  useEffect(() => {
-    const el = ring.current
-    if (!el) return
-    let raf = 0
-    const read = () => {
-      raf = 0
-      const max = document.documentElement.scrollHeight - innerHeight
-      el.style.setProperty("--p", String(max > 0 ? Math.min(1, scrollY / max) : 1))
-    }
-    const onScroll = () => (raf ||= requestAnimationFrame(read))
-    read()
-    addEventListener("scroll", onScroll, { passive: true })
-    return () => (removeEventListener("scroll", onScroll), cancelAnimationFrame(raf))
-  }, [])
-  return (
-    <button
-      ref={ring}
-      type="button"
-      className="site-top"
-      aria-label="Back to top"
-      onClick={() => window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}
-    >
-      <svg viewBox="0 0 100 100" aria-hidden focusable="false">
-        <circle cx="50" cy="50" r="47" pathLength={1} />
-        <circle cx="50" cy="50" r="47" pathLength={1} />
-      </svg>
-      <span className="site-top-arrows" aria-hidden>
-        <ArrowUp />
-        <ArrowUp />
-      </span>
-    </button>
-  )
-}
-
 /** Account links follow the session: signed-in visitors get Dashboard instead of Create account and Log in. */
 export function SiteFooter({ signedIn = false }: { signedIn?: boolean }) {
   return (
     <footer className="site-foot">
-      <div className="site-wrap site-foot-grid">
-        <ul className="grid content-start gap-2 md:grid-cols-3 lg:grid-cols-1">
-          {START.map((s) => (
-            <li key={s.href}>
-              <Link href={s.href} className="site-foot-big" style={{ "--c": s.c, "--ci": s.ci } as React.CSSProperties}>
-                <MotionIcon name={s.icon} />
-                {s.label}
-                <MotionIcon name="arrow" />
-              </Link>
-            </li>
-          ))}
-        </ul>
-
+      <div className="site-wrap">
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
           {COLUMNS.map((col) => (
             <nav key={col.title} aria-label={col.title}>
@@ -153,7 +97,6 @@ export function SiteFooter({ signedIn = false }: { signedIn?: boolean }) {
 
       <div className="site-wrap site-foot-sign">
         <FooterWordmark />
-        <BackToTop />
       </div>
       <div className="site-wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-2 pb-6 text-[0.9375rem] text-[#b9b9c0]">
         <ul className="flex flex-wrap gap-x-5">

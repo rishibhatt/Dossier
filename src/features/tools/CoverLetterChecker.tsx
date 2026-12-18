@@ -99,13 +99,13 @@ export function CoverLetterChecker() {
           <div className="reveal-in">
             <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--site-rule)] pb-4">
               <p>
-                <span className="block text-sm text-[var(--site-ink-2)]">Letter score</span>
+                <span className="block text-[0.9375rem] text-[var(--site-ink-2)]">Letter score</span>
                 <span className="text-[4.5rem] font-bold leading-none tracking-[-0.04em]" style={{ fontFamily: "var(--site-display)" }}>
                   {report.score}
                 </span>
                 <span className="sp-data ml-1">/ 100</span>
               </p>
-              <p className="max-w-[20rem] text-sm text-[var(--site-ink-2)] sm:text-right">
+              <p className="max-w-[20rem] text-[0.9375rem] text-[var(--site-ink-2)] sm:text-right">
                 {report.keywords
                   ? `${foundKw} of ${report.keywords.length} key words from the job post appear in your letter.`
                   : jdShort
@@ -117,7 +117,7 @@ export function CoverLetterChecker() {
             <ul className="mt-5 grid gap-3 sm:grid-cols-2">
               {report.parts.map((p) => (
                 <li key={p.label}>
-                  <div className="flex justify-between text-sm">
+                  <div className="flex justify-between text-[0.9375rem]">
                     <span>{p.label}</span>
                     <span className="sp-no">{p.score}</span>
                   </div>
@@ -138,7 +138,7 @@ export function CoverLetterChecker() {
                     <li
                       key={k.term}
                       className={cn(
-                        "inline-flex items-center gap-1.5 border px-2.5 py-1 text-sm",
+                        "inline-flex items-center gap-1.5 border px-2.5 py-1 text-[0.9375rem]",
                         k.found ? "border-[var(--site-rule-strong)] bg-[var(--site-sheet)]" : "border-dashed border-[var(--site-danger)] text-[var(--site-danger)]"
                       )}
                     >
@@ -186,7 +186,7 @@ export function CoverLetterChecker() {
                       <Link
                         href={MAKER_HREF}
                         onClick={() => handOff(ran?.letter ?? letter)}
-                        className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-[var(--site-accent-ink)] underline-offset-4 hover:underline"
+                        className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-[0.9375rem] font-semibold text-[var(--site-accent-ink)] underline-offset-4 hover:underline"
                       >
                         Open it in the cover letter maker <ArrowRight className="size-3.5" aria-hidden />
                       </Link>
@@ -207,7 +207,7 @@ export function CoverLetterChecker() {
                 <span className="site-btn-label">Open in the cover letter maker</span>
                 <ArrowRight className="size-4" aria-hidden />
               </Link>
-              <p className="mt-4 text-sm">
+              <p className="mt-4 text-[0.9375rem]">
                 <Link href="/tools/ats-checker" className="font-semibold text-[var(--site-accent-ink)] underline-offset-4 hover:underline">
                   Check the resume too
                 </Link>

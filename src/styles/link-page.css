@@ -9,6 +9,17 @@
   initial-value: 0deg;
 }
 
+@property --lp-ax {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 20%;
+}
+@property --lp-bx {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 85%;
+}
+
 @layer components {
   .lp {
     --lp-fill: var(--lp-btn);
@@ -379,6 +390,182 @@
   .lp[data-theme="cobalt"] .lp-initials {
     background: var(--lp-btn);
     color: var(--lp-btn-ink);
+  }
+
+  /* Badge: an ID card on a lanyard. The card is the page; a red band with a slot, a square photo, a barcode. */
+  .lp[data-theme="badge"] .lp-col {
+    max-width: 27rem;
+    padding-bottom: 5rem;
+  }
+  .lp[data-theme="badge"] .lp-card {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    margin-top: 1.75rem;
+    padding: 0 clamp(1.25rem, 6cqi, 1.75rem) 4.25rem;
+    border-radius: 1.5rem;
+    background: #fff;
+    box-shadow:
+      0 1px 0 rgba(20, 20, 24, 0.06),
+      0 30px 60px -30px rgba(20, 20, 24, 0.45);
+  }
+  /* The band with the lanyard slot punched in it. */
+  .lp[data-theme="badge"] .lp-card::before {
+    content: "";
+    display: block;
+    height: 3.25rem;
+    margin-inline: calc(-1 * clamp(1.25rem, 6cqi, 1.75rem));
+    background:
+      radial-gradient(closest-side, var(--lp-bg) 98%, transparent) 50% 45% / 3.5rem 0.75rem no-repeat,
+      var(--lp-accent);
+  }
+  /* The barcode along the foot of the card. */
+  .lp[data-theme="badge"] .lp-card::after {
+    content: "";
+    position: absolute;
+    inset: auto clamp(1.25rem, 6cqi, 1.75rem) 1.25rem;
+    height: 1.75rem;
+    background: repeating-linear-gradient(90deg, var(--lp-ink) 0 2px, transparent 2px 4px, var(--lp-ink) 4px 5px, transparent 5px 8px, var(--lp-ink) 8px 11px, transparent 11px 13px);
+    opacity: 0.85;
+  }
+  .lp[data-theme="badge"] .lp-id {
+    margin-top: 1.5rem;
+  }
+  .lp[data-theme="badge"] .lp-photo {
+    width: 6.5rem;
+    height: 7.5rem;
+    border-radius: 0.875rem;
+  }
+  .lp[data-theme="badge"] .lp-name {
+    font-size: clamp(2.25rem, 11cqi, 3rem);
+    font-weight: 800;
+  }
+  .lp[data-theme="badge"] .lp-t {
+    font-family: var(--font-lk), system-ui, sans-serif;
+    font-weight: 650;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* A holographic sheen crosses the card now and then, like a laminate catching light. */
+    .lp[data-theme="badge"] .lp-id::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: linear-gradient(105deg, transparent 38%, rgba(255, 183, 218, 0.28) 46%, rgba(33, 72, 217, 0.16) 52%, transparent 60%) -100% 0 / 220% 100% no-repeat;
+      animation: lp-sheen 7s var(--lp-ease) 1.6s infinite;
+    }
+  }
+  @keyframes lp-sheen {
+    0%,
+    55% {
+      background-position: 120% 0;
+    }
+    100% {
+      background-position: -120% 0;
+    }
+  }
+
+  /* Carpet: a madder field inside a woven zigzag border, an octagon medallion, square-cornered buttons like tiles. */
+  .lp[data-theme="carpet"] {
+    --lp-weave: repeating-linear-gradient(45deg, var(--lp-accent) 0 5px, #1c2a5c 5px 10px, var(--lp-ink) 10px 15px, var(--lp-bg) 15px 20px);
+  }
+  .lp[data-theme="carpet"]::before {
+    content: "";
+    position: absolute;
+    inset: 0.625rem;
+    pointer-events: none;
+    border: 0.75rem solid transparent;
+    border-image: var(--lp-weave) 12;
+    outline: 1px solid color-mix(in srgb, var(--lp-accent) 60%, transparent);
+    outline-offset: -1.125rem;
+  }
+  .lp[data-theme="carpet"] .lp-col {
+    padding-inline: clamp(2rem, 9cqi, 2.75rem);
+    padding-top: 1.5rem;
+  }
+  .lp[data-theme="carpet"] .lp-photo {
+    clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+    border-radius: 0;
+  }
+  .lp[data-theme="carpet"] .lp-initials {
+    background: var(--lp-accent);
+    color: var(--lp-btn-ink);
+  }
+  .lp[data-theme="carpet"] .lp-btn {
+    border-radius: 0.375rem;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lp-accent) 70%, transparent);
+  }
+  .lp[data-theme="carpet"] .lp-links::before {
+    content: "";
+    display: block;
+    height: 0.5rem;
+    margin: 0.25rem auto 0.75rem;
+    width: 60%;
+    background: radial-gradient(circle, var(--lp-accent) 0 2px, transparent 2.5px) 0 50% / 0.75rem 100% repeat-x;
+  }
+
+  /* Jaipur: an indigo block print. A buti lattice on the ground, an arched jharokha frame on the photo. */
+  .lp[data-theme="jaipur"] {
+    background:
+      radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--lp-accent) 34%, transparent) 0 2px, transparent 2.5px) 0 0 / 1.5rem 1.5rem,
+      radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--lp-ink) 14%, transparent) 0 1.5px, transparent 2px) 0.75rem 0.75rem / 1.5rem 1.5rem,
+      var(--lp-bg);
+  }
+  .lp[data-theme="jaipur"] .lp-photo {
+    width: 6.5rem;
+    height: 8rem;
+    border-radius: 999px 999px 0.5rem 0.5rem;
+    outline: 2px solid var(--lp-accent);
+    outline-offset: 5px;
+  }
+  .lp[data-theme="jaipur"] .lp-initials {
+    background: var(--lp-accent);
+    color: var(--lp-btn-ink);
+  }
+  .lp[data-theme="jaipur"] .lp-name {
+    margin-top: 1.75rem;
+  }
+  .lp[data-theme="jaipur"] .lp-btn {
+    outline: 1px solid color-mix(in srgb, var(--lp-accent) 70%, transparent);
+    outline-offset: 3px;
+  }
+  .lp[data-theme="jaipur"] .lp-links::before {
+    content: "";
+    display: block;
+    height: 0.75rem;
+    margin-bottom: 0.875rem;
+    background:
+      linear-gradient(45deg, transparent 42%, var(--lp-accent) 43% 57%, transparent 58%) 0 0 / 0.75rem 0.75rem repeat-x,
+      linear-gradient(-45deg, transparent 42%, var(--lp-accent) 43% 57%, transparent 58%) 0 0 / 0.75rem 0.75rem repeat-x;
+    opacity: 0.8;
+  }
+
+  /* Nova: night, with a slow aurora of red and cobalt behind glass buttons. */
+  .lp[data-theme="nova"] {
+    background:
+      radial-gradient(60% 45% at var(--lp-ax, 20%) 8%, rgba(232, 52, 74, 0.55), transparent 70%),
+      radial-gradient(55% 40% at var(--lp-bx, 85%) 22%, rgba(33, 72, 217, 0.5), transparent 70%),
+      var(--lp-bg);
+  }
+  .lp[data-theme="nova"] .lp-btn {
+    background: rgba(255, 255, 255, 0.07);
+    backdrop-filter: blur(12px);
+  }
+  .lp[data-theme="nova"] .lp-initials {
+    background: linear-gradient(135deg, #e8344a, #2148d9);
+    color: #fff;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .lp[data-theme="nova"] {
+      animation: lp-aurora 14s ease-in-out infinite alternate;
+    }
+  }
+  @keyframes lp-aurora {
+    to {
+      --lp-ax: 75%;
+      --lp-bx: 15%;
+    }
   }
 }
 

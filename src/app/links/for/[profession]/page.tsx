@@ -4,7 +4,7 @@ import { notFound } from "next/navigation"
 import Link from "next/link"
 
 import { buildPageMetadata } from "@/config/seo"
-import { LINKS_HOME, PROFESSIONS, editorHref, getProfession } from "@/features/links/content"
+import { LINKS_HOME, PROFESSIONS, editorHref, getProfession, LINKS_SITE } from "@/features/links/content"
 import { LinksClose, Phone, Stage } from "@/features/links/parts"
 import { LinkPageMotion } from "@/features/tools/LinkPageClient"
 import { LinkPageView } from "@/features/tools/LinkPageView"
@@ -21,7 +21,7 @@ type Props = { params: Promise<{ profession: string }> }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = getProfession((await params).profession)
   if (!p) return {}
-  return buildPageMetadata({ title: p.title, description: p.description, path: `${LINKS_HOME}/for/${p.slug}` })
+  return buildPageMetadata({ title: p.title, description: p.description, path: `${LINKS_HOME}/for/${p.slug}`, siteName: LINKS_SITE, image: `${LINKS_HOME}/for/${p.slug}/opengraph-image` })
 }
 
 export default async function ForPage({ params }: Props) {

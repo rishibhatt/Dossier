@@ -584,7 +584,7 @@
     border-radius: 999px;
     background: var(--site-sheet);
     padding-inline: 1.125rem;
-    font-size: 0.875rem;
+    font-size: 0.9375rem;
     font-weight: 500;
     color: var(--site-ink);
     cursor: pointer;
@@ -605,82 +605,39 @@
     }
   }
 
-  /* ---------------------------------------------------------------- Wordmark (signature script) */
+  /* ---------------------------------------------------------------- Wordmark: lane mark + "dossier" */
   .wordmark-set {
     display: inline-flex;
     align-items: center;
   }
 
   .wordmark {
-    position: relative;
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.26em;
     color: var(--site-ink, #101114);
     white-space: nowrap;
-    font-family: var(--font-wm-script), "Segoe Script", cursive;
-    font-weight: 400;
-    letter-spacing: 0;
-    font-size: 1.95rem;
-    line-height: 0.8;
-    padding-inline-end: 0.12em;
+    font-family: var(--font-site-display), system-ui, sans-serif;
+    font-size: 1.625rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.055em;
   }
+  .wm-word { transform: translateY(-0.04em); }
+  .dm-mark { width: 0.92em; height: 0.92em; flex: none; overflow: visible; }
+  .dm-mark path { stroke-dasharray: 1 0; }
 
-  .wm-i {
-    position: relative;
-    display: inline-block;
-  }
-
-  /*
-   * Ink splash: the dot over the i on every wordmark. One shape with soft uneven lobes, a touch
-   * larger than a dot. Once on load: a drop falls, meets the page and the splash spreads and settles.
-   * No hover replay. Transform only, so the mark never fades; reduced motion shows it still.
-   */
-  .wm-dot {
-    position: absolute;
-    left: 0.34em;
-    top: 0.17em;
-    width: 0.1em;
-    height: 0.1em;
-    transform: translateX(-50%);
-    pointer-events: none;
-  }
-
-  .wm-splash {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 0.2em;
-    height: 0.2em;
-    overflow: visible;
-    transform: translate(-50%, -50%) rotate(-8deg);
-    fill: var(--site-accent, #6d5cf6);
-  }
-
-  .wm-splat,
-  .wm-fall {
-    transform-box: fill-box;
-    transform-origin: 50% 85%;
-  }
-
-  .wm-fall {
-    transform: scale(0);
-  }
-
-  @keyframes wm-fall {
-    0% { transform: translateY(-340%) scale(0.75, 1.15); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5); }
-    44% { transform: translateY(40%) scale(0.85, 1.05); }
-    52%, 100% { transform: translateY(70%) scale(0); }
-  }
-
-  @keyframes wm-spread {
-    0%, 44% { transform: scale(0.2, 0.08); }
-    60% { transform: scale(1.06, 0.94); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
-    100% { transform: scale(1); }
-  }
-
+  /* The lanes draw in once on load, and again on hover, one after another, like pages landing in a stack. */
+  @keyframes dm-lane { from { stroke-dasharray: 0 1; } to { stroke-dasharray: 1 0; } }
   @media (prefers-reduced-motion: no-preference) {
-    .wm-fall { animation: wm-fall 1.4s linear 0.35s both; }
-    .wm-splat { animation: wm-spread 1.4s linear 0.35s both; }
+    .wordmark .dm-mark path { animation: dm-lane 700ms cubic-bezier(0.16, 1, 0.3, 1) 150ms both; }
+    :is(a, button):is(:hover, :focus-visible) .wordmark .dm-mark path { animation: dm-lane 700ms cubic-bezier(0.16, 1, 0.3, 1) both; animation-name: dm-lane-again; }
+    .wordmark .dm-mark path:nth-child(2) { animation-delay: 230ms; }
+    .wordmark .dm-mark path:nth-child(3) { animation-delay: 310ms; }
+    :is(a, button):is(:hover, :focus-visible) .wordmark .dm-mark path:nth-child(2) { animation-delay: 80ms; }
+    :is(a, button):is(:hover, :focus-visible) .wordmark .dm-mark path:nth-child(3) { animation-delay: 160ms; }
   }
+  @keyframes dm-lane-again { from { stroke-dasharray: 0 1; } to { stroke-dasharray: 1 0; } }
   /* ---------------------------------------------------------------- Masthead (nav)
    * Full width at the top, a floating pill once you scroll (after Aceternity "Resizable Navbar").
    */
@@ -926,43 +883,13 @@
     padding-top: clamp(3.5rem, 6vw, 5.5rem);
   }
 
-  /* Signature row: the rippling wordmark, and the round back-to-top button at its end. */
-  .site-foot-sign { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1.5rem 2rem; margin-block: 2.5rem 1.5rem; }
-  .site-foot-sign .wm-foot { flex: 1 1 100%; touch-action: pan-y; }
+  /* Signature row: the rippling wordmark across the full width. */
+  .site-foot-sign { margin-block: 2rem 1rem; }
+  .site-foot-sign .wm-foot { touch-action: pan-y; }
   .wm-l { display: inline-block; color: color-mix(in srgb, #ffb7da calc(var(--h, 0) * 100%), #2b2b2f); transform-origin: 50% 85%; will-change: transform; }
-  .wm-foot .wm-l:first-child { padding-left: 0.04em; }
+  .wm-l-mark { display: inline-flex; align-items: center; padding-right: 0.12em; }
+  .wm-l-mark .dm-mark { width: 0.72em; height: 0.72em; }
 
-  .site-top {
-    --p: 0;
-    position: relative;
-    display: grid;
-    width: 5.5rem;
-    height: 5.5rem;
-    flex: none;
-    margin-left: auto;
-    place-items: center;
-    overflow: hidden;
-    border-radius: 999px;
-    color: #fff;
-    isolation: isolate;
-    transition: color 300ms ease, scale 350ms var(--site-spring);
-  }
-  .site-top::before { content: ""; position: absolute; inset: 0.375rem; z-index: -1; border-radius: inherit; background: #ffb7da; scale: 0; transition: scale 500ms var(--site-spring); }
-  .site-top svg { position: absolute; inset: 0; rotate: -90deg; fill: none; stroke-width: 3; }
-  .site-top circle:first-child { stroke: #2b2b2f; }
-  .site-top circle:last-child { stroke: #ffb7da; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--p)); }
-  .site-top-arrows { position: relative; display: grid; width: 1.75rem; height: 1.75rem; overflow: hidden; }
-  .site-top-arrows svg { position: static; grid-area: 1 / 1; width: 100%; height: 100%; rotate: 0deg; stroke: currentColor; stroke-width: 2; transition: translate 450ms var(--site-spring); }
-  .site-top-arrows svg:last-child { translate: 0 110%; }
-  .site-top:is(:hover, :focus-visible) { color: #2a0716; }
-  .site-top:is(:hover, :focus-visible)::before { scale: 1; }
-  .site-top:is(:hover, :focus-visible) .site-top-arrows svg:first-child { translate: 0 -110%; }
-  .site-top:is(:hover, :focus-visible) .site-top-arrows svg:last-child { translate: 0 0; }
-  .site-top:active { scale: 0.955; transition-duration: 80ms; }
-  .site-top:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-  @media (prefers-reduced-motion: reduce) {
-    .site-top, .site-top::before, .site-top-arrows svg { transition: none; }
-  }
   .site-dark .wordmark { color: #fff; }
 
   .site-foot-link {
@@ -976,33 +903,7 @@
 
   .site-foot-link:is(:hover, :focus-visible) { color: #fff; translate: 0.25rem 0; }
 
-  .site-foot-grid { display: grid; gap: 3rem; }
-  @media (min-width: 64rem) {
-    .site-foot { padding-top: 3.5rem; }
-    .site-foot-grid { grid-template-columns: 22rem 1fr; gap: 5rem; }
-    .site-foot-sign .wm-foot { flex: 0 1 64%; }
-  }
-
-  .site-foot-big {
-    display: flex;
-    min-height: 5.5rem;
-    align-items: center;
-    gap: 1rem;
-    border-radius: 1.75rem;
-    background: #1a1a1c;
-    padding: 1rem 1.25rem;
-    font-family: var(--site-display);
-    font-size: 1.375rem;
-    font-weight: 600;
-    letter-spacing: -0.03em;
-    line-height: 1.1;
-    transition: background-color 300ms ease, color 300ms ease, scale 350ms var(--site-ease);
-  }
-
-  .site-foot-big .mi:first-child { width: 1.75rem; height: 1.75rem; }
-  .site-foot-big .mi:last-child { margin-left: auto; }
-  .site-foot-big:is(:hover, :focus-visible) { background: var(--c); color: var(--ci); }
-  .site-foot-big:active { scale: 0.97; }
+  @media (min-width: 64rem) { .site-foot { padding-top: 3.5rem; } }
 
   /* Floating CTA on phones: hidden by default, slides up after the hero. */
   .site-float-cta {
@@ -1052,7 +953,8 @@
     white-space: nowrap;
     font-size: var(--fs, 21cqw);
     line-height: 0.9;
-    padding-block: 0.1em;
+    gap: 0;
+    padding-block: 0.22em 0.12em;
     color: var(--site-wm, #e3e3e6);
   }
 
@@ -1182,7 +1084,7 @@
   .pr-stage { position: relative; height: 12rem; overflow: hidden; margin: 0.5rem 0.5rem 0; border-radius: 1.5rem; }
   .pr-shot { position: absolute; left: 50%; top: 2rem; width: 78%; height: auto; border-radius: 0.75rem; box-shadow: 0 1rem 2rem -1rem rgb(0 0 0 / 0.5); translate: calc(-50% + var(--n) * 1.25rem) calc(var(--n) * 1rem); rotate: calc(var(--n) * 3deg); transition: translate 700ms var(--site-spring), rotate 700ms var(--site-spring); }
   .pr-card:hover .pr-shot { translate: calc(-50% + var(--n) * 2.75rem) calc(var(--n) * 0.5rem - 0.5rem); rotate: calc(var(--n) * 5deg); }
-  .pr-chip { position: absolute; right: 0.75rem; bottom: 0.75rem; z-index: 3; border-radius: 999px; background: rgb(255 255 255 / 0.94); padding: 0.375rem 0.875rem; color: #0b0b0c; font-size: 0.875rem; font-weight: 600; box-shadow: 0 0.5rem 1rem -0.5rem rgb(0 0 0 / 0.35); }
+  .pr-chip { position: absolute; right: 0.75rem; bottom: 0.75rem; z-index: 3; border-radius: 999px; background: rgb(255 255 255 / 0.94); padding: 0.375rem 0.875rem; color: #0b0b0c; font-size: 0.9375rem; font-weight: 600; box-shadow: 0 0.5rem 1rem -0.5rem rgb(0 0 0 / 0.35); }
   .pr-tick { display: grid; width: 1.375rem; height: 1.375rem; flex: none; place-items: center; margin-top: 0.125rem; border-radius: 50%; background: var(--site-ink); color: var(--site-paper); }
   .pr-card-main .pr-tick { background: #fff; color: #0b0b0c; }
   .pr-tick svg { width: 0.8125rem; height: 0.8125rem; stroke-width: 3; }
@@ -1229,7 +1131,7 @@
   .kw-off { background: #fff0ee; color: #b42318; }
   .fix-card { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); gap: 0.75rem; border-radius: 1.5rem; background: var(--site-paper-deep); padding: 1rem 1.125rem; }
   .fix-no { display: grid; width: 2.25rem; height: 2.25rem; place-items: center; border-radius: 50%; background: #fff; font-weight: 700; }
-  .sev { margin-left: 0.5rem; border-radius: 999px; padding: 0.125rem 0.5rem; font-size: 0.8125rem; font-weight: 600; vertical-align: 0.1em; }
+  .sev { margin-left: 0.5rem; border-radius: 999px; padding: 0.125rem 0.5rem; font-size: 0.9375rem; font-weight: 600; vertical-align: 0.1em; }
   .sev-high { background: #fff0ee; color: #b42318; }
   .sev-medium { background: #fff6d6; color: #6b4e00; }
   .sev-low { background: #e9ecf3; color: #10141c; }

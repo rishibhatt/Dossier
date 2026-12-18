@@ -6,14 +6,17 @@ import { blankPage, type LinkPage, type ThemeId } from "@/features/tools/linkPag
  */
 
 export const LINKS_HOME = "/links"
-export const LINKS_EDITOR = "/tools/link-in-bio"
+/** og:site_name on every Links page, so shares read as Links, not Dossier. */
+export const LINKS_SITE = "Links by Dossier"
+
+export const LINKS_EDITOR = "/links/studio"
 /** When the comparison facts below were checked on the rivals' public pages. */
 export const RIVALS_CHECKED = "2026-12-18"
 
 export const editorHref = (look?: ThemeId) => (look ? `${LINKS_EDITOR}?look=${look}` : LINKS_EDITOR)
 
 /** The looks in the order the site shows them. */
-export const LOOK_ORDER: ThemeId[] = ["noir", "signal", "atelier", "blush", "jade", "cobalt"]
+export const LOOK_ORDER: ThemeId[] = ["badge", "nova", "jaipur", "carpet", "atelier", "signal", "noir", "blush", "jade", "cobalt"]
 
 const link = (id: string, title: string, url: string, extra: Partial<LinkPage["links"][number]> = {}) => ({ id, title, url, on: true, icon: false, ...extra })
 const icon = (id: string, title: string, url: string) => ({ id, title, url, on: true, icon: true })
@@ -58,7 +61,7 @@ export const PROFESSIONS: Profession[] = [
     description: "A free link-in-bio page for designers: put your best case study first, your portfolio and Dribbble or Behance under it, in a look that does not embarrass you.",
     intro: "People who hire designers judge the link page too. Lead with one piece of work, not a list of profiles.",
     put: ["One case study as the featured link, with the outcome in the title", "Your portfolio site", "A way to book a call or send a brief", "Dribbble, Behance and LinkedIn as small icons"],
-    look: "blush",
+    look: "badge",
     sample: {
       ...blankPage(),
       name: "Ana Petrov",
@@ -81,7 +84,7 @@ export const PROFESSIONS: Profession[] = [
     description: "A free link-in-bio page for developers: your projects, GitHub, writing and how to reach you, on one short link that works in any bio.",
     intro: "Most developer bios point at GitHub and hope. Put the one project you want opened at the top, and let GitHub sit with the other profiles.",
     put: ["The project you are proudest of, live, as the featured link", "Your writing or talks", "Your resume or portfolio site", "GitHub, Stack Overflow and LinkedIn as icons"],
-    look: "noir",
+    look: "nova",
     sample: {
       ...blankPage(),
       name: "Kofi Mensah",
@@ -146,7 +149,7 @@ export const RIVALS: Rival[] = [
     description: "Dossier Links and Linktree side by side: free plan limits, when the logo comes off, looks and motion, and how to move your links over in a few minutes.",
     intro: "Linktree is the default for a reason: it does a lot. If you want a page that looks made rather than filled in, and you would rather pay once than monthly to lose the logo, compare the two.",
     rows: [
-      ["Links on the free plan", "Unlimited", "Unlimited"],
+      ["Links on the free plan", "Unlimited", "Up to 100"],
       ["Removing the logo", "Pro, $17 a month ($14 billed yearly)", US_PAID],
       ["Animated links", "From Starter ($9 a month)", "Every look, free"],
       ["Visits and clicks", "Free: 28 days. Per link: Starter and up", "Free: 28 days. Per link and 365 days: any paid plan"],
@@ -194,7 +197,7 @@ export const RIVALS: Rival[] = [
 export const getRival = (slug: string) => RIVALS.find((r) => r.slug === slug)
 
 export const LINKS_FAQ: [string, string][] = [
-  ["Is it free?", "Yes. Unlimited links, every look, visit and click counts for 28 days, and your own link at dossier-cv.com/l/yourname. A small Dossier badge sits in the corner."],
+  ["Is it free?", "Yes. Up to 100 links, every look, visit and click counts for 28 days, and your own link at dossier-cv.com/l/yourname. A small Dossier badge sits in the corner."],
   ["What do paid plans add?", "No badge, and clicks for each link over 365 days. Any Dossier plan counts, including the $9 one-time Starter."],
   ["Is it the same account as my Dossier portfolio?", "Yes. One account, one username: your link page is /l/yourname and your portfolio is /u/yourname."],
   ["Can I sell things or collect emails on it?", "Not on the page itself. Link to your shop, booking page or newsletter sign-up."],

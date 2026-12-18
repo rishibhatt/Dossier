@@ -1,5 +1,6 @@
-import type { MouseEvent } from "react"
+import type { MouseEvent, ReactNode } from "react"
 
+import { DOSSIER_LANES } from "@/lib/brand/mark"
 import { siteConfig } from "@/config/site"
 
 export type CreditMode = "free" | "none"
@@ -17,6 +18,9 @@ type Props = {
   /** The link-in-bio page points the badge at its own tool. */
   href?: string
   label?: string
+  /** A sub-brand's own mark (drawn on the tile) and name, e.g. Links. Defaults to Dossier's. */
+  mark?: ReactNode
+  name?: string
 }
 
 /**
@@ -25,7 +29,7 @@ type Props = {
  * load, tucks into the logo tile after a few seconds, opens again on hover or focus. It takes the site's own
  * surface, ink and body font (the --de-* tokens), so it matches every look and loads no brand font. Backlink with UTM tags. Pure, so it renders in the static export too.
  */
-export function DossierCredit({ slug, onClick, href, label = "Made with Dossier: build your own portfolio" }: Props) {
+export function DossierCredit({ slug, onClick, href, label = "Made with Dossier: build your own portfolio", mark, name = "Dossier" }: Props) {
   const handle = onClick
     ? (e: MouseEvent<HTMLAnchorElement>) => {
         e.preventDefault()
@@ -37,15 +41,18 @@ export function DossierCredit({ slug, onClick, href, label = "Made with Dossier:
       <a href={href ?? creditHref(slug)} target="_blank" rel="noopener" onClick={handle} aria-label={label}>
         <svg className="pf-float__tile" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
           <rect width="40" height="40" rx="10" fill="currentColor" />
-          <g className="pf-float__mark" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M20 8.2 31.6 13.1 20 18 8.4 13.1 20 8.2Z" strokeWidth="1.6" />
-            <path d="M8.4 20.1 20 25l11.6-4.9" fill="none" strokeWidth="2.75" />
-            <path d="M8.4 27.3 20 32.2l11.6-4.9" fill="none" strokeWidth="2.75" />
-          </g>
+          {mark ?? (
+            <g className="pf-float__mark" strokeWidth="4.2" strokeLinecap="round" transform="translate(7.5 7.5) scale(0.78)">
+              {/* fill="none" on each lane: the badge CSS fills the first path of a sub-brand mark. */}
+              {DOSSIER_LANES.map((d) => (
+                <path key={d} d={d} fill="none" />
+              ))}
+            </g>
+          )}
         </svg>
         {/* Plain text in the site's own font and colours, so the badge belongs to whichever look it sits on. */}
         <span className="pf-float__label" aria-hidden="true">
-          Made with <b>Dossier</b>
+          Made with <b>{name}</b>
         </span>
       </a>
     </div>

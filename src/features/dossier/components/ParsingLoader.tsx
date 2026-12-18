@@ -45,44 +45,43 @@ export function ParsingLoader({ className, onCancel, frozen }: { className?: str
   const [stageAt, setStageAt] = useState({ stage, at: now })
   if (stageAt.stage !== stage) setStageAt({ stage, at: now })
 
-  const elapsed = startedAt ? now - startedAt : 0
+  const elapsed = startedAt ? Math.max(0, now - startedAt) : 0
   const done = buildStepsDone(stage)
   const slow = !frozen && stage >= 1 && stage < 2 && now - stageAt.at > SLOW_AFTER_MS
 
   return (
     <div className={cn("pl-root", className)} style={look ? ({ "--look": look } as React.CSSProperties) : undefined}>
       <div className="pl-copy">
-        <h1 className="pl-h1">{messages.build.parsingHeading}</h1>
+        <div>
+          <h1 className="pl-h1">{messages.build.parsingHeading}</h1>
+          <p className="pl-status" role="status" aria-live="polite">
+            <span key={stage} data-live={!frozen || undefined}>
+              {statusFor(stage)}
+            </span>
+            <small>{Math.floor(elapsed / 1000)}s</small>
+          </p>
+        </div>
 
         <ol className="pl-steps" aria-label="Build steps">
           {BUILD_STEPS.map((s, i) => {
             const state = i < done ? "done" : i === done ? "on" : "wait"
-            const info = STEP_INFO[s.id]
             return (
               <li key={s.id} data-state={state} aria-current={state === "on" ? "step" : undefined}>
-                <span className="pl-dot" data-play={state === "on" || undefined} aria-hidden>
-                  {state === "done" ? <Check strokeWidth={3} /> : <MotionIcon name={info.icon} />}
+                <span className="pl-seg" aria-hidden />
+                <span className="pl-name" data-play={state === "on" || undefined}>
+                  {state === "done" ? <Check strokeWidth={3} aria-hidden /> : <MotionIcon name={STEP_INFO[s.id].icon} />}
+                  <span>{s.label}</span>
                 </span>
-                <span className="min-w-0">
-                  <span className="block font-semibold">{s.label}</span>
-                  <span className="pl-note">{info.note}</span>
-                </span>
-                <span className="sr-only">{state === "done" ? "done" : state === "on" ? "in progress" : "waiting"}</span>
+                <span className="sr-only">{state === "done" ? "done" : state === "on" ? `in progress: ${STEP_INFO[s.id].note}` : "waiting"}</span>
               </li>
             )
           })}
         </ol>
 
         <div className="pl-foot">
-          <div className="min-w-0 flex-1" aria-live="polite">
-            <p className="truncate font-semibold" role="status">
-              {statusFor(stage)}
-              <span className="ml-2 font-normal tabular-nums text-[var(--site-ink-2)]">{Math.floor(elapsed / 1000)}s</span>
-            </p>
-            <p className="text-[0.9375rem] leading-snug text-[var(--site-ink-2)]">
-              {fallback ? "Read without AI: check the fields in the editor." : slow ? "Reading takes longer on long resumes. It is still going." : "Keep this tab open."}
-            </p>
-          </div>
+          <p className="min-w-0 flex-1 text-[0.9375rem] leading-snug">
+            {fallback ? "Read without AI: check the fields in the editor." : slow ? "Reading takes longer on long resumes. It is still going." : "Keep this tab open."}
+          </p>
           {onCancel ? (
             <button type="button" onClick={onCancel} className="site-btn site-btn-ghost site-btn-sm shrink-0">
               <span className="site-btn-label">Cancel</span>

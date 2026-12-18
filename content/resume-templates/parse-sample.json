@@ -1,7 +1,7 @@
 {
   "template": "r001-ledger",
   "sample": "Meera Iyer (sample)",
-  "testedAt": "2026-12-15",
+  "testedAt": "2026-12-18",
   "extractor": "pdf.js",
   "pdfTitle": "Meera Iyer – Senior Accountant",
   "fields": [

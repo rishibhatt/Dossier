@@ -74,7 +74,7 @@ export function HeadlineWriter() {
               aria-describedby={f.hint ? `hw-${f.key}-hint` : undefined}
             />
             {f.hint ? (
-              <p id={`hw-${f.key}-hint`} className="mt-1.5 text-xs text-[var(--site-ink-2)]">
+              <p id={`hw-${f.key}-hint`} className="mt-1.5 text-[0.9375rem] text-[var(--site-ink-2)]">
                 {f.hint}
               </p>
             ) : null}

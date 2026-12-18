@@ -5,7 +5,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type DragEvent } from "react"
 
-import { siteBtnClass } from "@/components/marketing/primitives"
+import { siteBtnClass, Wordmark } from "@/components/marketing/primitives"
 import { cleanResumeLines } from "@/lib/ai/compactResumeText"
 import { track } from "@/lib/analytics"
 import { PDF_UPLOAD_MAX_BYTES } from "@/lib/constants/upload"
@@ -55,7 +55,6 @@ function SampleButton({ sample, onPick }: { sample: SampleResume; onPick: (x: Sa
     <button type="button" className="rz-sample" onClick={() => onPick(sample)}>
       <span>
         <strong>{sample.role}</strong>
-        <br />
         <span className="rz-mono">{sample.label}</span>
       </span>
       <ArrowRight aria-hidden />
@@ -138,10 +137,12 @@ export function StartScreen() {
 
   return (
     <div className="site-wrap rz-start">
-      <div className="rz-head rz-mono">
-        <span>Dossier Resume</span>
-        <span>New resume</span>
-      </div>
+      <nav className="rz-head" aria-label="Dossier">
+        <Link href="/" aria-label="Dossier home">
+          <Wordmark />
+        </Link>
+        <Link href="/dashboard">Your documents</Link>
+      </nav>
 
       <div className="rz-start-title">
         <h1>Start your resume</h1>

@@ -103,14 +103,6 @@ export function DesignPanel({ active }: { active: boolean }) {
 
   return (
     <>
-      <section className="rz-block" aria-label="Template">
-        <div className="rz-block-head" style={{ flexDirection: "column", alignItems: "flex-start", gap: "0.25rem" }}>
-          <h2 className="rz-h">Template</h2>
-          <p className="rz-hint">Your own resume in each layout. Switching never changes what you wrote.</p>
-        </div>
-        <TemplateGrid thumbs={thumbs} value={design.templateId} onChange={(templateId) => setDesign({ templateId })} onVisible={setVisible} />
-      </section>
-
       <section className="rz-block" aria-label="Country format">
         <div className="rz-block-head" style={{ flexDirection: "column", alignItems: "flex-start", gap: "0.25rem" }}>
           <h2 className="rz-h">Country format</h2>
@@ -190,6 +182,14 @@ export function DesignPanel({ active }: { active: boolean }) {
             </button>
           ))}
         </div>
+      </section>
+
+      <section className="rz-block" aria-label="Template">
+        <div className="rz-block-head" style={{ flexDirection: "column", alignItems: "flex-start", gap: "0.25rem" }}>
+          <h2 className="rz-h">Template</h2>
+          <p className="rz-hint">Your own resume in each layout. Switching never changes what you wrote.</p>
+        </div>
+        <TemplateGrid thumbs={thumbs} value={design.templateId} onChange={(templateId) => setDesign({ templateId })} onVisible={setVisible} />
       </section>
     </>
   )

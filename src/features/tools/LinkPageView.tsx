@@ -130,11 +130,19 @@ export function LinkPageView({ page, handle, avatarUrl, action, preview, full, c
         </div>
       </div>
 
-      {/* The same "Made with Dossier" floater as published portfolios, pointed back at Dossier Links. Off on paid plans. */}
+      {/* The portfolio's "Made with" floater, in Links' name and three-lane mark, pointed back at Links. Off on paid plans. */}
       {credit ? (
         <DossierCredit
           href={preview ? "#" : linkCreditHref(handle)}
-          label="Made with Dossier Links: make your own link page, free"
+          label="Made with Links: make your own link page, free"
+          name="Links"
+          mark={
+            <g className="pf-float__mark" style={{ fill: "none" }} strokeWidth="3.4" strokeLinecap="round" transform="translate(7.5 7.5) scale(0.8)">
+              <path d="M3.5 3.5V16a14 14 0 0 0 14 14h11" />
+              <path d="M10 3.5V16a7.5 7.5 0 0 0 7.5 7.5h11" />
+              <path d="M16.5 3.5V16a1 1 0 0 0 1 1h11" />
+            </g>
+          }
           onClick={preview ? () => {} : undefined}
         />
       ) : null}

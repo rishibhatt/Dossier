@@ -141,11 +141,11 @@ export default async function ExamplePage({ params }: Props) {
                 </SiteButton>
               ) : null}
             </div>
-            <p className="mt-3 text-sm text-[var(--site-ink-2)]">
+            <p className="mt-3 text-[0.9375rem] text-[var(--site-ink-2)]">
               Opens the builder in {template.name}. Pick {e.person.label.replace(" (sample)", "")} under “Start from a sample”, then replace each line with your own. No account
               until you download the PDF, which is free.
             </p>
-            <ResumeToSiteNote className="mt-4 text-sm" />
+            <ResumeToSiteNote className="mt-4 text-[0.9375rem]" />
 
             {v ? <TestStamp v={v} id="example" className="mt-6" /> : null}
 

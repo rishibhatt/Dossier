@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { ArrowUpRight } from "lucide-react"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 
@@ -202,13 +203,17 @@ export default async function ToolPage({ params }: Props) {
         </section>
       ) : null}
 
-      <nav aria-label="Other tools" className="site-wrap py-16">
-        <p className="site-h3">More free tools</p>
+      <nav aria-label="Other tools" className="site-wrap pb-20 pt-16 sm:pb-28">
+        <h2 className="site-h2 !text-[clamp(1.75rem,3vw,2.5rem)]">More free tools</h2>
         <ul className="mt-6 sp-cells sm:grid-cols-2 lg:grid-cols-3">
           {others.map((t) => (
             <li key={t.slug}>
-              <Link href={`${ROUTES.tools}/${t.slug}`} className="flex h-full min-h-24 flex-col justify-between gap-2 p-4 hover:bg-[var(--site-sheet)]">
-                <span className="font-semibold">{t.name}</span>
+              <Link href={`${ROUTES.tools}/${t.slug}`} className="sp-cell-link group min-h-40 gap-3 sm:p-6">
+                <span className="flex items-start justify-between gap-4">
+                  <span className="text-[1.125rem] font-semibold leading-snug">{t.name}</span>
+                  <ArrowUpRight className="size-5 shrink-0 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
+                </span>
+                <span className="mt-auto text-[0.9375rem] text-[var(--site-ink-2)]">{t.output}</span>
               </Link>
             </li>
           ))}

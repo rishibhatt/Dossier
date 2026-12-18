@@ -1,5 +1,6 @@
 "use client"
 
+import { ResumeSessionCard } from "@/features/dossier/components/ResumeSessionCard"
 import { useEffect, useSyncExternalStore } from "react"
 
 import "@/styles/build-flow.css"
@@ -45,6 +46,8 @@ export default function DevBuildPage() {
                 <div className="bf-upload-copy">
                   <h1 className="bf-h1">Start with your resume.</h1>
                   <p className="bf-lead">Upload a PDF. Dossier reads it and builds the first version of your site.</p>
+                  <ResumeSessionCard />
+                  <p className="bf-privacy">Your file is read once to build your site.</p>
                 </div>
                 <UploadZone className="min-h-[17rem]" onSelectFile={() => {}} />
               </div>
@@ -60,7 +63,7 @@ export default function DevBuildPage() {
           <BuilderHeader visualStep={1} showStartOver onStartOver={() => {}} />
           <div className="bf-main">
             <div className="bf-step site-wrap max-w-[80rem] gap-3 py-3 sm:py-6">
-              <PortfolioStyleConfigureCard file={new File([""], "Sample resume.pdf")} busy={false} onPickDifferent={() => {}} onReplaceFile={() => {}} onGenerate={() => {}} />
+              <PortfolioStyleConfigureCard file={new File([""], "Sample resume.pdf")} busy={false} onPickDifferent={() => {}} onReplaceFile={() => {}} onBack={() => {}} onGenerate={() => {}} />
             </div>
           </div>
         </div>

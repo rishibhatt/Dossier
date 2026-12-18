@@ -6,7 +6,7 @@ import { z } from "zod"
  * No image is ever stored: the photo and favicons are https URLs the browser loads from their own hosts.
  */
 
-/** Effectively unlimited (Linktree's free plan is); the cap only keeps a row under the table's size check. */
+/** The free cap on links per page; the site copy says "up to 100" to match. */
 export const MAX_LINKS = 100
 
 /**
@@ -21,6 +21,14 @@ export const THEMES = {
   jade: { label: "Jade", face: "serif", style: "pill", bg: "#12382d", ink: "#eef5f0", mute: "#a9c4b6", btn: "#eef5f0", btnInk: "#12382d", line: "rgba(238, 245, 240, 0.2)", accent: "#c9f0d8" },
   cobalt: { label: "Cobalt", face: "sans", style: "pill", bg: "#2148d9", ink: "#ffffff", mute: "rgba(255, 255, 255, 0.8)", btn: "#ffffff", btnInk: "#0b0b0c", line: "rgba(255, 255, 255, 0.3)", accent: "#ffd84a" },
   signal: { label: "Signal", face: "sans", style: "pill", bg: "#e8344a", ink: "#ffffff", mute: "rgba(255, 255, 255, 0.84)", btn: "#ffffff", btnInk: "#1a0b0f", line: "rgba(255, 255, 255, 0.3)", accent: "#1a0b0f" },
+  // An ID card on a lanyard: a white card on cool grey, a red band, a barcode, a slow holographic sheen.
+  badge: { label: "Badge", face: "sans", style: "rows", bg: "#dfe3ea", ink: "#141418", mute: "#5d6270", btn: "transparent", btnInk: "#141418", line: "rgba(20, 20, 24, 0.12)", accent: "#e8344a" },
+  // A woven carpet: madder field, a zigzag border woven in three colours, an octagon medallion for the photo.
+  carpet: { label: "Carpet", face: "serif", style: "pill", bg: "#6b1824", ink: "#fbf5ee", mute: "rgba(251, 245, 238, 0.78)", btn: "#fbf5ee", btnInk: "#3a0b13", line: "rgba(251, 245, 238, 0.24)", accent: "#e7b443" },
+  // Jaipur block print: indigo with a printed buti lattice, an arched jharokha frame and turmeric accents.
+  jaipur: { label: "Jaipur", face: "serif", style: "pill", bg: "#1c2a5c", ink: "#f8f4ec", mute: "rgba(248, 244, 236, 0.76)", btn: "#f8f4ec", btnInk: "#1c2a5c", line: "rgba(248, 244, 236, 0.22)", accent: "#e7b443" },
+  // Night with a slow aurora of Links red and cobalt behind glass buttons.
+  nova: { label: "Nova", face: "sans", style: "outline", bg: "#09090d", ink: "#ffffff", mute: "rgba(255, 255, 255, 0.66)", btn: "transparent", btnInk: "#ffffff", line: "rgba(255, 255, 255, 0.22)", accent: "#ffb7da" },
 } as const
 
 /** Looks retired on 2026-12-18, mapped to the nearest new one so saved pages and drafts keep a look. */

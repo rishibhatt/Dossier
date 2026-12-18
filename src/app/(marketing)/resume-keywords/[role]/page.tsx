@@ -32,7 +32,7 @@ function Chips({ items }: { items: string[] }) {
   return (
     <ul className="mt-4 flex flex-wrap gap-2">
       {items.map((k) => (
-        <li key={k} className="border border-[var(--site-rule-strong)] bg-[var(--site-sheet)] px-2.5 py-1 text-sm">
+        <li key={k} className="border border-[var(--site-rule-strong)] bg-[var(--site-sheet)] px-2.5 py-1 text-[0.9375rem]">
           {k}
         </li>
       ))}
@@ -177,7 +177,7 @@ export default async function RolePage({ params }: Props) {
             <Link href={`${ROUTES.tools}/ats-checker`} className="site-btn site-btn-primary mt-5 w-full">
               <span className="site-btn-label">Scan my resume</span>
             </Link>
-            <Link href={ROUTES.build} className="mt-3 block text-sm underline underline-offset-4">
+            <Link href={ROUTES.build} className="mt-3 block text-[0.9375rem] underline underline-offset-4">
               Or turn it into a portfolio site
             </Link>
           </div>
@@ -196,7 +196,7 @@ export default async function RolePage({ params }: Props) {
               </li>
             ))}
           </ul>
-          <p className="mt-6 text-sm">
+          <p className="mt-6 text-[0.9375rem]">
             <Link href={ROUTES.blog} className="underline underline-offset-4">
               Read the guides
             </Link>

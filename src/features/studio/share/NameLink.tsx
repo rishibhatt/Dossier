@@ -126,10 +126,10 @@ export function NameLink({
 
   if (done) {
     return (
-      <p role="status" className="flex items-start gap-2 border border-[var(--site-rule-strong)] bg-[var(--site-sheet)] p-3 text-sm [border-radius:4px]">
+      <p role="status" className="flex items-start gap-2 rounded-2xl bg-[var(--site-paper-deep)] p-4 text-[0.9375rem]">
         <Check className="mt-0.5 size-4 shrink-0 text-[var(--site-ok)]" aria-hidden />
         <span className="min-w-0">
-          Your name is set: <span className="site-mono break-all font-semibold">{origin}/u/{done.name}</span>.{" "}
+          Your name is set: <span className="break-all font-semibold">{origin}/u/{done.name}</span>.{" "}
           {done.path.startsWith("/u/")
             ? "Share this one. The old /p/ link still works."
             : "You have more than one site, so /u/ opens your newest one and this site keeps its /p/ link."}
@@ -142,17 +142,17 @@ export function NameLink({
   const ready = check?.status === "available" || check?.status === "yours"
   const randomPart = url.split("/p/")[1] ?? ""
   return (
-    <div className="@container rounded-2xl bg-black/[0.04] p-4">
-      <p className="text-sm font-semibold">Get a link with your name</p>
-      <p className="mt-0.5 text-xs text-[var(--site-ink-2)]">
-        Easier to say, type and remember than <span className="site-mono break-all">/p/{randomPart}</span>. It becomes your username.
+    <div className="@container rounded-[1.25rem] bg-[var(--site-paper-deep)] p-4">
+      <p className="font-semibold">Get a link with your name</p>
+      <p className="mt-0.5 text-[0.9375rem] text-[var(--site-ink-2)]">
+        Easier to say, type and remember than <span className="break-all">/p/{randomPart}</span>. It becomes your username.
       </p>
 
       <label htmlFor={id} className="sr-only">
         Your name for the link
       </label>
-      <div className="mt-2.5 flex min-h-12 items-stretch overflow-hidden rounded-xl border border-[var(--site-rule-strong)] bg-white focus-within:border-[var(--site-accent-ink)] focus-within:shadow-[0_0_0_3px_rgba(11,11,12,0.14)]">
-        <span className="site-mono hidden shrink-0 items-center border-r border-[var(--site-rule)] bg-[var(--site-sheet)] px-2.5 text-xs text-[var(--site-ink-2)] @[20rem]:flex">
+      <div className="mt-2.5 flex min-h-12 items-stretch overflow-hidden rounded-full bg-white focus-within:shadow-[0_0_0_2px_var(--site-ink)]">
+        <span className="hidden shrink-0 items-center pl-4 text-[0.9375rem] text-[var(--site-ink-2)] @[20rem]:flex">
           {origin}/u/
         </span>
         <span className="flex shrink-0 items-center pl-2.5 text-[var(--site-ink-3)] @[20rem]:hidden" aria-hidden>
@@ -169,7 +169,7 @@ export function NameLink({
           maxLength={30}
           aria-invalid={check?.status === "taken" || check?.status === "held" || check?.status === "reserved" || check?.status === "invalid" || undefined}
           aria-describedby={`${id}-status`}
-          className="site-mono min-w-0 flex-1 bg-transparent px-2.5 text-sm outline-none"
+          className="min-w-0 flex-1 bg-transparent px-1 text-base font-semibold outline-none"
         />
         <span className="flex w-9 shrink-0 items-center justify-center" aria-hidden>
           {check?.status === "checking" ? (
@@ -182,14 +182,14 @@ export function NameLink({
         </span>
       </div>
 
-      <div id={`${id}-status`} role="status" aria-live="polite" className="mt-2 min-h-5 text-xs">
+      <div id={`${id}-status`} role="status" aria-live="polite" className="mt-2 min-h-5 text-[0.9375rem]">
         {!check ? (
           <span className="text-[var(--site-ink-2)]">Lowercase letters, numbers and hyphens.</span>
         ) : check.status === "checking" ? (
           <span className="text-[var(--site-ink-2)]">Checking {check.name}…</span>
         ) : ready ? (
           <span className="font-medium text-[var(--site-ok)]">
-            <span className="site-mono break-all">{origin}/u/{check.name}</span> is free.
+            <span className="break-all">{origin}/u/{check.name}</span> is free.
           </span>
         ) : (
           <span className="text-[var(--site-danger)]">{MESSAGE[check.status as keyof typeof MESSAGE](check.name)}</span>
@@ -203,7 +203,7 @@ export function NameLink({
               key={s}
               type="button"
               onClick={() => setValue(s)}
-              className="site-mono inline-flex min-h-9 max-w-full items-center truncate rounded-full border border-[var(--site-rule-strong)] bg-white px-3.5 text-sm transition-colors hover:border-[var(--site-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--site-accent-ink)]"
+              className="inline-flex min-h-11 max-w-full items-center truncate rounded-full bg-white px-4 font-medium transition-colors hover:bg-[#e9e9eb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--site-accent-ink)]"
             >
               {s}
             </button>
@@ -212,7 +212,7 @@ export function NameLink({
       ) : null}
 
       {error ? (
-        <p role="alert" className="mt-2 text-xs text-[var(--site-danger)]">
+        <p role="alert" className="mt-2 text-[0.9375rem] text-[var(--site-danger)]">
           {error}
         </p>
       ) : null}

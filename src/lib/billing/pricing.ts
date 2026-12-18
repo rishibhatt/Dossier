@@ -84,7 +84,7 @@ export const PLAN_CARDS: readonly PlanCard[] = [
       { text: "3 design shuffles a day" },
       { text: "Edit every line of text" },
       { text: "Small Dossier badge on your page" },
-      { text: "Link-in-bio page: unlimited links, every look" },
+      { text: "Link-in-bio page: up to 100 links, every look" },
       { text: "Resume builder: free PDF, 2 saved resumes" },
     ],
     cta: "Start free",

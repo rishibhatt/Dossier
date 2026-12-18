@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react"
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from "react"
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core"
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
@@ -38,7 +38,7 @@ import { USERNAME_PATTERN } from "@/lib/profile/username"
 
 gsap.registerPlugin(useGSAP)
 
-const SELF = `${ROUTES.tools}/link-in-bio`
+const SELF = "/links/studio"
 const HOST = siteConfig.url.replace(/^https?:\/\//, "")
 
 type Account =
@@ -137,13 +137,13 @@ export function LinkInBio() {
   return (
     <div className="grid gap-16">
       <div className="lb">
-        <div>
+        <div className="lb-main">
           <Profile page={page} edit={edit} avatarUrl={ready?.avatarUrl ?? null} />
           <Links page={page} setPage={setPage} editLink={editLink} badLink={badLink} />
           <Themes page={page} edit={edit} />
         </div>
 
-        <div className="lb-side">
+        <div className="lb-side" id="lb-publish">
           <div className="lb-plate">
             <div className="lb-plate-view">
               <LinkPageMotion theme={page.theme} name={page.name}>
@@ -186,10 +186,10 @@ function Profile({ page, edit, avatarUrl }: { page: LinkPage; edit: (p: Partial<
     return () => document.removeEventListener("pointerdown", close)
   }, [])
   return (
-    <section className="lb-block" aria-labelledby="lb-profile">
-      <div className="lb-head">
+    <details className="lb-block" name="lb-steps" aria-labelledby="lb-profile" open>
+      <summary className="lb-head">
         <h2 id="lb-profile">Profile</h2>
-      </div>
+      </summary>
       <div className="lb-sheet">
         <div className="lb-cell">
           <label htmlFor="lb-name">Name</label>
@@ -298,7 +298,7 @@ function Profile({ page, edit, avatarUrl }: { page: LinkPage; edit: (p: Partial<
           </div>
         ) : null}
       </div>
-    </section>
+    </details>
   )
 }
 
@@ -391,13 +391,13 @@ function Links({
   }
 
   return (
-    <section className="lb-block" aria-labelledby="lb-links">
-      <div className="lb-head">
+    <details className="lb-block" name="lb-steps" aria-labelledby="lb-links">
+      <summary className="lb-head">
         <h2 id="lb-links">Links</h2>
         <span className="sp-data">
           {page.links.length}/{MAX_LINKS}
         </span>
-      </div>
+      </summary>
       <form className="lb-add" onSubmit={add} noValidate>
         <label htmlFor="lb-new" className="sr-only">
           Add a link
@@ -454,7 +454,7 @@ function Links({
       <p className="mt-3 text-xs text-[var(--site-ink-2)]">
         Drag the handle to reorder. Profiles such as LinkedIn or GitHub can sit as small icons under your buttons.
       </p>
-    </section>
+    </details>
   )
 }
 
@@ -563,45 +563,35 @@ function Row({
 
 function Themes({ page, edit }: { page: LinkPage; edit: (p: Partial<LinkPage>) => void }) {
   return (
-    <section className="lb-block" aria-labelledby="lb-theme">
-      <div className="lb-head">
+    <details className="lb-block" name="lb-steps" aria-labelledby="lb-theme">
+      <summary className="lb-head">
         <h2 id="lb-theme">Look</h2>
-      </div>
+      </summary>
       <div className="lb-themes" role="radiogroup" aria-labelledby="lb-theme">
         {THEME_IDS.map((id) => {
           const t = THEMES[id]
           return (
             <button key={id} type="button" role="radio" aria-checked={page.theme === id} className="lb-theme" onClick={() => edit({ theme: id })}>
+              {/* A small version of the page in this look: its ground, face, photo and three buttons in its button style. */}
               <span
-                className="lb-swatch"
-                style={{
-                  background: t.bg,
-                  color: t.ink,
-                  boxShadow: `inset 0 0 0 1px ${t.line}`,
-                }}
+                className="lb-mini"
+                data-look={id}
+                data-style={t.style}
+                style={{ "--m-bg": t.bg, "--m-ink": t.ink, "--m-btn": t.btn, "--m-line": t.line, "--m-accent": t.accent } as CSSProperties}
                 aria-hidden
               >
-                <b style={{ fontFamily: t.face === "serif" ? "var(--font-lk-serif), Georgia, serif" : "var(--font-lk), system-ui, sans-serif" }}>Aa</b>
-                <i
-                  style={{
-                    background: t.btn === "transparent" ? "none" : t.btn,
-                    boxShadow: `inset 0 0 0 1px ${t.line}`,
-                  }}
-                />
-                <i
-                  style={{
-                    background: t.btn === "transparent" ? "none" : t.btn,
-                    boxShadow: `inset 0 0 0 1px ${t.line}`,
-                    width: "70%",
-                  }}
-                />
+                <i className="lb-mini-photo" />
+                <b style={{ fontFamily: t.face === "serif" ? "var(--font-lk-serif), Georgia, serif" : "var(--font-lk), system-ui, sans-serif" }}>Mira</b>
+                <i className="lb-mini-btn" />
+                <i className="lb-mini-btn" />
+                <i className="lb-mini-btn" />
               </span>
               <span>{t.label}</span>
             </button>
           )
         })}
       </div>
-    </section>
+    </details>
   )
 }
 

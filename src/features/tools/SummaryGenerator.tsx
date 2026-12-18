@@ -93,7 +93,7 @@ export function SummaryGenerator() {
             Two to four skills or tools
           </label>
           <input id="sg-skills" value={v.skills} onChange={set("skills", 160)} placeholder="SQL, Python, Tableau" className="sp-field" aria-describedby="sg-skills-hint" />
-          <p id="sg-skills-hint" className="mt-1.5 text-xs text-[var(--site-ink-2)]">
+          <p id="sg-skills-hint" className="mt-1.5 text-[0.9375rem] text-[var(--site-ink-2)]">
             Separate with commas. Use the words from the job post.
           </p>
           {ideas.length ? (
@@ -118,7 +118,7 @@ export function SummaryGenerator() {
             One result you are proud of
           </label>
           <input id="sg-proof" value={v.proof} onChange={set("proof", 160)} placeholder="Built a pricing dashboard that cut markdown losses by 12%" className="sp-field" aria-describedby="sg-proof-hint" />
-          <p id="sg-proof-hint" className="mt-1.5 text-xs text-[var(--site-ink-2)]">
+          <p id="sg-proof-hint" className="mt-1.5 text-[0.9375rem] text-[var(--site-ink-2)]">
             Start with a verb. A number makes it stronger.
           </p>
         </div>

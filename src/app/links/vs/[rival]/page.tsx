@@ -4,7 +4,7 @@ import { notFound } from "next/navigation"
 import Link from "next/link"
 
 import { buildPageMetadata } from "@/config/seo"
-import { LINKS_HOME, RIVALS, RIVALS_CHECKED, editorHref, getRival } from "@/features/links/content"
+import { LINKS_HOME, RIVALS, RIVALS_CHECKED, editorHref, getRival, LINKS_SITE } from "@/features/links/content"
 import { LinksClose, Stage } from "@/features/links/parts"
 
 export const dynamicParams = false
@@ -18,7 +18,7 @@ type Props = { params: Promise<{ rival: string }> }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const r = getRival((await params).rival)
   if (!r) return {}
-  return buildPageMetadata({ title: r.title, description: r.description, path: `${LINKS_HOME}/vs/${r.slug}` })
+  return buildPageMetadata({ title: r.title, description: r.description, path: `${LINKS_HOME}/vs/${r.slug}`, siteName: LINKS_SITE, image: `${LINKS_HOME}/vs/${r.slug}/opengraph-image` })
 }
 
 const checked = new Date(`${RIVALS_CHECKED}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
