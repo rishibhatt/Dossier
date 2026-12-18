@@ -112,38 +112,6 @@ export function CheckPanel({ active }: { active: boolean }) {
         ) : null}
       </section>
 
-      <section className="rz-block" aria-label="Compare with a job post">
-        <div className="rz-block-head" style={{ flexDirection: "column", alignItems: "flex-start", gap: "0.25rem" }}>
-          <h2 className="rz-h">Compare with a job post</h2>
-          <p className="rz-hint">Paste the job description. You’ll see which of its keywords your resume already has and which are missing.</p>
-        </div>
-        <div className="rz-field">
-          <label className="rz-label" htmlFor={jdId}>
-            <span>Job description</span>
-            {jd.length > 6000 ? <span className="rz-mono">{jd.length}/8000</span> : null}
-          </label>
-          <textarea id={jdId} className="rz-textarea" rows={5} maxLength={8000} value={jd} onChange={(e) => setJd(e.target.value)} placeholder="Paste the full job post here" />
-        </div>
-        {report?.keywords ? (
-          <div style={{ marginTop: "1rem", display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-            <p className="rz-hint">
-              <span className="rz-mono" style={{ color: "var(--site-ink)" }}>
-                {report.matchPct}% match
-              </span>{" "}
-              · solid keywords are on your resume, dashed ones are missing. Add only what is true for you.
-            </p>
-            <div className="rz-chips">
-              {report.keywords.slice(0, 30).map((k) => (
-                <span key={k.term} className="rz-kw" data-hit={k.found}>
-                  {k.term}
-                  <span className="sr-only">{k.found ? " (on your resume)" : " (missing)"}</span>
-                </span>
-              ))}
-            </div>
-          </div>
-        ) : null}
-      </section>
-
       {report ? (
         <section className="rz-block" aria-label="What to fix">
           <div className="rz-block-head">
@@ -186,6 +154,38 @@ export function CheckPanel({ active }: { active: boolean }) {
           ) : null}
         </section>
       ) : null}
+
+      <section className="rz-block" aria-label="Compare with a job post">
+        <div className="rz-block-head" style={{ flexDirection: "column", alignItems: "flex-start", gap: "0.25rem" }}>
+          <h2 className="rz-h">Compare with a job post</h2>
+          <p className="rz-hint">Paste the job description. You’ll see which of its keywords your resume already has and which are missing.</p>
+        </div>
+        <div className="rz-field">
+          <label className="rz-label" htmlFor={jdId}>
+            <span>Job description</span>
+            {jd.length > 6000 ? <span className="rz-mono">{jd.length}/8000</span> : null}
+          </label>
+          <textarea id={jdId} className="rz-textarea" rows={5} maxLength={8000} value={jd} onChange={(e) => setJd(e.target.value)} placeholder="Paste the full job post here" />
+        </div>
+        {report?.keywords ? (
+          <div style={{ marginTop: "1rem", display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+            <p className="rz-hint">
+              <span className="rz-mono" style={{ color: "var(--site-ink)" }}>
+                {report.matchPct}% match
+              </span>{" "}
+              · solid keywords are on your resume, dashed ones are missing. Add only what is true for you.
+            </p>
+            <div className="rz-chips">
+              {report.keywords.slice(0, 30).map((k) => (
+                <span key={k.term} className="rz-kw" data-hit={k.found}>
+                  {k.term}
+                  <span className="sr-only">{k.found ? " (on your resume)" : " (missing)"}</span>
+                </span>
+              ))}
+            </div>
+          </div>
+        ) : null}
+      </section>
 
       {parsed ? (
         <section className="rz-block" aria-label="What a parser reads">

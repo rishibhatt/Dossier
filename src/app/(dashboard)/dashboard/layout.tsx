@@ -21,12 +21,7 @@ export default async function DashboardRootLayout({
   }
 
   return (
-    <DashboardShellTemplate
-      userEmail={email}
-      plan={ctx.plan}
-      shufflesUsed={ctx.shufflesUsed}
-      shuffleLimit={ctx.limits.daily.regenerate + ctx.shuffleBonus}
-    >
+    <DashboardShellTemplate userEmail={email} plan={ctx.plan}>
       {children}
       <UpgradeSheet />
     </DashboardShellTemplate>

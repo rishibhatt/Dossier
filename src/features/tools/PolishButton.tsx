@@ -73,12 +73,12 @@ export function PolishButton({
         type="button"
         onClick={run}
         disabled={state.kind === "busy"}
-        className="inline-flex min-h-11 items-center text-sm font-semibold text-[var(--site-accent-ink)] underline decoration-[var(--site-rule-strong)] underline-offset-4 hover:decoration-[var(--site-accent-ink)] disabled:cursor-wait disabled:text-[var(--site-ink-3)]"
+        className="inline-flex min-h-11 items-center text-[0.9375rem] font-semibold text-[var(--site-accent-ink)] underline decoration-[var(--site-rule-strong)] underline-offset-4 hover:decoration-[var(--site-accent-ink)] disabled:cursor-wait disabled:text-[var(--site-ink-3)]"
       >
         {state.kind === "busy" ? "Rewriting…" : "Polish with AI"}
       </button>
       {state.kind === "error" ? (
-        <p role="status" className="mt-1.5 text-xs text-[var(--site-ink-2)]">
+        <p role="status" className="mt-1.5 text-[0.9375rem] text-[var(--site-ink-2)]">
           {state.message}
         </p>
       ) : null}

@@ -21,7 +21,6 @@ export const messages = {
     uploadSub: "Upload a PDF. Dossier reads it and builds the first version of your site.",
     privacyNote: "Your resume text is sent to an AI service so it can be read. Nothing is public until you publish.",
     styleHeading: "Pick a look.",
-    styleSub: "This is only a starting point. You can shuffle the design or change it in the editor.",
     generateCta: "Build my portfolio",
     parsingHeading: "Building your site.",
     parsingSub: "This usually takes under a minute. Keep this tab open.",
@@ -38,7 +37,6 @@ export const messages = {
     buildStyle: {
       fileLabel: "Your resume",
       changeFile: "Change",
-      presetHeading: "Starting style",
       presetHint: "Pick the closest one. Nothing is locked in.",
       notesLabel: "Design notes (optional)",
       notesPlaceholder:
@@ -215,7 +213,7 @@ export const messages = {
   dashboard: {
     nav: {
       portfolios: "Home",
-      billing: "Plan & billing",
+      billing: "Plan",
       referrals: "Invite",
       settings: "Settings",
     },

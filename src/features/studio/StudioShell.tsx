@@ -9,20 +9,16 @@ import { BottomSheet } from "@/features/studio/BottomSheet"
 import { PublishDialog } from "@/features/studio/PublishDialog"
 import { StudioCanvas } from "@/features/studio/StudioCanvas"
 import { StudioTopBar } from "@/features/studio/StudioTopBar"
-import { ToolPanelBodies, ToolTabs } from "@/features/studio/ToolPanels"
+import { SheetBar, ToolPanelBodies, ToolTabs } from "@/features/studio/ToolPanels"
 import { useStudioLayout } from "@/features/studio/useViewport"
 import { useStudioUiStore } from "@/store/useStudioUiStore"
 
-/** Ctrl or Cmd + K opens Ask; Esc clears the canvas selection. */
+/** Esc clears the canvas selection. */
 function useStudioKeys() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const ui = useStudioUiStore.getState()
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault()
-        ui.openTool("ai")
-        window.setTimeout(() => document.getElementById("studio-ai")?.focus(), 80)
-      } else if (e.key === "Escape" && ui.selectedId && ui.snap !== "full") ui.select(null)
+      if (e.key === "Escape" && ui.selectedId && ui.snap !== "full") ui.select(null)
     }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
@@ -73,7 +69,7 @@ export function StudioShell({ onStartOver }: { onStartOver: () => void }) {
             </button>
           ) : null}
           {phone ? (
-            <BottomSheet snap={snap} onSnap={setSnap} label="Studio tools" header={<ToolTabs />}>
+            <BottomSheet snap={snap} onSnap={setSnap} label="Studio tools" header={<SheetBar />}>
               <ToolPanelBodies onStartOver={onStartOver} className="h-full" />
             </BottomSheet>
           ) : null}

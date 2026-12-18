@@ -4,6 +4,7 @@ import { Component, useLayoutEffect, useMemo, useRef, useState, type CSSProperti
 
 import { PlainText } from "@/components/portfolio/sections/PlainText"
 import { isSectionEmpty, renderSectionVariant } from "@/components/portfolio/sections/registry"
+import { themeFor } from "@/components/portfolio/themes"
 import { PORTFOLIO_CSS } from "@/components/portfolio/styles/portfolioCss"
 import { firstVariant, seedSection } from "@/features/studio/sectionOps"
 import { portfolioCssVars, portfolioDataAttrs } from "@/lib/design/buildDesignTokens"
@@ -26,10 +27,10 @@ class Guard extends Component<{ fallback: ReactNode; children: ReactNode }, { fa
 function Schematic({ bg, fg, accent }: { bg: string; fg: string; accent: string }) {
   return (
     <div className="flex h-44 flex-col gap-2 p-5" style={{ background: bg }}>
-      <span className="block h-4 w-2/5 rounded-[2px]" style={{ background: fg }} />
-      <span className="block h-2 w-4/5 rounded-[2px] opacity-40" style={{ background: fg }} />
-      <span className="block h-2 w-3/5 rounded-[2px] opacity-40" style={{ background: fg }} />
-      <span className="mt-2 block h-6 w-1/4 rounded-[2px]" style={{ background: accent }} />
+      <span className="block h-4 w-2/5 rounded-lg" style={{ background: fg }} />
+      <span className="block h-2 w-4/5 rounded-lg opacity-40" style={{ background: fg }} />
+      <span className="block h-2 w-3/5 rounded-lg opacity-40" style={{ background: fg }} />
+      <span className="mt-2 block h-6 w-1/4 rounded-lg" style={{ background: accent }} />
     </div>
   )
 }
@@ -71,6 +72,11 @@ export function SectionPreview({ type }: { type: PortfolioSectionType }) {
         <style href="dossier-portfolio-css" precedence="default">
           {PORTFOLIO_CSS}
         </style>
+        {themeFor(cfg.meta.templateId) ? (
+          <style href={`dossier-theme-${cfg.meta.templateId}`} precedence="default">
+            {themeFor(cfg.meta.templateId)!.css}
+          </style>
+        ) : null}
         <Guard fallback={fallback}>
           <div className="pf" style={portfolioCssVars(cfg) as CSSProperties} {...portfolioDataAttrs(cfg)}>
             <section className={`pf-sec pf-sec--${type}`}>{renderSectionVariant(section, firstVariant(type), ctx)}</section>

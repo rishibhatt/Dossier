@@ -2,7 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from "react"
 import Link from "next/link"
-import { Gift, Globe, RefreshCw, Sparkles, X } from "lucide-react"
+import { Gift, Globe, Palette, RefreshCw, X } from "lucide-react"
 
 import { NEW_TEMPLATE_IDS } from "@/config/newTemplates"
 import { track } from "@/lib/analytics/track"
@@ -145,7 +145,7 @@ function pickNudge(latest: Latest, resumeId: string | null, stored: Stored, sess
   return null
 }
 
-const ICONS = { refresh: RefreshCw, template: Sparkles, gift: Gift, site: Globe } as const
+const ICONS = { refresh: RefreshCw, template: Palette, gift: Gift, site: Globe } as const
 
 /** Calm, dismissible prompts on the dashboard home. At most one at a time. */
 export function DashboardNudges({ latest, resumeId = null }: { latest: Latest; resumeId?: string | null }) {
@@ -172,13 +172,13 @@ export function DashboardNudges({ latest, resumeId = null }: { latest: Latest; r
   return (
     <aside
       aria-label="Suggestion"
-      className="mt-6 flex items-start gap-3 border border-[var(--site-rule-strong)] bg-[var(--site-accent-wash)] p-4 sm:items-center sm:p-5"
+      className="dash-card mt-6 flex items-start gap-3 py-4 sm:items-center sm:py-4"
     >
-      <span className="grid size-10 shrink-0 place-items-center text-[var(--site-accent-ink)]">
+      <span className="hidden size-10 shrink-0 place-items-center sm:grid">
         <Icon className="size-5" aria-hidden />
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm">{nudge.text}</p>
+        <p>{nudge.text}</p>
         <Link href={nudge.cta.href} onClick={() => dismiss("clicked")} className="dx-btn dx-btn-outline shrink-0 self-start sm:self-auto">
           {nudge.cta.label}
         </Link>

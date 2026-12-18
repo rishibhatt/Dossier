@@ -60,7 +60,7 @@ export function PricingCta({
     <Link
       href={plan === "free" ? ROUTES.build : `${ROUTES.signup}?plan=${plan}`}
       onClick={() => clicked()}
-      className={siteBtnClass({ variant, arrow: true, className: "mt-8 w-full justify-between" })}
+      className={siteBtnClass({ variant, arrow: true, size: "lg", className: "mt-8 w-full" })}
     >
       <BtnLabel>{label}</BtnLabel>
       <BtnArrow />

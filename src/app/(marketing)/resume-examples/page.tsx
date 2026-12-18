@@ -61,7 +61,6 @@ export default function ResumeExamplesPage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
       <PageHead
-        running={["Resume examples", `${all.length} roles`]}
         title="Resume examples by role"
         lead={
           <p>
@@ -72,7 +71,7 @@ export default function ResumeExamplesPage() {
       />
 
       <div className="site-wrap pb-24">
-        <nav aria-label="Fields" className="flex flex-wrap gap-2 border-t border-[var(--site-ink)] pt-4">
+        <nav aria-label="Fields" className="flex flex-wrap gap-2 border-t border-[var(--site-rule)] pt-4">
           {groups.map((g) => (
             <a key={g.domain} href={`#${slug(g.domain)}`} className="sp-chip">
               {g.domain}
@@ -83,7 +82,7 @@ export default function ResumeExamplesPage() {
 
         {groups.map((g) => (
           <section key={g.domain} id={slug(g.domain)} aria-labelledby={`h-${slug(g.domain)}`} className="mt-14 scroll-mt-24">
-            <h2 id={`h-${slug(g.domain)}`} className="site-h3 border-b border-[var(--site-ink)] pb-2">
+            <h2 id={`h-${slug(g.domain)}`} className="site-h3 border-b border-[var(--site-rule)] pb-2">
               {g.domain}
             </h2>
             <div className="sp-cells mt-6 grid-cols-2 lg:grid-cols-3 min-[1400px]:grid-cols-4">

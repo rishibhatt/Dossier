@@ -2,8 +2,9 @@ import { lookup } from "node:dns/promises"
 import { isIP } from "node:net"
 
 /**
- * Server only (node:dns). Reads a public web page's name and icon from its own tags (og:site_name, <title>, <link rel="icon">) so the
- * link-in-bio editor can title and badge a pasted website. Only the two strings come back; no image is fetched
+ * Server only (node:dns). Reads a public web page's name, icon and share picture from its own tags (og:site_name, <title>,
+ * <link rel="icon">, og:image) so the link-in-bio editor can title and badge a pasted website, and a project can use the
+ * picture its own page already shares. Only the strings come back; no image is fetched
  * or stored. Guarded against server-side request forgery: http(s) on default ports only, every hop's host must
  * resolve to public addresses, at most 3 redirects, 4 s and 256 KB.
  * shortcut: the address is checked and then fetched separately (DNS rebinding window); pin the resolved IP if
@@ -54,8 +55,10 @@ const decode = (s: string) =>
     .replace(/\s+/g, " ")
     .trim()
 
-/** Name and icon from the page's head. Pure, so it is checked without the network. */
-export function parseHead(html: string, base: string): { title: string | null; icon: string | null } {
+export type LinkMeta = { title: string | null; icon: string | null; image: string | null }
+
+/** Name, icon and share picture from the page's head. Pure, so it is checked without the network. */
+export function parseHead(html: string, base: string): LinkMeta {
   const end = html.search(/<\/head>/i)
   const head = end > 0 ? html.slice(0, end) : html
   const metas = head.match(/<meta\b[^>]*>/gi) ?? []
@@ -76,10 +79,18 @@ export function parseHead(html: string, base: string): { title: string | null; i
   } catch {
     icon = null
   }
-  return { title, icon: icon?.startsWith("https://") ? icon : null }
+  const shared = meta("og:image:secure_url") || meta("og:image") || meta("twitter:image")
+  let image: string | null = null
+  try {
+    image = shared ? new URL(decode(shared), base).href : null
+  } catch {
+    image = null
+  }
+  const https = (u: string | null) => (u?.startsWith("https://") ? u : null)
+  return { title, icon: https(icon), image: https(image) }
 }
 
-export async function fetchLinkMeta(url: string): Promise<{ title: string | null; icon: string | null } | null> {
+export async function fetchLinkMeta(url: string): Promise<LinkMeta | null> {
   let current = url
   for (let hop = 0; hop <= 3; hop++) {
     if (!(await isPublicUrl(current))) return null

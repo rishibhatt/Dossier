@@ -33,7 +33,7 @@ export function ResumeHandoff({
   if (!choice) return null
 
   return (
-    <aside className={cn("border border-[var(--site-ink)] bg-[var(--site-sheet)] p-5 sm:p-6", className)} aria-label="Next step">
+    <aside className={cn("rounded-3xl bg-[var(--site-paper-deep)] p-6 sm:p-8", className)} aria-label="Next step">
       <p className="site-h3">{title}</p>
       <p className="mt-2 text-[0.9375rem] text-[var(--site-ink-2)]">{body}</p>
       {options.length > 1 ? (
@@ -42,7 +42,7 @@ export function ResumeHandoff({
           <div className="mt-2 flex flex-wrap gap-2">
             {options.map((o, k) => (
               <button key={o.label} type="button" className="sp-chip" aria-pressed={k === picked} onClick={() => setPicked(k)}>
-                <span className="sp-no">{String(k + 1).padStart(2, "0")}</span> {o.label}
+                {o.label}
               </button>
             ))}
           </div>

@@ -17,7 +17,10 @@ export function DevStudio() {
   useEffect(() => {
     const parsed = portfolioDocumentToParsedResume(SAMPLE_RICH, inferUserType(SAMPLE_RICH))
     const top = recommendTemplates(parsed, undefined, 1)[0]
-    const config = buildConfigFromTemplate(parsed, top!.template.id, 7)
+    // ?look=<id>: start on that look; an id that is no longer listed stands in for a site saved with a retired one.
+    const look = new URLSearchParams(window.location.search).get("look") ?? top!.template.id
+    const built = buildConfigFromTemplate(parsed, look, 7)
+    const config = { ...built, meta: { ...built.meta, templateId: look } }
     // ?ask: open as if the build could not tell the profession, to check the field question.
     const ask = new URLSearchParams(window.location.search).has("ask")
     const base = ask ? { ...SAMPLE_RICH, portfolioMeta: { ...SAMPLE_RICH.portfolioMeta!, profession: "product-manager", professionAsk: true } } : SAMPLE_RICH

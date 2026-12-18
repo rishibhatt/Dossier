@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Turn your resume into a portfolio website.",
     start_url: "/build",
     display: "standalone",
-    background_color: "#f7f5f0",
-    theme_color: "#f7f5f0",
+    background_color: "#ffffff",
+    theme_color: "#ffffff",
     icons: [
       { src: "/icon", sizes: "64x64", type: "image/png" },
       { src: "/apple-icon", sizes: "180x180", type: "image/png" },

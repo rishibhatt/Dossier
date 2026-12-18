@@ -18,6 +18,12 @@ export type CancelOutcome = "kept_plan" | "accepted_offer" | "downgraded" | "fee
 export type Database = {
   public: {
     Tables: {
+      link_page_stats: {
+        Row: { user_id: string; day: string; link_id: string; hits: number }
+        Insert: { user_id: string; day?: string; link_id?: string; hits?: number }
+        Update: { user_id?: string; day?: string; link_id?: string; hits?: number }
+        Relationships: []
+      }
       portfolio_views: {
         Row: { slug: string; day: string; views: number }
         Insert: { slug: string; day?: string; views?: number }
@@ -558,6 +564,10 @@ export type Database = {
       }
       bump_portfolio_view: {
         Args: { p_slug: string }
+        Returns: undefined
+      }
+      bump_link_page: {
+        Args: { p_user: string; p_link: string }
         Returns: undefined
       }
       admin_overview: {

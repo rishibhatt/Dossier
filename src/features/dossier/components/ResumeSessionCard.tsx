@@ -31,21 +31,20 @@ export function ResumeSessionCard() {
   const state = last.site ? (last.unpublished ? "Live, with changes not published yet" : "Live") : "Not published yet"
 
   return (
-    <div className="ws-card flex flex-col gap-3 !p-3 sm:flex-row sm:items-center sm:!p-3.5">
-      <div className="flex min-w-0 flex-1 items-center gap-3">
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--site-accent-wash)] text-[var(--site-accent-ink)]">
-          <History className="size-5" aria-hidden />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold tracking-[-0.01em] sm:text-base">Continue your last portfolio</p>
-          <p className="truncate text-sm text-[var(--site-ink-2)]">
-            {last.document.meta.title || "Untitled portfolio"}, edited {ago(last.savedAt)} · {state}
-          </p>
-        </div>
+    <div className="bf-resume">
+      <span className="bf-resume-icon" aria-hidden>
+        <History />
+      </span>
+      <div className="min-w-0">
+        <p className="bf-resume-title">Continue your last portfolio</p>
+        <p className="bf-resume-meta">{last.document.meta.title || "Untitled portfolio"}</p>
+        <p className="bf-resume-meta">
+          Edited {ago(last.savedAt)} · {state}
+        </p>
       </div>
-      <div className="flex gap-2">
-        <button type="button" onClick={reopen} className="site-btn site-btn-primary site-btn-sm flex-1 sm:flex-none">
-          <span className="site-btn-label">Continue</span>
+      <div className="bf-resume-actions">
+        <button type="button" onClick={reopen} className="bf-resume-go">
+          Continue
         </button>
         <button
           type="button"
@@ -53,10 +52,10 @@ export function ResumeSessionCard() {
             clearLastSession()
             setDismissed(true)
           }}
-          className="site-btn site-btn-ghost site-btn-sm flex-1 sm:flex-none"
+          className="bf-resume-skip"
         >
           {/* Clears this device's copy only. A live site stays online; the dashboard reopens it. */}
-          <span className="site-btn-label">{last.site ? "Start a new one" : "Discard"}</span>
+          {last.site ? "Start a new one" : "Discard"}
         </button>
       </div>
     </div>

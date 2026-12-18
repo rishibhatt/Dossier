@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowUpRight } from "lucide-react"
+import { ArrowRight } from "lucide-react"
 
 import { Byline } from "@/components/blog/Byline"
 import { FinalCta } from "@/components/marketing/FinalCta"
@@ -16,42 +16,60 @@ export const metadata: Metadata = buildPageMetadata({
   path: ROUTES.blog,
 })
 
+/** Newest post large, the rest grouped by subject so a reader can jump to theirs. */
 export default function BlogIndex() {
-  const posts = [...POSTS].sort((a, b) => b.published.localeCompare(a.published))
+  const [first, ...rest] = [...POSTS].sort((a, b) => b.published.localeCompare(a.published))
+  const groups = [...new Set(rest.map((p) => p.category))].map((name) => ({ name, id: name.toLowerCase().replace(/ /g, "-"), posts: rest.filter((p) => p.category === name) }))
   return (
     <>
       <PageLd name="Blog" path="/blog" />
-      <PageHead
-        running={["Blog", `${String(posts.length).padStart(3, "0")} guides`]}
-        title="Guides for getting hired."
-        lead={<p>Short, specific write-ups on resumes, applicant systems and portfolios. Each one ends with a free tool or the resume builder, so you can try it on your own resume.</p>}
-      />
-      <section aria-label="Posts" className="site-wrap pb-12">
-        <ul className="border-t border-[var(--site-ink)]">
-          {posts.map((p) => (
-            <li key={p.slug}>
-              <Link
-                href={`${ROUTES.blog}/${p.slug}`}
-                className="group grid gap-3 border-b border-[var(--site-rule)] py-7 transition-colors hover:bg-[var(--site-sheet)] sm:grid-cols-[8rem_minmax(0,1fr)_auto] sm:px-2"
-              >
-                <span className="sp-data">
-                  {p.category}
-                  <span className="block normal-case">{formatDate(p.published)}</span>
-                </span>
-                <span>
-                  <span className="block text-[clamp(1.25rem,2.4vw,1.75rem)] font-bold leading-tight tracking-[-0.02em]" style={{ fontFamily: "var(--site-display)" }}>
-                    {p.title}
-                  </span>
-                  <span className="mt-2 block max-w-[46rem] text-[0.9375rem] text-[var(--site-ink-2)]">{p.description}</span>
-                  <span className="sp-data mt-2 block">{readingMinutes(p)} min read</span>
-                </span>
-                <ArrowUpRight className="hidden size-5 self-center transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 sm:block" aria-hidden />
-              </Link>
-            </li>
+      <PageHead title="Guides for getting hired" lead={<p>Short write-ups on resumes, applicant systems and portfolios. Each one ends with something you can use on your own resume.</p>} />
+      <div className="site-wrap">
+        {first ? (
+          <Link href={`${ROUTES.blog}/${first.slug}`} className="post-lead group">
+            <span className="text-base">
+              {first.category}, {readingMinutes(first)} min read
+            </span>
+            <span>
+              <span className="site-h2 block max-w-[20ch]">{first.title}</span>
+              <span className="mt-5 block max-w-[52ch] text-lg opacity-85">{first.description}</span>
+            </span>
+            <ArrowRight className="size-8 transition-transform duration-300 group-hover:translate-x-2" aria-hidden />
+          </Link>
+        ) : null}
+
+        <nav aria-label="Subjects" className="mt-12 flex flex-wrap gap-2">
+          {groups.map((g) => (
+            <a key={g.id} href={`#${g.id}`} className="sp-chip">
+              {g.name}
+            </a>
           ))}
-        </ul>
-        <Byline className="mt-10" meta="Writes the guides and builds the tools" />
-      </section>
+        </nav>
+
+        {groups.map((g) => (
+          <section key={g.id} id={g.id} aria-labelledby={`${g.id}-h`} className="scroll-mt-24 pt-16 sm:pt-24">
+            <h2 id={`${g.id}-h`} className="site-h2">
+              {g.name}
+            </h2>
+            <ul className="sp-cells mt-8 sm:grid-cols-2 lg:grid-cols-3">
+              {g.posts.map((p) => (
+                <li key={p.slug}>
+                  <Link href={`${ROUTES.blog}/${p.slug}`} className="sp-cell-link min-h-60">
+                    <span className="text-xl font-semibold leading-tight tracking-[-0.015em]" style={{ fontFamily: "var(--site-display)" }}>
+                      {p.title}
+                    </span>
+                    <span className="line-clamp-3 text-base text-[var(--site-ink-2)]">{p.description}</span>
+                    <span className="sp-data mt-auto">
+                      {readingMinutes(p)} min, {formatDate(p.published)}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+        <Byline className="mt-16" meta="Writes the guides and builds the tools" />
+      </div>
       <FinalCta />
     </>
   )

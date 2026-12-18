@@ -1,4 +1,5 @@
 import { consumeQuota, resolveCaller } from "@/lib/api/guard"
+import { getTemplate } from "@/lib/design/templates"
 import { PDF_ALLOWED_MIME_TYPES, PDF_UPLOAD_MAX_BYTES } from "@/lib/constants/upload"
 import { DESIGN_DIRECTION_IDS } from "@/lib/design/designDirectionIds"
 import { DEFAULT_GENERATION_CONTEXT, type PortfolioGenerationContext } from "@/lib/design/generationContext"
@@ -65,6 +66,8 @@ export async function POST(request: Request) {
       variationSeed,
       ...(["1", "true"].includes(formData.get("autoStyle")?.toString() ?? "") ? { autoStyle: true } : {}),
       ...(designDirection ? { designDirection } : {}),
+      // An unknown id is ignored and the resume decides.
+      templateId: getTemplate(formData.get("templateId")?.toString() ?? "")?.id,
     }
 
     const buffer = Buffer.from(await file.arrayBuffer())

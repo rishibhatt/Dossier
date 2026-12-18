@@ -48,7 +48,7 @@ export function SignupForm({ next }: { next?: string }) {
       </AuthSubmit>
       <p className="text-center text-sm text-[var(--site-ink-2)]">
         {messages.auth.hasAccount}{" "}
-        <Link href={ROUTES.login} className="font-semibold text-[var(--site-accent-ink)] underline underline-offset-4 hover:text-[var(--site-ink)]">
+        <Link href={next ? `${ROUTES.login}?next=${encodeURIComponent(next)}` : ROUTES.login} className="font-semibold text-[var(--site-accent-ink)] underline underline-offset-4 hover:text-[var(--site-ink)]">
           {messages.auth.goLogin}
         </Link>
       </p>

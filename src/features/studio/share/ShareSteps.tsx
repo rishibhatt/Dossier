@@ -25,22 +25,22 @@ export function useStudioShareFacts(): ShareFacts {
 
 function Step({ n, title, hint, children }: { n: number; title: string; hint: string; children: React.ReactNode }) {
   return (
-    <li className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3 border-t border-[var(--site-rule)] py-3 first:border-t-0 first:pt-0">
-      <span className="site-mono grid size-7 place-items-center rounded-full border border-[var(--site-rule-strong)] text-xs" aria-hidden>
+    <li className="sh-step">
+      <span className="sh-num" aria-hidden>
         {n}
       </span>
       {/* A container, not the viewport, decides the layout: the same steps sit in a ~300px panel and a wider dialog. */}
       <div className="@container min-w-0">
-        <p className="text-sm font-semibold">{title}</p>
-        <p className="mt-0.5 text-xs text-[var(--site-ink-2)]">{hint}</p>
+        <p className="font-semibold">{title}</p>
+        <p className="mt-0.5 text-[0.9375rem] text-[var(--site-ink-2)]">{hint}</p>
         <div className="mt-2.5">{children}</div>
       </div>
     </li>
   )
 }
 
-const toggle = "site-btn site-btn-ghost site-btn-sm min-w-0 aria-expanded:border-[var(--site-ink)] aria-expanded:bg-[var(--site-sheet)]"
-const quiet = "site-btn site-btn-quiet site-btn-sm min-w-0 !justify-start !px-2.5 aria-expanded:bg-[var(--site-sheet)]"
+const toggle = "sh-btn"
+const quiet = "sh-btn sh-btn-start"
 
 /**
  * "Put it where recruiters look": resume header, LinkedIn, then anywhere else. Shown in the first-publish
@@ -67,15 +67,15 @@ export function ShareSteps({ url, source, facts }: { url: string; source: ShareS
   }
 
   return (
-    <ol className="grid">
+    <ol className="grid gap-2">
       <Step n={1} title="Add it to your resume" hint="Recruiters who open your PDF get one click to your work.">
         {resume === "idle" || resume === "loading" ? (
-          <button type="button" onClick={() => void addToResume()} disabled={resume === "loading"} className="site-btn site-btn-ghost site-btn-sm w-full @[22rem]:w-auto">
+          <button type="button" onClick={() => void addToResume()} disabled={resume === "loading"} className="sh-btn w-full @[22rem]:w-auto">
             {resume === "loading" ? <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden /> : <FileText className="size-4" aria-hidden />}
             <span className="site-btn-label">Add to my resume</span>
           </button>
         ) : resume.ok ? (
-          <p role="status" className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+          <p role="status" className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.9375rem]">
             <Check className="size-4 shrink-0 text-[var(--site-ok)]" aria-hidden />
             <span>{resume.already ? "Already on" : "Added to"} &ldquo;{resume.title}&rdquo;.</span>
             <Link href={`${ROUTES.resumeEdit}?id=${encodeURIComponent(resume.draftId)}`} onClick={() => persistNow()} className="underline underline-offset-4">
@@ -83,11 +83,11 @@ export function ShareSteps({ url, source, facts }: { url: string; source: ShareS
             </Link>
           </p>
         ) : resume.reason === "full" ? (
-          <p role="status" className="text-sm text-[var(--site-ink-2)]">
+          <p role="status" className="text-[0.9375rem] text-[var(--site-ink-2)]">
             Your resume already has 6 links. Remove one in the resume editor, then try again.
           </p>
         ) : (
-          <p role="status" className="text-sm text-[var(--site-ink-2)]">
+          <p role="status" className="text-[0.9375rem] text-[var(--site-ink-2)]">
             No resume yet.{" "}
             <Link href={ROUTES.resumeNew} onClick={() => persistNow()} className="underline underline-offset-4">
               Make one free
@@ -110,7 +110,7 @@ export function ShareSteps({ url, source, facts }: { url: string; source: ShareS
         </div>
         {linkedIn === "post" ? <LinkedInComposer key={url} url={url} facts={facts} onPost={(tone, edited) => clicked("linkedin_post", { tone, edited })} /> : null}
         {linkedIn === "featured" ? (
-          <ol className="mt-2.5 list-decimal space-y-1 border border-[var(--site-rule-strong)] bg-[var(--site-sheet)] py-3 pl-8 pr-3 text-xs text-[var(--site-ink-2)] [border-radius:4px]">
+          <ol className="mt-2.5 list-decimal space-y-1 rounded-2xl bg-white py-4 pl-9 pr-4 text-[0.9375rem] text-[var(--site-ink-2)]">
             <li>
               Open{" "}
               <a href="https://www.linkedin.com/in/me/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">

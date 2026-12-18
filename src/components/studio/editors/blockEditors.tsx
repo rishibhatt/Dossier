@@ -1,6 +1,7 @@
 "use client"
 
-import { EditorStack, Field, ImageField, RowsField } from "@/components/studio/editors/fields"
+import { EditorStack, Field, RowsField } from "@/components/studio/editors/fields"
+import { ImageField } from "@/components/studio/editors/pictureFields"
 import { HeroSocialToggle, SocialQuickAdd } from "@/components/studio/editors/socialFields"
 import { patchSection } from "@/features/studio/sectionOps"
 import { socialLinks } from "@/lib/portfolio/links"

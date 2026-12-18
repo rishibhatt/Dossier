@@ -60,6 +60,9 @@ export type DesignTypographyScale = {
 }
 
 export type DesignTypographyTokens = {
+  /** Set in the studio: multiplies the look's own headline and reading sizes. Absent means as designed. */
+  headlineScale?: number
+  textScale?: number
   displayFont: string
   bodyFont: string
   monoFont: string
@@ -94,6 +97,8 @@ export type DesignEffectsTokens = {
   glowSize: string
   noiseOpacity: number
   borderRadius: string
+  /** Set in the studio: one corner radius in px for pictures, cards and buttons. Absent means as designed. */
+  corners?: number
   borderStyle: string
 }
 

@@ -1,0 +1,44 @@
+/* MotionIcon: a part plays once when the control or card around it is hovered, focused or pressed, or when a
+   parent is marked data-play (set as it scrolls into view). */
+.mi { width: 1.25rem; height: 1.25rem; flex: none; overflow: visible; }
+.mi * { transform-box: fill-box; transform-origin: center; }
+.mi .mi-draw { stroke-dasharray: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(a, button, summary, label, [data-mi]):is(:hover, :focus-visible, :active), [data-play="true"] {
+    .mi-up { animation: mi-up 520ms ease-out; }
+    .mi-down { animation: mi-down 520ms ease-out; }
+    .mi-right { animation: mi-right 520ms ease-out; }
+    .mi-pop { animation: mi-pop 480ms ease-out both; }
+    .mi-turn { animation: mi-turn 640ms ease-out; }
+    .mi-draw { animation: mi-draw 520ms cubic-bezier(0.65, 0, 0.35, 1) both; }
+    .mi-link-a { animation: mi-link-a 560ms ease-out; }
+    .mi-link-b { animation: mi-link-b 560ms ease-out; }
+    .mi-knob-a { animation: mi-knob 700ms ease-in-out; --to: 8px; }
+    .mi-knob-b { animation: mi-knob 700ms ease-in-out; --to: -8px; }
+    .mi-look { animation: mi-look 800ms ease-in-out; }
+    .mi-sun { animation: mi-sun 620ms ease-out; }
+    .mi-scan { animation: mi-scan 900ms ease-in-out; }
+    .mi-write { animation: mi-write 700ms ease-in-out; }
+    .mi-globe { animation: mi-globe 900ms ease-in-out; }
+    .mi-spin { animation: mi-spin 800ms cubic-bezier(0.34, 1.4, 0.64, 1); }
+    .mi-plus { animation: mi-plus 520ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+  }
+}
+
+@keyframes mi-up { 35% { translate: 0 -4px; } 65% { translate: 0 1px; } }
+@keyframes mi-down { 35% { translate: 0 4px; } 65% { translate: 0 -1px; } }
+@keyframes mi-right { 35% { translate: 4px 0; } 65% { translate: -1px 0; } }
+@keyframes mi-pop { 0% { scale: 0.3; } 60% { scale: 1.25; } }
+@keyframes mi-turn { 25% { rotate: -14deg; } 60% { rotate: 10deg; } }
+@keyframes mi-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes mi-link-a { 40% { translate: 2.5px -2.5px; } }
+@keyframes mi-link-b { 40% { translate: -2.5px 2.5px; } }
+@keyframes mi-knob { 50% { translate: var(--to) 0; } }
+@keyframes mi-look { 25% { translate: -2px -2px; } 50% { translate: 2px -2px; } 75% { translate: 1px 2px; } }
+@keyframes mi-sun { 0% { translate: 0 6px; scale: 0.4; } 60% { translate: 0 -1px; } }
+@keyframes mi-scan { 25% { translate: 0 -5px; } 75% { translate: 0 5px; } }
+@keyframes mi-write { 20%, 60% { translate: -1px 1px; rotate: -6deg; } 40%, 80% { translate: 1px 0; rotate: 4deg; } }
+@keyframes mi-globe { 50% { scale: 0.2 1; } }
+@keyframes mi-spin { to { rotate: 90deg; } }
+@keyframes mi-plus { to { rotate: 90deg; } }

@@ -21,7 +21,7 @@ export function ThumbBar({ children }: { children: React.ReactNode }) {
     <div
       data-hidden={atFooter}
       aria-hidden={atFooter || undefined}
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--site-ink)] bg-[var(--site-paper)] px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 transition-transform duration-300 data-[hidden=true]:pointer-events-none data-[hidden=true]:translate-y-full motion-reduce:transition-none lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--site-rule)] bg-[var(--site-paper)] px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 transition-transform duration-300 data-[hidden=true]:pointer-events-none data-[hidden=true]:translate-y-full motion-reduce:transition-none lg:hidden"
     >
       {children}
     </div>

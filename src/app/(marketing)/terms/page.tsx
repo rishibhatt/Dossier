@@ -42,7 +42,7 @@ const BODY: Block[] = [
 export default function TermsPage() {
   return (
     <>
-      <PageHead running={["Legal", "Terms"]} title="Terms of service" lead={<p>The short version of the rules.</p>} />
+      <PageHead title="Terms of service" lead={<p>The short version of the rules.</p>} />
       <section className="site-wrap pb-20">
         <Prose blocks={BODY} />
       </section>

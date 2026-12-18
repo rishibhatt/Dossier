@@ -5,6 +5,7 @@ import { POSTS } from "@/content/blog/posts"
 import { exampleEntries, EXAMPLES_UPDATED } from "@/content/resume/examples"
 import { TEMPLATE_PAGES, TEMPLATES_UPDATED } from "@/content/resume/templates"
 import { ROLES } from "@/content/roles"
+import { LINKS_HOME, PROFESSIONS, RIVALS, TEMPLATES as LINK_TEMPLATES } from "@/features/links/content"
 import { FREE_TOOLS } from "@/features/tools/catalog"
 import { ROUTES } from "@/lib/constants/routes"
 import { createAdminSupabaseClient } from "@/lib/supabase/admin"
@@ -21,10 +22,9 @@ function buildEntries(): Entry[] {
   return [
     { path: ROUTES.home, priority: 1 },
     { path: ROUTES.howItWorks, priority: 0.8 },
-    { path: ROUTES.features, priority: 0.8 },
     { path: ROUTES.pricing, priority: 0.8 },
     { path: ROUTES.tools, priority: 0.8 },
-    ...FREE_TOOLS.map((t) => ({ path: `${ROUTES.tools}/${t.slug}`, priority: ["ats-checker", "resume-summary-generator", "resume-bullet-point-generator", "cover-letter-checker"].includes(t.slug) ? 0.9 : 0.7 })),
+    ...FREE_TOOLS.filter((t) => t.slug !== "link-in-bio").map((t) => ({ path: `${ROUTES.tools}/${t.slug}`, priority: ["ats-checker", "resume-summary-generator", "resume-bullet-point-generator", "cover-letter-checker"].includes(t.slug) ? 0.9 : 0.7 })),
     { path: ROUTES.blog, priority: 0.8 },
     ...POSTS.map((p) => ({ path: `${ROUTES.blog}/${p.slug}`, priority: 0.7, updated: p.updated ?? p.published })),
     { path: ROUTES.looks, priority: 0.7 },
@@ -44,14 +44,14 @@ function buildEntries(): Entry[] {
     { path: "/refund-policy", priority: 0.3 },
     { path: ROUTES.signup, priority: 0.5 },
     // Dossier Links, the link-in-bio product.
-    { path: LINKS_HOME, priority: 0.9, updated: "2026-12-18" },
-    { path: `${LINKS_HOME}/studio`, priority: 0.8, updated: "2026-12-18" },
-    ...RIVALS.map((r) => ({ path: `${LINKS_HOME}/vs/${r.slug}`, priority: 0.7, updated: "2026-12-18" })),
-    ...PROFESSIONS.map((p) => ({ path: `${LINKS_HOME}/for/${p.slug}`, priority: 0.7, updated: "2026-12-18" })),
-    { path: `${LINKS_HOME}/templates`, priority: 0.8, updated: "2026-12-18" },
-    { path: `${LINKS_HOME}/import/linktree`, priority: 0.7, updated: "2026-12-18" },
-    { path: `${LINKS_HOME}/qr-code`, priority: 0.7, updated: "2026-12-18" },
-    ...LINK_TEMPLATES.map((t) => ({ path: `${LINKS_HOME}/templates/${t.slug}`, priority: 0.6, updated: "2026-12-18" })),
+    { path: LINKS_HOME, priority: 0.9, updated: "2026-12-19" },
+    { path: `${LINKS_HOME}/studio`, priority: 0.8, updated: "2026-12-19" },
+    ...RIVALS.map((r) => ({ path: `${LINKS_HOME}/vs/${r.slug}`, priority: 0.7, updated: "2026-12-19" })),
+    ...PROFESSIONS.map((p) => ({ path: `${LINKS_HOME}/for/${p.slug}`, priority: 0.7, updated: "2026-12-19" })),
+    { path: `${LINKS_HOME}/templates`, priority: 0.8, updated: "2026-12-19" },
+    { path: `${LINKS_HOME}/import/linktree`, priority: 0.7, updated: "2026-12-19" },
+    { path: `${LINKS_HOME}/qr-code`, priority: 0.7, updated: "2026-12-19" },
+    ...LINK_TEMPLATES.map((t) => ({ path: `${LINKS_HOME}/templates/${t.slug}`, priority: 0.6, updated: "2026-12-19" })),
 
   ]
 }

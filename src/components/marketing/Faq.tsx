@@ -1,7 +1,7 @@
-import Link from "next/link"
 import { Plus } from "lucide-react"
 
-import { RunningHead } from "@/components/marketing/PageHead"
+import { MotionIcon, type MotionIconName } from "@/components/marketing/MotionIcon"
+import { SiteButton } from "@/components/marketing/primitives"
 import { ROUTES } from "@/lib/constants/routes"
 
 export type FaqItem = { q: string; a: string; group: "Basics" | "Your data" | "Design" | "Publishing" | "Plans" }
@@ -79,18 +79,27 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
   },
 ] as const
 
-function Item({ item }: { item: FaqItem }) {
+/** Each subject has its icon and the colour an open answer takes. */
+const GROUPS: Record<FaqItem["group"], { icon: MotionIconName; c: string; ci: string }> = {
+  Basics: { icon: "file", c: "#ffd84a", ci: "#1a1303" },
+  "Your data": { icon: "shield", c: "#14432f", ci: "#ffffff" },
+  Design: { icon: "palette", c: "#ffb7da", ci: "#2a0716" },
+  Publishing: { icon: "globe", c: "#2148d9", ci: "#ffffff" },
+  Plans: { icon: "badge", c: "#c3cde0", ci: "#10141c" },
+}
+
+function Item({ item, name }: { item: FaqItem; name: string }) {
+  const g = GROUPS[item.group]
   return (
-    <details className="group border-b border-[var(--site-rule)]">
-      <summary className="flex min-h-16 items-center justify-between gap-6 py-4 text-left">
-        <span className="faq-q text-lg font-semibold tracking-[-0.015em]">{item.q}</span>
-        <Plus className="faq-plus size-5 shrink-0 transition-transform duration-300" aria-hidden />
+    <details name={name} style={{ "--c": g.c, "--ci": g.ci } as React.CSSProperties}>
+      <summary>
+        <MotionIcon name={g.icon} />
+        <span className="faq-q">{item.q}</span>
+        <span className="faq-plus">
+          <Plus className="size-5" aria-hidden />
+        </span>
       </summary>
-      <div>
-        <div>
-          <p className="site-body pb-6">{item.a}</p>
-        </div>
-      </div>
+      <p className="faq-a">{item.a}</p>
     </details>
   )
 }
@@ -99,22 +108,27 @@ function Item({ item }: { item: FaqItem }) {
 export function Faq({ ids }: { ids?: readonly number[] }) {
   const items = (ids ?? [0, 13, 3, 6, 4, 8]).map((i) => FAQ_ITEMS[i]!).filter(Boolean)
   return (
-    <section id="faq" aria-labelledby="faq-title" className="faq scroll-mt-20 border-t border-[var(--site-rule-strong)] py-20 sm:py-28">
+    <section id="faq" aria-labelledby="faq-title" className="faq scroll-mt-20">
       <div className="site-wrap grid grid-cols-1 gap-10 lg:grid-cols-12">
-        <RunningHead label="Questions" no="008" className="!mb-0 lg:col-span-12" />
         <div className="lg:col-span-4">
-          <h2 id="faq-title" className="site-h2">
-            Fair questions.
-          </h2>
-          <p className="mt-5 text-[0.9375rem] text-[var(--site-ink-2)]">
-            <Link href={ROUTES.faq} className="site-link-mark font-medium text-[var(--site-ink)]">
-              Read all {FAQ_ITEMS.length} answers
-            </Link>
-          </p>
+          <div className="lg:sticky lg:top-28">
+            <h2 id="faq-title" className="site-h2">
+              Before you upload
+            </h2>
+            <p className="mt-5 max-w-[28ch] text-lg text-[var(--site-ink-2)]">The things people ask first. Still unsure? A person reads every message.</p>
+            <div className="mt-7 flex flex-wrap gap-2">
+              <SiteButton href={ROUTES.faq} variant="secondary" arrow>
+                {`All ${FAQ_ITEMS.length} answers`}
+              </SiteButton>
+              <SiteButton href="/contact" variant="quiet">
+                Ask us
+              </SiteButton>
+            </div>
+          </div>
         </div>
-        <div className="min-w-0 border-t border-[var(--site-ink)] lg:col-span-8">
+        <div className="min-w-0 lg:col-span-8">
           {items.map((item) => (
-            <Item key={item.q} item={item} />
+            <Item key={item.q} item={item} name="faq" />
           ))}
         </div>
       </div>
@@ -128,13 +142,13 @@ export function FaqFull() {
   return (
     <div className="faq site-wrap pb-24">
       {groups.map((g) => (
-        <section key={g} aria-labelledby={`faq-${g}`} className="grid grid-cols-1 gap-6 border-t border-[var(--site-ink)] py-10 lg:grid-cols-12">
+        <section key={g} aria-labelledby={`faq-${g}`} className="grid grid-cols-1 gap-6 py-10 lg:grid-cols-12">
           <h2 id={`faq-${g}`} className="site-h3 lg:col-span-4">
             {g}
           </h2>
           <div className="min-w-0 lg:col-span-8">
             {FAQ_ITEMS.filter((i) => i.group === g).map((item) => (
-              <Item key={item.q} item={item} />
+              <Item key={item.q} item={item} name={`faq-${g}`} />
             ))}
           </div>
         </section>

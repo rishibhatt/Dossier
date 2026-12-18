@@ -88,7 +88,7 @@ export function StudioTopBar() {
         {layout === "desktop" ? (
           <>
             <DeviceToggle />
-            <span className="mx-2 h-6 w-px bg-[var(--site-rule-strong)]" aria-hidden />
+            <span className="w-3" aria-hidden />
           </>
         ) : null}
         <button type="button" onClick={undo} disabled={!canUndo} aria-label="Undo" title="Undo" className="ws-icon-btn">

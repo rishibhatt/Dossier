@@ -1,12 +1,12 @@
 "use client"
 
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react"
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from "react"
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core"
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
 import gsap from "gsap"
 import { useGSAP } from "@gsap/react"
-import { CircleHelp, GripVertical, Plus, Trash2 } from "lucide-react"
+import { ArrowUpRight, GripVertical, Plus, Trash2 } from "lucide-react"
 import { nanoid } from "nanoid"
 
 import { siteConfig } from "@/config/site"
@@ -22,7 +22,11 @@ import {
   normalizeUrl,
   platformOf,
   safeImageUrl,
-  THEME_IDS,
+  TINT_IDS,
+  FIELD_TINTS,
+  isProLook,
+  LOOK_TIERS,
+  PRO_LOOKS,
   THEMES,
   upgradeDraft,
   visibleLinks,
@@ -33,12 +37,15 @@ import { LinkPageMotion, RemoteImage } from "@/features/tools/LinkPageClient"
 import { LinkPageView } from "@/features/tools/LinkPageView"
 import { ToolHandoff } from "@/features/tools/ToolHandoff"
 import { useSaved } from "@/features/tools/useSaved"
+import { PLAN_CARDS } from "@/lib/billing/pricing"
 import { ROUTES } from "@/lib/constants/routes"
 import { USERNAME_PATTERN } from "@/lib/profile/username"
 
 gsap.registerPlugin(useGSAP)
 
-const SELF = `${ROUTES.tools}/link-in-bio`
+const SELF = "/links/studio"
+/** Where sign-in and checkout send people back to: the Studio, scrolled to the publish card. */
+const BACK = `${SELF}#lb-publish`
 const HOST = siteConfig.url.replace(/^https?:\/\//, "")
 
 type Account =
@@ -49,7 +56,14 @@ type Account =
       avatarUrl: string | null
       saved: LinkPage | null
       published: boolean
+      paid: boolean
+      /** Links Pro: may publish a Pro look. */
+      pro: boolean
+      stats: LinkStatsSummary | null
     }
+
+/** From GET /api/link-page: totals over `days`; clicks per link id on paid plans only. */
+type LinkStatsSummary = { days: number; views: number; clicks: number; perLink: Record<string, number> | null }
 
 /** Drafts from the first version of this tool (name, role, up to five label/url pairs) carry over. */
 type LegacyRow = { label: string; url: string }
@@ -94,6 +108,9 @@ export function LinkInBio() {
           avatarUrl: j.avatarUrl,
           saved: j.page,
           published: j.published,
+          paid: Boolean(j.paid),
+          pro: Boolean(j.pro),
+          stats: j.stats ?? null,
         })
         // A new device: start from the saved page instead of an empty draft.
         if (j.page && !localStorage.getItem("dossier_tool_bio_page")) setPage(j.page)
@@ -105,11 +122,19 @@ export function LinkInBio() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once on mount
   }, [])
 
+  // Arriving from /links with a look picked: try that look on the current draft.
+  useEffect(() => {
+    const look = new URLSearchParams(window.location.search).get("look")
+    if (look && look in THEMES) setPage((p) => ({ ...p, theme: look as LinkPage["theme"] }))
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once on mount
+  }, [])
+
   const edit = (patch: Partial<LinkPage>) => setPage((p) => ({ ...p, ...patch }))
   const editLink = (id: string, patch: Partial<LinkItem>) =>
     setPage((p) => ({
       ...p,
-      links: p.links.map((l) => (l.id === id ? { ...l, ...patch } : l)),
+      // One featured link per page: featuring this one unfeatures the rest.
+      links: p.links.map((l) => (l.id === id ? { ...l, ...patch } : patch.featured ? { ...l, featured: false } : l)),
     }))
 
   const ready = account.status === "ready" ? account : null
@@ -122,23 +147,23 @@ export function LinkInBio() {
   return (
     <div className="grid gap-16">
       <div className="lb">
-        <div>
+        <div className="lb-main">
           <Profile page={page} edit={edit} avatarUrl={ready?.avatarUrl ?? null} />
           <Links page={page} setPage={setPage} editLink={editLink} badLink={badLink} />
           <Themes page={page} edit={edit} />
         </div>
 
-        <div className="lb-side">
+        <div className="lb-side" id="lb-publish">
           <div className="lb-plate">
             <div className="lb-plate-view">
               <LinkPageMotion theme={page.theme} name={page.name}>
-                <LinkPageView preview page={page} handle={handle} avatarUrl={ready?.avatarUrl} />
+                <LinkPageView preview page={page} handle={handle} avatarUrl={ready?.avatarUrl} credit={!ready?.paid} />
               </LinkPageMotion>
             </div>
             <div className="lb-plate-cap">
               <span className="sp-data">Preview</span>
               <span className="sp-data truncate">
-                {HOST}/l/{handle ?? "yourname"}
+                {HOST}/@{handle ?? "yourname"}
               </span>
             </div>
           </div>
@@ -161,20 +186,11 @@ export function LinkInBio() {
 function Profile({ page, edit, avatarUrl }: { page: LinkPage; edit: (p: Partial<LinkPage>) => void; avatarUrl: string | null }) {
   const gh = githubPhoto(page)
   const photo = safeImageUrl(page.photoUrl) ?? safeImageUrl(avatarUrl)
-  // The image-link tip closes on a tap or click anywhere else, like a tooltip.
-  const tipRef = useRef<HTMLDetailsElement>(null)
-  useEffect(() => {
-    const close = (e: PointerEvent) => {
-      if (tipRef.current?.open && !tipRef.current.contains(e.target as Node)) tipRef.current.removeAttribute("open")
-    }
-    document.addEventListener("pointerdown", close)
-    return () => document.removeEventListener("pointerdown", close)
-  }, [])
   return (
-    <section className="lb-block" aria-labelledby="lb-profile">
-      <div className="lb-head">
+    <details className="lb-block" name="lb-steps" aria-labelledby="lb-profile" open>
+      <summary className="lb-head">
         <h2 id="lb-profile">Profile</h2>
-      </div>
+      </summary>
       <div className="lb-sheet">
         <div className="lb-cell">
           <label htmlFor="lb-name">Name</label>
@@ -254,36 +270,12 @@ function Profile({ page, edit, avatarUrl }: { page: LinkPage; edit: (p: Partial<
                   ) : null}
                 </div>
               ) : null}
-              <p id="lb-photo-help" className="text-xs text-[var(--site-ink-2)]">
-                Paste the address of a photo that is already online. Nothing is uploaded or stored by Dossier.
-              </p>
-              <details className="lb-tip" ref={tipRef} onKeyDown={(e) => e.key === "Escape" && tipRef.current?.removeAttribute("open")}>
-                <summary>
-                  <CircleHelp className="size-4" aria-hidden />
-                  How do I get an image link?
-                </summary>
-                <div className="lb-tip-pop" role="note">
-                  <ol>
-                    <li>Open a page that shows your photo: GitHub, X, your own website or a photo you posted online.</li>
-                    <li>
-                      On a computer, right-click the photo and choose <b>Copy image address</b> (Safari: <b>Copy Image Address</b>).
-                    </li>
-                    <li>
-                      On a phone, press and hold the photo, tap <b>Open image in new tab</b>, then copy the address at the top.
-                    </li>
-                    <li>Paste it in the box above. It should start with https:// and the photo appears in the preview.</li>
-                  </ol>
-                  <p>
-                    Have a GitHub link in your list? Use the GitHub photo button: it always stays up to date. LinkedIn photo addresses stop working after a few
-                    weeks, so they are best avoided.
-                  </p>
-                </div>
-              </details>
+              <PhotoFinder onPick={(url) => edit({ photoUrl: url })} />
             </div>
           </div>
         ) : null}
       </div>
-    </section>
+    </details>
   )
 }
 
@@ -376,13 +368,13 @@ function Links({
   }
 
   return (
-    <section className="lb-block" aria-labelledby="lb-links">
-      <div className="lb-head">
+    <details className="lb-block" name="lb-steps" aria-labelledby="lb-links">
+      <summary className="lb-head">
         <h2 id="lb-links">Links</h2>
         <span className="sp-data">
-          {page.links.length}/{MAX_LINKS}
+          {page.links.length}
         </span>
-      </div>
+      </summary>
       <form className="lb-add" onSubmit={add} noValidate>
         <label htmlFor="lb-new" className="sr-only">
           Add a link
@@ -439,7 +431,7 @@ function Links({
       <p className="mt-3 text-xs text-[var(--site-ink-2)]">
         Drag the handle to reorder. Profiles such as LinkedIn or GitHub can sit as small icons under your buttons.
       </p>
-    </section>
+    </details>
   )
 }
 
@@ -506,6 +498,17 @@ function Row({
         />
       </div>
       <div className="lb-tools">
+        {!link.icon || !platform ? (
+          <button
+            type="button"
+            className="lb-mark"
+            aria-pressed={Boolean(link.featured)}
+            title="Show this link larger. One per page."
+            onClick={() => onChange({ featured: !link.featured })}
+          >
+            Feature
+          </button>
+        ) : null}
         {platform ? (
           <button
             type="button"
@@ -537,48 +540,64 @@ function Row({
 
 function Themes({ page, edit }: { page: LinkPage; edit: (p: Partial<LinkPage>) => void }) {
   return (
-    <section className="lb-block" aria-labelledby="lb-theme">
-      <div className="lb-head">
+    <details className="lb-block" name="lb-steps" aria-labelledby="lb-theme">
+      <summary className="lb-head">
         <h2 id="lb-theme">Look</h2>
-      </div>
-      <div className="lb-themes" role="radiogroup" aria-labelledby="lb-theme">
-        {THEME_IDS.map((id) => {
+      </summary>
+      <div role="radiogroup" aria-labelledby="lb-theme" className="grid gap-5">
+        {LOOK_TIERS.map((tier) => (
+          <div key={tier.name} role="group" aria-labelledby={`lb-tier-${tier.name}`} className="grid gap-2.5">
+            <h3 id={`lb-tier-${tier.name}`} className="lb-tier">
+              {tier.name}
+            </h3>
+            <div className="lb-themes">
+        {tier.ids.map((id) => {
           const t = THEMES[id]
           return (
             <button key={id} type="button" role="radio" aria-checked={page.theme === id} className="lb-theme" onClick={() => edit({ theme: id })}>
+              {/* A small version of the page in this look: its ground, face, photo and three buttons in its button style. */}
               <span
-                className="lb-swatch"
-                style={{
-                  background: t.bg,
-                  color: t.ink,
-                  boxShadow: `inset 0 0 0 1px ${t.line}`,
-                }}
+                className="lb-mini"
+                data-look={id}
+                data-style={t.style}
+                style={{ "--m-bg": t.bg, "--m-ink": t.ink, "--m-btn": t.btn, "--m-line": t.line, "--m-accent": t.accent } as CSSProperties}
                 aria-hidden
               >
-                <b style={id === "marquee" ? { background: t.ink, color: t.bg } : undefined}>Aa</b>
-                <i
-                  style={{
-                    background: t.btn,
-                    boxShadow: `inset 0 0 0 1px ${t.line}`,
-                  }}
-                />
-                <i
-                  style={{
-                    background: t.btn,
-                    boxShadow: `inset 0 0 0 1px ${t.line}`,
-                    width: "70%",
-                  }}
-                />
+                <i className="lb-mini-photo" />
+                <b style={{ fontFamily: t.face === "serif" ? "var(--font-lk-serif), Georgia, serif" : "var(--font-lk), system-ui, sans-serif" }}>Mira</b>
+                <i className="lb-mini-btn" />
+                <i className="lb-mini-btn" />
+                <i className="lb-mini-btn" />
               </span>
-              <span className="flex items-baseline justify-between gap-1">
+              <span>
                 {t.label}
-                {t.motion ? <span className="text-[0.6875rem] font-medium text-[var(--site-accent-ink)]">Animated</span> : null}
+                {isProLook(id) ? <em className="lb-pro">Pro</em> : null}
               </span>
             </button>
           )
         })}
+            </div>
+          </div>
+        ))}
       </div>
-    </section>
+      {page.theme === "field" ? (
+        <div className="lb-tints" role="radiogroup" aria-label="Field colour">
+          {TINT_IDS.map((id) => (
+            <button
+              key={id}
+              type="button"
+              role="radio"
+              aria-checked={(page.tint ?? "red") === id}
+              aria-label={FIELD_TINTS[id].label}
+              title={FIELD_TINTS[id].label}
+              className="lb-tint"
+              style={{ "--t": FIELD_TINTS[id].bg } as CSSProperties}
+              onClick={() => edit({ tint: id })}
+            />
+          ))}
+        </div>
+      ) : null}
+    </details>
   )
 }
 
@@ -601,19 +620,24 @@ function Publish({
   setPage: (p: LinkPage) => void
   onBadLink: (id: string | null) => void
 }) {
-  const [name, setName] = useState("")
+  // A name typed on /links ("claim your link") arrives as ?name= and fills the claim field.
+  const [name, setName] = useState(() => (typeof window === "undefined" ? "" : (new URLSearchParams(window.location.search).get("name") ?? "").slice(0, 30)))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
+  const [upsell, setUpsell] = useState(false)
 
   if (account.status !== "ready") {
     if (account.status === "loading") return <div className="lb-publish h-12" aria-hidden />
     return (
       <div className="lb-publish grid gap-2">
-        <a href={`${ROUTES.signup}?next=${encodeURIComponent(SELF)}`} className="site-btn site-btn-primary w-full">
+        <a href={`${ROUTES.signup}?next=${encodeURIComponent(BACK)}`} className="site-btn site-btn-primary w-full">
           <span className="site-btn-label">Publish with a free account</span>
         </a>
         <p className="text-xs text-[var(--site-ink-2)]">
-          Your page goes live at {HOST}/l/yourname. This draft stays in this browser while you sign up. No card.
+          Your page goes live at {HOST}/@yourname. This draft stays in this browser while you sign up. No card.{" "}
+          <a href={`${ROUTES.login}?next=${encodeURIComponent(BACK)}`} className="underline underline-offset-2">
+            Have an account? Log in
+          </a>
         </p>
       </div>
     )
@@ -646,8 +670,10 @@ function Publish({
     }
   }
 
-  async function save(published: boolean) {
-    if (!page.name.trim()) return setError("Add your name first.")
+  async function save(published: boolean, draft: LinkPage = page) {
+    if (!draft.name.trim()) return setError("Add your name first.")
+    // A Pro look previews free; publishing it opens the upgrade sheet, which always offers a free look too.
+    if (published && isProLook(draft.theme) && !ready.pro) return setUpsell(true)
     setBusy(true)
     setError("")
     onBadLink(null)
@@ -655,11 +681,12 @@ function Publish({
       const res = await fetch("/api/link-page", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ page, published }),
+        body: JSON.stringify({ page: draft, published }),
       })
       const j = await res.json().catch(() => ({}))
       if (!res.ok) {
-        if (j.error === "invalid_link" && typeof j.index === "number") onBadLink(page.links[j.index]?.id ?? null)
+        if (j.error === "pro_required") return setUpsell(true)
+        if (j.error === "invalid_link" && typeof j.index === "number") onBadLink(draft.links[j.index]?.id ?? null)
         return setError(j.message ?? "Your page did not save. Try again.")
       }
       setPage(j.page)
@@ -671,7 +698,7 @@ function Publish({
     }
   }
 
-  const url = account.username ? `${siteConfig.url}/l/${account.username}` : ""
+  const url = account.username ? `${siteConfig.url}/@${account.username}` : ""
 
   return (
     <div className="lb-publish grid gap-2">
@@ -682,7 +709,7 @@ function Publish({
           </label>
           <div className="lb-add">
             <div className="lb-live flex-1 !border-[var(--site-rule-strong)] focus-within:!border-[var(--site-accent-ink)]">
-              <span className="sp-data shrink-0">{HOST}/l/</span>
+              <span className="sp-data shrink-0">{HOST}/@</span>
               <input
                 id="lb-handle"
                 className="lb-bare !min-h-0 !py-2"
@@ -708,6 +735,18 @@ function Publish({
               <CopyText text={url} label="Copy" />
             </div>
           ) : null}
+          {account.published && account.stats ? (
+            <p className="text-xs text-[var(--site-ink-2)]">
+              Last {account.stats.days} days: {account.stats.views} {account.stats.views === 1 ? "visit" : "visits"}, {account.stats.clicks}{" "}
+              {account.stats.clicks === 1 ? "click" : "clicks"}.{" "}
+              {account.stats.perLink
+                ? page.links
+                    .filter((l) => account.stats!.perLink![l.id])
+                    .map((l) => `${l.title.trim() || guessTitle(l.url)} ${account.stats!.perLink![l.id]}`)
+                    .join(" · ")
+                : "Clicks for each link come with any paid plan."}
+            </p>
+          ) : null}
           <button
             type="button"
             className="site-btn site-btn-primary w-full"
@@ -729,6 +768,129 @@ function Publish({
           {error}
         </p>
       ) : null}
+      {upsell ? (
+        <ProSheet
+          page={page}
+          onClose={() => setUpsell(false)}
+          onFree={() => {
+            const fall = PRO_LOOKS[page.theme]!
+            const next = { ...page, theme: fall.theme, tint: fall.tint ?? page.tint }
+            setUpsell(false)
+            setPage(next)
+            save(true, next)
+          }}
+        />
+      ) : null}
+    </div>
+  )
+}
+
+const PRO_CARD = PLAN_CARDS.find((c) => c.id === "pro")!
+
+/**
+ * The upgrade sheet: their own page in the Pro look, what Pro adds, the price, and a way out that still publishes
+ * (the look's free sibling). Never a dead end. A native dialog traps focus and closes on Escape.
+ */
+function ProSheet({ page, onClose, onFree }: { page: LinkPage; onClose: () => void; onFree: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => ref.current?.showModal(), [])
+  const look = THEMES[page.theme].label
+  const fallback = THEMES[PRO_LOOKS[page.theme]!.theme].label
+  return (
+    <dialog ref={ref} className="lb-pro-sheet" aria-labelledby="lb-pro-title" onClose={onClose} onClick={(e) => e.target === ref.current && ref.current.close()}>
+      <div className="lb-pro-shot" aria-hidden>
+        <div className="lb-pro-shot-in">
+          <LinkPageView preview page={page} handle="yourname" credit={false} />
+        </div>
+      </div>
+      <div className="grid content-start gap-4">
+        <h2 id="lb-pro-title" className="lb-pro-title">
+          Publish in {look} with Links Pro
+        </h2>
+        <ul className="lb-pro-list">
+          <li>Every Pro look: Cover, Jaipur, Carpet, Aurora, Split-flap, Stickers and Marquee</li>
+          <li>No Dossier badge on your page</li>
+          <li>Clicks for each link, kept for 365 days</li>
+          <li>Up to 5 portfolio sites on the same account</li>
+        </ul>
+        <p className="text-sm text-[var(--site-ink-2)]">
+          {PRO_CARD.price} {PRO_CARD.cadence}, {PRO_CARD.inr}.
+        </p>
+        <div className="grid gap-2">
+          <a href={`${ROUTES.billing}?buy=pro_year&next=${encodeURIComponent(BACK)}`} className="site-btn site-btn-primary w-full">
+            <span className="site-btn-label">Get Links Pro</span>
+          </a>
+          <button type="button" className="site-btn site-btn-quiet w-full" onClick={onFree}>
+            <span className="site-btn-label">Publish in {fallback} instead, free</span>
+          </button>
+        </div>
+        <p className="text-xs text-[var(--site-ink-2)]">
+          Checkout opens next. After paying you come back here to publish; your draft stays in this browser. Monthly is on the{" "}
+          <a href={ROUTES.pricing} className="underline underline-offset-2">
+            plans page
+          </a>
+          .
+        </p>
+      </div>
+    </dialog>
+  )
+}
+
+// Photos are never stored by Dossier (free Supabase tier): people point at a photo that is already online.
+// shortcut: unavatar.io is a free open-source avatar proxy with a per-visitor rate limit; self-host it if pages get heavy traffic.
+const PHOTO_SOURCES = [
+  { id: "github", label: "GitHub", url: (u: string) => `https://github.com/${u}.png` },
+  { id: "x", label: "X", url: (u: string) => `https://unavatar.io/x/${u}` },
+  { id: "youtube", label: "YouTube", url: (u: string) => `https://unavatar.io/youtube/${u}` },
+  { id: "instagram", label: "Instagram", url: (u: string) => `https://unavatar.io/instagram/${u}` },
+] as const
+
+function PhotoFinder({ onPick }: { onPick: (url: string) => void }) {
+  const [source, setSource] = useState<(typeof PHOTO_SOURCES)[number]["id"]>("github")
+  const [user, setUser] = useState("")
+  const handle = user.trim().replace(/^@/, "").replace(/[^\w.-]/g, "")
+  const pick = PHOTO_SOURCES.find((s) => s.id === source)!
+  return (
+    <div className="lb-finder" id="lb-photo-help">
+      <p className="lb-finder-title">Use the photo from a profile</p>
+      <div className="lb-finder-src" role="radiogroup" aria-label="Profile site">
+        {PHOTO_SOURCES.map((s) => (
+          <button key={s.id} type="button" role="radio" aria-checked={source === s.id} className="lb-mark !h-8" onClick={() => setSource(s.id)}>
+            {s.label}
+          </button>
+        ))}
+      </div>
+      <form
+        className="lb-finder-row"
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (handle) onPick(pick.url(handle))
+        }}
+      >
+        <input
+          className="sp-field"
+          value={user}
+          onChange={(e) => setUser(e.target.value.slice(0, 40))}
+          placeholder={`Your ${pick.label} username`}
+          aria-label={`Your ${pick.label} username`}
+          autoCapitalize="none"
+          spellCheck={false}
+        />
+        <button type="submit" className="lb-mark !h-10" disabled={!handle}>
+          Use photo
+        </button>
+      </form>
+      <p className="lb-finder-note">
+        Photo not online yet? Upload it free at{" "}
+        <a href="https://postimages.org" target="_blank" rel="noopener noreferrer">
+          postimages.org <ArrowUpRight className="inline size-3" aria-hidden />
+        </a>{" "}
+        or{" "}
+        <a href="https://imgbb.com" target="_blank" rel="noopener noreferrer">
+          imgbb.com <ArrowUpRight className="inline size-3" aria-hidden />
+        </a>
+        , copy the <b>Direct link</b> and paste it above. Already online? Right-click or long-press the photo and copy the image address.
+      </p>
     </div>
   )
 }

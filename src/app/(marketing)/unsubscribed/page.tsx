@@ -23,11 +23,10 @@ export default async function UnsubscribedPage({ searchParams }: Props) {
   if (confirm) {
     return (
       <PageHead
-        running={["Email", "Preferences"]}
         title="Stop tips and offer emails?"
         lead={<p>You will still get receipts and security emails about your account. You can turn tips back on any time in Settings.</p>}
       >
-        <form method="post" action={`/api/email/unsubscribe?${new URLSearchParams({ u, t })}`} className="border-t border-[var(--site-ink)] py-10">
+        <form method="post" action={`/api/email/unsubscribe?${new URLSearchParams({ u, t })}`} className="border-t border-[var(--site-rule)] py-10">
           <button type="submit" className="site-btn site-btn-primary">
             <span className="site-btn-label">Stop these emails</span>
           </button>
@@ -38,7 +37,6 @@ export default async function UnsubscribedPage({ searchParams }: Props) {
 
   return (
     <PageHead
-      running={["Email", "Preferences"]}
       title={error || !done ? "That link did not work." : "You will not get these emails again."}
       lead={
         <p>
@@ -48,7 +46,7 @@ export default async function UnsubscribedPage({ searchParams }: Props) {
         </p>
       }
     >
-      <div className="border-t border-[var(--site-ink)] py-10">
+      <div className="border-t border-[var(--site-rule)] py-10">
         <SiteButton href={ROUTES.settings}>Open settings</SiteButton>
       </div>
     </PageHead>

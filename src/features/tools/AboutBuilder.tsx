@@ -83,7 +83,7 @@ export function AboutBuilder() {
                 </button>
               ))}
             </div>
-            <div role="tabpanel" className="mt-4 border border-[var(--site-ink)] bg-[var(--site-sheet)] p-5 sm:p-6">
+            <div role="tabpanel" className="mt-4 rounded-3xl bg-[var(--site-paper-deep)] p-6 sm:p-8">
               <p className="whitespace-pre-line text-[1.0625rem] leading-relaxed">{current.text}</p>
               <div className="mt-5 flex items-center justify-between gap-3 border-t border-[var(--site-rule)] pt-4">
                 <span className={cn("sp-data", current.text.length > LIMIT && "!text-[var(--site-danger)]")}>
@@ -95,7 +95,7 @@ export function AboutBuilder() {
             <ToolHandoff className="mt-10" title="The same words can open your portfolio." body="Upload your resume and paste this into the intro of your Dossier site. One story, everywhere you apply." />
           </>
         ) : (
-          <p className="border-t border-[var(--site-ink)] pt-5 text-[var(--site-ink-2)]">Answer the first question to see your About section take shape.</p>
+          <p className="border-t border-[var(--site-rule)] pt-5 text-[var(--site-ink-2)]">Answer the first question to see your About section take shape.</p>
         )}
       </div>
     </div>

@@ -2,11 +2,12 @@
 
 import { startTransition, useEffect, useRef, useState } from "react"
 import Link from "next/link"
-import { AlertCircle, Lock } from "lucide-react"
+import { AlertCircle, ArrowRight, FileText } from "lucide-react"
 
 import { toast } from "sonner"
 
 import { gsap, MOTION_OK, REDUCED_MOTION, useGSAP } from "@/components/marketing/motion/gsap"
+import { MotionIcon } from "@/components/marketing/MotionIcon"
 import { Logo } from "@/components/marketing/primitives"
 import { ParsingLoader } from "@/features/dossier/components/ParsingLoader"
 import { PortfolioBuildStepper, type BuildVisualStep } from "@/features/dossier/components/PortfolioBuildStepper"
@@ -37,7 +38,7 @@ function clearWorkspaceStorage() {
   }
 }
 
-function BuilderHeader({
+export function BuilderHeader({
   visualStep,
   progress,
   showStartOver,
@@ -49,25 +50,17 @@ function BuilderHeader({
   onStartOver: () => void
 }) {
   return (
-    <header className="shrink-0 border-b border-[var(--site-rule)] bg-[var(--site-paper)]">
-      <div className="site-wrap flex flex-wrap items-center gap-x-6 gap-y-1.5 py-1.5 sm:py-2.5">
-        <Link href={ROUTES.home} aria-label={messages.build.backHome} className="order-1 rounded-lg">
-          <Logo />
-        </Link>
-        <div className="order-3 w-full pb-1 md:order-2 md:mx-auto md:w-full md:max-w-md md:flex-1 md:pb-0">
-          <PortfolioBuildStepper visualStep={visualStep} progress={progress} />
-        </div>
-        <div className="order-2 ml-auto flex h-10 items-center md:order-3 md:min-w-24 md:justify-end">
-          {showStartOver ? (
-            <button
-              type="button"
-              onClick={onStartOver}
-              className="inline-flex h-10 items-center rounded-lg px-3 text-sm font-semibold text-[var(--site-ink-2)] hover:bg-black/[0.05] hover:text-[var(--site-ink)]"
-            >
-              {messages.build.startOver}
-            </button>
-          ) : null}
-        </div>
+    <header className="bf-bar">
+      <Link href={ROUTES.home} aria-label={messages.build.backHome} className="rounded-lg px-2">
+        <Logo />
+      </Link>
+      <PortfolioBuildStepper visualStep={visualStep} progress={progress} />
+      <div className="flex justify-end">
+        {showStartOver ? (
+          <button type="button" onClick={onStartOver} className="ws-quiet-btn">
+            {messages.build.startOver}
+          </button>
+        ) : null}
       </div>
     </header>
   )
@@ -80,7 +73,7 @@ function ParseFailure({ message, onRetry, onChooseAnother }: { message: string; 
         <AlertCircle className="mt-0.5 size-5 shrink-0" aria-hidden />
         <div className="min-w-0">
           <p className="font-semibold">We could not build your site.</p>
-          <p className="mt-0.5 text-sm">{message}</p>
+          <p className="mt-0.5">{message}</p>
         </div>
       </div>
       <div className="mt-3 flex flex-col gap-2 sm:flex-row">
@@ -143,7 +136,7 @@ function BuildCurtain({ onDone }: { onDone: () => void }) {
     <div ref={el} className="lb-curtain bf-root" aria-hidden>
       <BuilderHeader visualStep={2} progress={1} showStartOver={false} onStartOver={onDone} />
       <div className="bf-main">
-        <div className="bf-step site-wrap max-w-3xl py-3 sm:py-6">
+        <div className="bf-step site-wrap max-w-[72rem] py-3 sm:py-6">
           <ParsingLoader frozen />
         </div>
       </div>
@@ -207,7 +200,10 @@ export function DossierPortfolioWorkspace() {
     })
   }, [])
 
-  const visualStep: BuildVisualStep = loading ? 2 : draftFile ? 1 : 0
+  // Back from the look step returns to upload and keeps the file, so it is one tap to carry on.
+  const [revisit, setRevisit] = useState(false)
+  const onLook = Boolean(draftFile) && !revisit
+  const visualStep: BuildVisualStep = loading ? 2 : onLook ? 1 : 0
   const progress = loading ? buildProgress(stageIndex) : undefined
 
   // Build finished: keep the live plate over the studio for a moment and fade it off (see BuildCurtain).
@@ -227,6 +223,7 @@ export function DossierPortfolioWorkspace() {
   const startOver = () => {
     cancel()
     setDraftFile(null)
+    setRevisit(false)
     useDossierStore.getState().reset()
     usePortfolioStore.getState().reset()
     useStudioUiStore.getState().reset()
@@ -247,7 +244,7 @@ export function DossierPortfolioWorkspace() {
     )
   }
 
-  const stepKey = loading ? "parse" : draftFile ? "look" : "upload"
+  const stepKey = loading ? "parse" : onLook ? "look" : "upload"
 
   if (opening) {
     return (
@@ -265,26 +262,37 @@ export function DossierPortfolioWorkspace() {
 
       <div className="bf-main">
         {loading ? (
-          <StepFrame stepKey={stepKey} className="max-w-3xl">
+          <StepFrame stepKey={stepKey} className="max-w-[72rem]">
             <ParsingLoader key={file ? `${file.name}-${file.size}` : "parse"} onCancel={cancel} />
           </StepFrame>
-        ) : !draftFile ? (
-          <StepFrame stepKey={stepKey} className="max-w-2xl gap-3 sm:gap-4">
-            <div>
-              <h1 className="text-[1.5rem] font-bold leading-[1.05] tracking-[-0.035em] sm:text-[2.25rem]" style={{ fontFamily: "var(--site-display)" }}>
-                {build.uploadHeading}
-              </h1>
-              <p className="mt-1.5 text-sm text-[var(--site-ink-2)] sm:mt-2 sm:text-base">{build.uploadSub}</p>
+        ) : !onLook ? (
+          <StepFrame stepKey={stepKey} className="max-w-[72rem]">
+            <div className="bf-upload">
+              <div className="bf-upload-copy">
+                <h1 className="bf-h1">{build.uploadHeading}</h1>
+                <p className="bf-lead">{build.uploadSub}</p>
+                {draftFile ? (
+                  <button type="button" className="bf-carry" onClick={() => setRevisit(false)}>
+                    <FileText aria-hidden />
+                    <span className="min-w-0 flex-1">
+                      <b>Carry on with {draftFile.name}</b>
+                      <span>Or drop a different PDF</span>
+                    </span>
+                    <ArrowRight aria-hidden />
+                  </button>
+                ) : (
+                  <ResumeSessionCard />
+                )}
+                <p className="bf-privacy">
+                  <MotionIcon name="shield" className="size-5 shrink-0" />
+                  {build.privacyNote}
+                </p>
+              </div>
+              <UploadZone className="min-h-[17rem]" onSelectFile={(f) => (setDraftFile(f), setRevisit(false))} disabled={loading} />
             </div>
-            <ResumeSessionCard />
-            <UploadZone className="flex-1" onSelectFile={setDraftFile} disabled={loading} />
-            <p className="flex gap-2 pb-1 text-xs text-[var(--site-ink-2)] sm:text-sm">
-              <Lock className="mt-0.5 size-3.5 shrink-0 sm:size-4" aria-hidden />
-              {build.privacyNote}
-            </p>
           </StepFrame>
         ) : (
-          <StepFrame stepKey={stepKey} className="max-w-[72rem] gap-3">
+          <StepFrame stepKey={stepKey} className="max-w-[80rem] gap-3">
             {error ? (
               <ParseFailure
                 message={error}
@@ -296,7 +304,7 @@ export function DossierPortfolioWorkspace() {
               />
             ) : null}
             <PortfolioStyleConfigureCard
-              file={draftFile}
+              file={draftFile!}
               busy={loading}
               onPickDifferent={() => {
                 useDossierStore.getState().setError(null)
@@ -306,7 +314,8 @@ export function DossierPortfolioWorkspace() {
                 useDossierStore.getState().setError(null)
                 setDraftFile(next)
               }}
-              onGenerate={(ctx, options) => void submit(draftFile, ctx, options)}
+              onBack={() => setRevisit(true)}
+              onGenerate={(ctx, options) => void submit(draftFile!, ctx, options)}
             />
           </StepFrame>
         )}

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next"
-import { Bricolage_Grotesque, Geist_Mono, Inter, Inter_Tight, Mr_Dafoe } from "next/font/google"
+import dynamic from "next/dynamic"
+import { Funnel_Display, Funnel_Sans, Geist_Mono, Inter, Inter_Tight } from "next/font/google"
 
 import { Analytics, AuthEventTracker } from "@/components/analytics/Analytics"
 import { AppProviders } from "@/components/providers/app-providers"
@@ -7,6 +8,9 @@ import { buildPageMetadata } from "@/config/seo"
 import { messages } from "@/config/messages"
 
 import "./globals.css"
+
+/** Click-to-comment toolbar for Claude. Imported this way because a plain import ships 445 KB to production. */
+const Agentation = process.env.NODE_ENV === "development" ? dynamic(() => import("agentation").then((m) => m.Agentation)) : null
 
 const inter = Inter({
   subsets: ["latin"],
@@ -27,17 +31,16 @@ const geistMono = Geist_Mono({
 })
 
 /** Display face for marketing and app headings. Named `--font-site-display` so it never collides with the portfolio engine's `--font-display`. */
-const bricolage = Bricolage_Grotesque({
+const funnelDisplay = Funnel_Display({
   subsets: ["latin"],
   variable: "--font-site-display",
   display: "swap",
 })
 
-/** The signature script of the Dossier wordmark. */
-const wmScript = Mr_Dafoe({
+/** Reading face for the site and the app. */
+const funnelSans = Funnel_Sans({
   subsets: ["latin"],
-  weight: "400",
-  variable: "--font-wm-script",
+  variable: "--font-site-sans",
   display: "swap",
 })
 
@@ -58,7 +61,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f5f0" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
     { media: "(prefers-color-scheme: dark)", color: "#111827" },
   ],
 }
@@ -69,11 +72,12 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${interTight.variable} ${geistMono.variable} ${bricolage.variable} ${wmScript.variable} h-full`}>
+    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${interTight.variable} ${geistMono.variable} ${funnelDisplay.variable} ${funnelSans.variable} h-full`}>
       <body className="min-h-full" suppressHydrationWarning>
         <AppProviders>{children}</AppProviders>
         <Analytics />
         <AuthEventTracker />
+        {Agentation ? <Agentation endpoint="http://localhost:4747" /> : null}
       </body>
     </html>
   )

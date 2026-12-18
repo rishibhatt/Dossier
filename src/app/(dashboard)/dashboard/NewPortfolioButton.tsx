@@ -15,13 +15,13 @@ export function NewPortfolioButton({ atLimit, plan }: { atLimit: boolean; plan: 
   const content = (
     <>
       <Plus className="size-4" aria-hidden />
-      New portfolio
+      New site
     </>
   )
 
   if (!atLimit) {
     return (
-      <Link href={ROUTES.build} className="dx-btn dx-btn-primary w-full sm:w-auto">
+      <Link href={ROUTES.build} className="dx-btn dx-btn-outline shrink-0">
         {content}
       </Link>
     )
@@ -30,7 +30,7 @@ export function NewPortfolioButton({ atLimit, plan }: { atLimit: boolean; plan: 
   return (
     <button
       type="button"
-      className="dx-btn dx-btn-primary w-full sm:w-auto"
+      className="dx-btn dx-btn-outline shrink-0"
       onClick={() =>
         openUpgrade("portfolio_limit", {
           plan,

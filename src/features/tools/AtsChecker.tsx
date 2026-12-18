@@ -1,11 +1,12 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { ArrowRight, Check, X } from "lucide-react"
 
 import { runAtsScan, type Severity } from "@/features/tools/atsScan"
 import { BULLET_HANDOFF_KEY } from "@/features/tools/bulletGen"
+import { ScanStage } from "@/features/tools/ScanStage"
 import { ToolHandoff } from "@/features/tools/ToolHandoff"
 import { track } from "@/lib/analytics"
 import { cn } from "@/lib/utils"
@@ -13,11 +14,39 @@ import { useSaved } from "@/features/tools/useSaved"
 
 const MIN_WORDS = 60
 const SEV_LABEL: Record<Severity, string> = { high: "Fix first", medium: "Fix next", low: "Polish" }
+const CHECKS = ["Keyword match, weighted", "Sections a parser looks for", "Columns, tables and symbols", "Contact details in the header", "Numbers in bullets", "Action verbs and weak openers", "Years and degree asked for", "Job title match", "Bullet rewrites"]
+
+/** The score counts up to its number while the ring fills. */
+function ScoreRing({ score }: { score: number }) {
+  const [n, setN] = useState(0)
+  useEffect(() => {
+    const dur = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1100
+    let raf = 0
+    const t0 = performance.now()
+    const run = (t: number) => {
+      const k = dur ? Math.min(1, (t - t0) / dur) : 1
+      setN(Math.round(score * (1 - Math.pow(1 - k, 3))))
+      if (k < 1) raf = requestAnimationFrame(run)
+    }
+    raf = requestAnimationFrame(run)
+    return () => cancelAnimationFrame(raf)
+  }, [score])
+  const ring = score >= 75 ? "#1f9d55" : score >= 50 ? "#e0a100" : "#b42318"
+  return (
+    <div className="score-ring" style={{ "--p": n, "--ring": ring } as React.CSSProperties} role="img" aria-label={`ATS score ${score} out of 100`}>
+      <span>
+        <b>{n}</b>
+        <span className="text-[0.9375rem] text-[var(--site-ink-2)]">of 100</span>
+      </span>
+    </div>
+  )
+}
 
 export function AtsChecker() {
   const [resume, setResume] = useState("")
   const [jd, setJd] = useSaved("ats_jd", "")
   const [ran, setRan] = useState<{ resume: string; jd: string } | null>(null)
+  const [scanning, setScanning] = useState(false)
   const words = resume.split(/\s+/).filter(Boolean).length
   const report = useMemo(() => (ran ? runAtsScan(ran.resume, ran.jd) : null), [ran])
 
@@ -29,11 +58,17 @@ export function AtsChecker() {
           e.preventDefault()
           if (words < MIN_WORDS) return
           setRan({ resume, jd })
+          setScanning(true)
+          // Phones stack the results under the form: bring the scan into view so it is seen.
+          if (window.matchMedia("(max-width: 1023px)").matches) {
+            const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+            requestAnimationFrame(() => document.getElementById("ats-results")?.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" }))
+          }
           track("ats_scan_run", { has_job_description: jd.trim().length >= 120, resume_words: words })
         }}
       >
         <label htmlFor="ats-resume" className="sp-label">
-          1. Your resume text
+          Your resume text
         </label>
         <textarea
           id="ats-resume"
@@ -49,7 +84,7 @@ export function AtsChecker() {
         </p>
 
         <label htmlFor="ats-jd" className="sp-label mt-6 block">
-          2. The job post <span className="font-normal text-[var(--site-ink-3)]">(recommended)</span>
+          The job post <span className="font-normal text-[var(--site-ink-3)]">(recommended)</span>
         </label>
         <textarea
           id="ats-jd"
@@ -59,23 +94,18 @@ export function AtsChecker() {
           placeholder="Paste the full job description. Without it you get the parsing and bullet checks, but no keyword match."
           className="sp-field min-h-44 resize-y"
         />
-        <button type="submit" disabled={words < MIN_WORDS} className="site-btn site-btn-primary mt-4 w-full">
+        <button type="submit" disabled={words < MIN_WORDS || scanning} className="site-btn site-btn-primary mt-4 w-full">
           <span className="site-btn-label">{words < MIN_WORDS ? `Paste at least ${MIN_WORDS} words of resume` : ran ? "Scan again" : "Scan my resume"}</span>
         </button>
       </form>
 
-      <div className="min-w-0 lg:col-span-7" aria-live="polite">
-        {report ? (
-          <div>
-            <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--site-ink)] pb-4">
-              <p>
-                <span className="block text-sm text-[var(--site-ink-2)]">ATS score</span>
-                <span className="text-[4.5rem] font-bold leading-none tracking-[-0.04em]" style={{ fontFamily: "var(--site-display)" }}>
-                  {report.score}
-                </span>
-                <span className="sp-data ml-1">/ 100</span>
-              </p>
-              <p className="max-w-[20rem] text-right text-sm text-[var(--site-ink-2)]">
+      <div id="ats-results" className="min-w-0 scroll-mt-24 lg:col-span-7" aria-live="polite">
+        {report && !scanning ? (
+          <div className="reveal-in">
+            <div className="flex flex-wrap items-center gap-6 rounded-[2rem] bg-[var(--site-paper-deep)] p-5 sm:p-6">
+              <ScoreRing score={report.score} />
+              <p className="min-w-0 flex-1 text-[var(--site-ink-2)]">
+                <span className="dash-h2 mb-1 block text-[var(--site-ink)]">ATS score</span>
                 {report.matchPct === null
                   ? "No job post pasted, so keywords are not scored. Add one for the full scan."
                   : `${report.matchPct}% of the job's weighted keywords found in your resume.`}
@@ -85,12 +115,12 @@ export function AtsChecker() {
             <ul className="mt-5 grid gap-3 sm:grid-cols-2">
               {report.parts.map((p) => (
                 <li key={p.label}>
-                  <div className="flex justify-between text-sm">
+                  <div className="flex justify-between text-[0.9375rem]">
                     <span>{p.label}</span>
-                    <span className="sp-no">{p.score}</span>
+                    <span className="font-semibold tabular-nums">{p.score}</span>
                   </div>
-                  <div className="mt-1 h-1.5 bg-[var(--site-rule)]" role="presentation">
-                    <div className="h-full bg-[var(--site-ink)]" style={{ width: `${p.score}%` }} />
+                  <div className="score-bar mt-1.5" role="presentation">
+                    <div style={{ width: `${p.score}%` }} />
                   </div>
                 </li>
               ))}
@@ -103,16 +133,10 @@ export function AtsChecker() {
                 </h2>
                 <ul className="mt-4 flex flex-wrap gap-2">
                   {report.keywords.map((k) => (
-                    <li
-                      key={k.term}
-                      className={cn(
-                        "inline-flex items-center gap-1.5 border px-2.5 py-1 text-sm",
-                        k.found ? "border-[var(--site-rule-strong)] bg-[var(--site-sheet)]" : "border-[var(--site-danger)] text-[var(--site-danger)]"
-                      )}
-                    >
-                      {k.found ? <Check className="size-3.5 text-[var(--site-ok)]" aria-label="Found" /> : <X className="size-3.5" aria-label="Missing" />}
+                    <li key={k.term} className={cn("kw", k.found ? "kw-on" : "kw-off")}>
+                      {k.found ? <Check className="size-3.5" aria-label="Found" /> : <X className="size-3.5" aria-label="Missing" />}
                       {k.term}
-                      {k.found && !k.inExperience ? <span className="sp-data">list only</span> : null}
+                      {k.found && !k.inExperience ? <span className="opacity-70">list only</span> : null}
                     </li>
                   ))}
                 </ul>
@@ -121,15 +145,15 @@ export function AtsChecker() {
 
             <h2 className="site-h3 mt-10">Fix these, in this order</h2>
             {report.issues.length ? (
-              <ol className="mt-4 border-t border-[var(--site-rule)]">
+              <ol className="mt-4 grid gap-2">
                 {report.issues.map((i, k) => (
-                  <li key={i.id} className="grid grid-cols-[2rem_minmax(0,1fr)] gap-2 border-b border-[var(--site-rule)] py-4">
-                    <span className="sp-no text-[var(--site-accent-ink)]">{k + 1}.</span>
+                  <li key={i.id} className="fix-card">
+                    <span className="fix-no">{k + 1}</span>
                     <div>
                       <p className="font-semibold">
-                        {i.title} <span className="sp-data ml-1 font-normal">{SEV_LABEL[i.severity]}</span>
+                        {i.title} <span className={cn("sev", `sev-${i.severity}`)}>{SEV_LABEL[i.severity]}</span>
                       </p>
-                      {i.evidence ? <p className="sp-data mt-1 break-words">Found: {i.evidence}</p> : null}
+                      {i.evidence ? <p className="mt-1 break-words text-[0.9375rem] text-[var(--site-ink-2)]">Found: {i.evidence}</p> : null}
                       <p className="mt-1 text-[0.9375rem] leading-relaxed text-[var(--site-ink-2)]">{i.fix}</p>
                     </div>
                   </li>
@@ -146,13 +170,13 @@ export function AtsChecker() {
                 </h2>
                 <ul className="mt-4 grid gap-4">
                   {report.bulletFixes.map((b) => (
-                    <li key={b.line} className="border border-[var(--site-rule)] p-4 text-[0.9375rem]">
+                    <li key={b.line} className="rounded-3xl bg-[var(--site-paper-deep)] p-5 text-[0.9375rem]">
                       <p className="text-[var(--site-ink-2)]">{b.line}</p>
-                      <p className="sp-data mt-2">{b.reason}</p>
+                      <p className="mt-2 font-medium text-[#b42318]">{b.reason}</p>
                       {b.rewrite ? <p className="mt-2 font-medium">{b.rewrite}</p> : null}
                       <Link
                         href="/tools/resume-bullet-point-generator"
-                        className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--site-accent-ink)] underline-offset-4 hover:underline"
+                        className="mt-3 inline-flex items-center gap-1.5 text-[0.9375rem] font-semibold text-[var(--site-accent-ink)] underline-offset-4 hover:underline"
                         onClick={() => {
                           try {
                             sessionStorage.setItem(BULLET_HANDOFF_KEY, b.line)
@@ -175,14 +199,7 @@ export function AtsChecker() {
             <ToolHandoff className="mt-8" title="Fixed it? See it as a website." body="Upload the updated PDF and Dossier sets it as a portfolio site you can send alongside your application." />
           </div>
         ) : (
-          <div className="sp-cells grid-cols-2 text-sm">
-            {["Keyword match, weighted", "Sections a parser looks for", "Columns, tables and symbols", "Contact details in the header", "Numbers in bullets", "Action verbs and weak openers", "Years and degree asked for", "Job title match", "Bullet rewrites"].map((c, k) => (
-              <p key={c} className="flex gap-3 p-4">
-                <span className="sp-no text-[var(--site-ink-3)]">{String(k + 1).padStart(2, "0")}</span>
-                {c}
-              </p>
-            ))}
-          </div>
+          <ScanStage checks={CHECKS} running={scanning} onDone={() => setScanning(false)} />
         )}
       </div>
     </div>

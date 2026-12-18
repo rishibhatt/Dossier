@@ -43,7 +43,7 @@ export function PreviewStage({
     <div className="rz-stage" aria-label="Preview">
       <div className="rz-stage-head">
         <span className="rz-mono" aria-live="polite">
-          {templateLabel} · {paperLabel} · {status}
+          {[templateLabel, paperLabel, status].filter(Boolean).join(" · ")}
         </span>
         <div className="rz-segment rz-mono rz-hide-phone" role="radiogroup" aria-label="Zoom">
           <button type="button" role="radio" aria-checked={zoom === "fit"} onClick={() => setZoom("fit")}>

@@ -21,27 +21,19 @@ export default function ToolsPage() {
     <>
       <PageLd name="Free career tools" path="/tools" />
       <PageHead
-        running={["Free tools", `${String(FREE_TOOLS.length).padStart(3, "0")} tools`]}
-        title="Small tools for a better application."
+        title="Fix the resume first, free"
         lead={<p>Each one does a single job, runs in your browser and asks for nothing. Use them on their own, or as the warm-up before you build your site.</p>}
       />
-      <section aria-label="Tools" className="site-wrap pb-8">
-        <ul className="border-t border-[var(--site-ink)]">
+      <section aria-label="Tools" className="site-wrap">
+        <ul className="sp-cells sm:grid-cols-2 lg:gap-5">
           {FREE_TOOLS.map((t) => (
             <li key={t.slug}>
-              <Link
-                href={`${ROUTES.tools}/${t.slug}`}
-                className="group grid grid-cols-[3rem_minmax(0,1fr)_auto] items-baseline gap-3 border-b border-[var(--site-rule)] py-7 transition-colors hover:bg-[var(--site-sheet)] sm:grid-cols-[4rem_minmax(0,5fr)_minmax(0,5fr)_auto] sm:px-2"
-              >
-                <span className="sp-no text-sm text-[var(--site-ink-3)]">{t.no}</span>
-                <span className="text-[clamp(1.375rem,2.6vw,2rem)] font-bold leading-tight tracking-[-0.025em]" style={{ fontFamily: "var(--site-display)" }}>
-                  {t.name}
+              <Link href={`${ROUTES.tools}/${t.slug}`} className="sp-cell-link group min-h-52 sm:p-8">
+                <span className="flex items-start justify-between gap-4">
+                  <span className="site-h3">{t.name}</span>
+                  <ArrowUpRight className="size-6 shrink-0 transition-transform duration-300 [transition-timing-function:var(--site-ease)] group-hover:-translate-y-1 group-hover:translate-x-1" aria-hidden />
                 </span>
-                <span className="col-span-2 col-start-2 text-[0.9375rem] text-[var(--site-ink-2)] sm:col-span-1 sm:col-start-3">{t.output}</span>
-                <ArrowUpRight
-                  className="col-start-3 row-start-1 size-5 self-center transition-transform duration-300 [transition-timing-function:var(--site-ease)] group-hover:-translate-y-1 group-hover:translate-x-1 sm:col-start-4"
-                  aria-hidden
-                />
+                <span className="mt-auto max-w-[36ch] text-lg text-[var(--site-ink-2)]">{t.output}</span>
               </Link>
             </li>
           ))}

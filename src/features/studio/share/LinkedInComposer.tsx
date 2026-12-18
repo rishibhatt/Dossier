@@ -36,7 +36,7 @@ export function LinkedInComposer({ url, facts, onPost }: { url: string; facts: S
   }
 
   return (
-    <div className="mt-2.5 grid gap-2.5 border border-[var(--site-rule-strong)] bg-[var(--site-sheet)] p-2.5 [border-radius:4px] @[18rem]:p-3">
+    <div className="mt-2.5 grid gap-2.5 rounded-2xl bg-white p-4 @[18rem]:p-3">
       <div role="radiogroup" aria-label="Kind of post" className="flex flex-wrap gap-1.5">
         {TONES.map((t) => (
           <button
@@ -45,7 +45,7 @@ export function LinkedInComposer({ url, facts, onPost }: { url: string; facts: S
             role="radio"
             aria-checked={tone === t.id}
             onClick={() => pickTone(t.id)}
-            className="inline-flex min-h-9 items-center border px-3 text-xs font-medium transition-colors [border-radius:4px] aria-checked:border-[var(--site-ink)] aria-checked:bg-[var(--site-ink)] aria-checked:text-[var(--site-paper)] aria-[checked=false]:border-[var(--site-rule-strong)] aria-[checked=false]:hover:border-[var(--site-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--site-accent-ink)]"
+            className="inline-flex min-h-11 items-center rounded-full bg-[var(--site-paper-deep)] px-4 font-medium transition-colors aria-checked:bg-[var(--site-ink)] aria-checked:text-[var(--site-paper)] aria-[checked=false]:hover:bg-[#e9e9eb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--site-accent-ink)]"
           >
             {t.label}
           </button>
@@ -60,14 +60,14 @@ export function LinkedInComposer({ url, facts, onPost }: { url: string; facts: S
         rows={9}
         onChange={(e) => (setText(e.target.value), setEdited(true))}
         aria-invalid={over || undefined}
-        className="sp-field min-h-[12rem] w-full resize-y !text-sm !leading-relaxed"
+        className="sp-field min-h-[12rem] w-full resize-y !text-[0.9375rem] !leading-relaxed"
       />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className={`sp-data sp-no ${over ? "!text-[var(--site-danger)]" : ""}`}>
           {text.length.toLocaleString()} / {LINKEDIN_POST_LIMIT.toLocaleString()}
         </p>
         {edited ? (
-          <button type="button" onClick={() => (setText(postDraft(url, facts, tone)), setEdited(false))} className="text-xs underline underline-offset-2">
+          <button type="button" onClick={() => (setText(postDraft(url, facts, tone)), setEdited(false))} className="min-h-11 text-[0.9375rem] underline underline-offset-2">
             Reset to our draft
           </button>
         ) : null}
@@ -77,7 +77,7 @@ export function LinkedInComposer({ url, facts, onPost }: { url: string; facts: S
           <SocialIcon platform="linkedin" className="size-4" />
           <span className="site-btn-label">Open LinkedIn</span>
         </button>
-        <button type="button" onClick={() => void copyText(text, "Post copied")} className="site-btn site-btn-ghost site-btn-sm">
+        <button type="button" onClick={() => void copyText(text, "Post copied")} className="sh-btn sh-btn-grey">
           <Copy className="size-4" aria-hidden />
           <span className="site-btn-label">Copy text</span>
         </button>

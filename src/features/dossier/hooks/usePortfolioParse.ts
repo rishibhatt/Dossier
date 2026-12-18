@@ -142,6 +142,7 @@ export function usePortfolioParse() {
       formData.append("variationSeed", String(generationContext.variationSeed))
       // "Let Dossier choose": the server picks the template from the resume instead of the style the person tapped.
       if (options.auto) formData.append("autoStyle", "1")
+      if (generationContext.templateId) formData.append("templateId", generationContext.templateId)
 
       const isCurrent = () => controller.current === mine
 

@@ -25,17 +25,17 @@ export function HeroPlate({ slides, sampleLabel }: { slides: HeroSlide[]; sample
   }, [i, playing, held, slides.length])
 
   return (
-    <div className="sp-crop">
+    <div className="min-w-0">
       <figure
-        className="relative overflow-hidden border border-[var(--site-rule-strong)] bg-[var(--site-paper-deep)]"
+        className="relative overflow-hidden rounded-3xl bg-[var(--site-paper-deep)]"
         onPointerEnter={() => setHeld(true)}
         onPointerLeave={() => setHeld(false)}
         onFocus={() => setHeld(true)}
         onBlur={() => setHeld(false)}
       >
-        <div className="sp-data flex items-center justify-between gap-3 border-b border-[var(--site-rule-strong)] bg-[var(--site-sheet)] px-4 py-2.5" aria-live="polite">
+        <div className="sp-data flex items-center justify-between gap-3 px-5 py-2.5" aria-live="polite">
           <span className="sp-no truncate">
-            No. {s.no} <b className="font-semibold text-[var(--site-ink)]">{s.name}</b> <span className="hidden sm:inline">· {s.layout}</span>
+            <b className="font-semibold text-[var(--site-ink)]">{s.name}</b> <span className="hidden sm:inline">· {s.layout}</span>
           </span>
           <span className="flex shrink-0 items-center gap-2">
             {slides.map((x, k) => (
@@ -47,7 +47,7 @@ export function HeroPlate({ slides, sampleLabel }: { slides: HeroSlide[]; sample
                 aria-pressed={k === i}
                 className="hidden size-11 place-items-center sm:grid"
               >
-                <span className={`block h-1 w-5 ${k === i ? "bg-[var(--site-ink)]" : "bg-[var(--site-rule-strong)]"}`} />
+                <span className={`block h-1 w-5 rounded-full ${k === i ? "bg-[var(--site-ink)]" : "bg-[var(--site-rule-strong)]"}`} />
               </button>
             ))}
             <button

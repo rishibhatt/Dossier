@@ -53,7 +53,7 @@ export default async function AdminUser({ params }: { params: Promise<{ id: stri
           <h1 className="min-w-0 break-all text-[1.75rem] font-bold leading-tight tracking-[-0.03em]" style={{ fontFamily: "var(--site-display)" }}>
             {user.email ?? user.id}
           </h1>
-          {user.is_test ? <span className="sp-data rounded-[2px] border border-[var(--site-rule-strong)] px-1.5 py-0.5">test</span> : null}
+          {user.is_test ? <span className="sp-data rounded-lg border border-[var(--site-rule-strong)] px-1.5 py-0.5">test</span> : null}
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-[var(--site-ink-2)]">
           <span>Joined {when(user.created_at)}</span>
@@ -66,7 +66,7 @@ export default async function AdminUser({ params }: { params: Promise<{ id: stri
         </div>
       </div>
 
-      <section aria-label="Summary" className="grid grid-cols-2 gap-px overflow-hidden rounded-[2px] border border-[var(--site-rule-strong)] bg-[var(--site-rule)] lg:grid-cols-4">
+      <section aria-label="Summary" className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-[var(--site-rule-strong)] bg-[var(--site-rule)] lg:grid-cols-4">
         <Stat label="Plan" value={expired ? "free" : user.plan} note={expired ? `${user.plan} expired ${expires}` : user.plan_expires_at ? `until ${day(user.plan_expires_at)}` : user.plan === "free" ? "never paid" : "no end date"} />
         <Stat label="Credits" value={d.balance} />
         <Stat label="Sites published" value={d.portfolios.length} />
@@ -160,7 +160,7 @@ export default async function AdminUser({ params }: { params: Promise<{ id: stri
           <Panel title="Add or remove credits">
             <CreditsForm userId={user.id} />
           </Panel>
-          <form action={setTestAction} className="rounded-[2px] border border-[var(--site-rule-strong)] bg-[var(--site-sheet)] p-4 text-sm">
+          <form action={setTestAction} className="rounded-lg border border-[var(--site-rule-strong)] bg-[var(--site-sheet)] p-4 text-sm">
             <input type="hidden" name="userId" value={user.id} />
             <input type="hidden" name="isTest" value={user.is_test ? "0" : "1"} />
             <p className="text-[var(--site-ink-2)]">{user.is_test ? "Test account: left out of every number." : "Real account: counted in the numbers."}</p>

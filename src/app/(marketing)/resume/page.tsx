@@ -2,7 +2,6 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { ArrowRight, Check, Plus } from "lucide-react"
 
-import { RunningHead } from "@/components/marketing/PageHead"
 import { SiteButton } from "@/components/marketing/primitives"
 import { buildPageMetadata } from "@/config/seo"
 import { siteConfig } from "@/config/site"
@@ -129,18 +128,12 @@ export default function ResumeLandingPage() {
       {/* Hero */}
       <section aria-labelledby="hero-title">
         <div className="site-wrap pt-6 sm:pt-10">
-          <div className="sp-data flex items-center justify-between gap-4 border-b border-[var(--site-ink)] pb-2">
-            <span>Dossier Resume</span>
-            <span className="hidden sm:inline">{entries.length} tested templates · 7 country formats</span>
-            <span className="sp-no">No. 002</span>
-          </div>
-
-          <div className="sp-columns grid grid-cols-1 lg:grid-cols-12">
-            <div className="min-w-0 border-[var(--site-rule-strong)] pt-6 lg:col-span-7 lg:border-r lg:py-12 lg:pr-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12">
+            <div className="min-w-0 pt-6 lg:col-span-7 lg:py-12 lg:pr-10">
               <HeroPlate slides={slides} sampleLabel={sample.label} />
             </div>
 
-            <div className="flex min-w-0 flex-col justify-center gap-6 pb-12 pt-8 lg:col-span-5 lg:py-14 lg:pl-10 lg:[&>*]:bg-[var(--site-paper)]">
+            <div className="flex min-w-0 flex-col justify-center gap-6 pb-12 pt-8 lg:col-span-5 lg:py-14 lg:pl-10">
               <h1 id="hero-title" className="site-h1 max-w-[15ch] lg:text-[clamp(3rem,4.4vw,4.25rem)]">
                 Build your resume and download the PDF free
               </h1>
@@ -149,7 +142,7 @@ export default function ResumeLandingPage() {
                 exactly.
               </p>
 
-              <div className="border border-dashed border-[var(--site-ink)] bg-[var(--site-sheet)] p-2">
+              <div>
                 <div className="flex flex-col gap-2 sm:flex-row">
                   <SiteButton href={ROUTES.resumeTemplates} size="lg" arrow className="sm:flex-1">
                     Pick a template
@@ -164,7 +157,7 @@ export default function ResumeLandingPage() {
                 </p>
               </div>
 
-              <p className="text-sm text-[var(--site-ink-2)]">
+              <p className="text-[0.9375rem] text-[var(--site-ink-2)]">
                 Your old resume is read on your device, never uploaded.{" "}
                 <Link href={ROUTES.resumeNew} className="site-link-mark font-medium text-[var(--site-ink)]">
                   Or start from a sample
@@ -176,9 +169,8 @@ export default function ResumeLandingPage() {
       </section>
 
       {/* Pick by situation */}
-      <section aria-labelledby="tpl-title" className="border-t border-[var(--site-rule-strong)] bg-[var(--site-paper-deep)] py-20 sm:py-28">
+      <section aria-labelledby="tpl-title" className="bg-[var(--site-paper-deep)] py-20 sm:py-28">
         <div className="site-wrap">
-          <RunningHead label="Templates" no="003" />
           <div className="grid gap-6 lg:grid-cols-12">
             <h2 id="tpl-title" className="site-h2 lg:col-span-7">
               Start from where you are, not from a gallery.
@@ -189,23 +181,27 @@ export default function ResumeLandingPage() {
             </p>
           </div>
 
-          <ul className="mt-12 border-t border-[var(--site-ink)]">
+          <ul className="mt-12 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {SITUATIONS.map(([situation, slug]) => {
               const t = entries.find((x) => x.slug === slug)
               if (!t) return null
+              const th = getThumb(t.templateId, t.sample, "a4")
               return (
-                <li key={slug} className="border-b border-[var(--site-rule)]">
+                <li key={slug} className="min-w-0">
                   <Link
                     href={`${ROUTES.resumeTemplates}/${t.slug}`}
-                    className="group grid min-h-16 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-1 py-4 sm:grid-cols-[minmax(0,1fr)_14rem_auto]"
+                    className="rs-pick group flex h-full min-h-24 items-center gap-4 rounded-[1.25rem] bg-white p-3 pr-5"
                   >
-                    <span className="text-[1.0625rem] font-semibold leading-snug group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4">
-                      {situation}
+                    <span className="rs-pick-page relative h-[4.75rem] w-14 shrink-0 overflow-hidden rounded-lg bg-white" aria-hidden>
+                      {th ? <img src={th.src} alt="" loading="lazy" decoding="async" className="block w-full" /> : null}
                     </span>
-                    <span className="sp-data col-start-1 row-start-2 sm:col-start-2 sm:row-start-1">
-                      {t.engine.no} {t.engine.name} · {t.engine.layout.toLowerCase()}
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[1.0625rem] font-semibold leading-snug">{situation}</span>
+                      <span className="mt-1 block text-[0.9375rem] text-[var(--site-ink-2)]">
+                        {t.engine.name} · {t.engine.layout.toLowerCase()}
+                      </span>
                     </span>
-                    <ArrowRight className="size-4 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 sm:col-start-3" aria-hidden />
+                    <ArrowRight className="size-5 shrink-0 transition-transform duration-300 group-hover:translate-x-1" aria-hidden />
                   </Link>
                 </li>
               )
@@ -222,7 +218,6 @@ export default function ResumeLandingPage() {
       {/* What a parser reads */}
       <section aria-labelledby="parse-title" className="py-20 sm:py-28">
         <div className="site-wrap">
-          <RunningHead label="Parse-back" no="004" />
           <div className="grid gap-6 lg:grid-cols-12">
             <h2 id="parse-title" className="site-h2 lg:col-span-7">
               What a parser reads from your PDF
@@ -246,7 +241,7 @@ export default function ResumeLandingPage() {
             <div className="min-w-0 overflow-x-auto lg:col-span-8">
               <table className="rs-table">
                 <caption className="sp-data pb-3 text-left">
-                  R-001 Ledger · A4 · read {PARSE_SAMPLE.testedAt} with {PARSE_SAMPLE.extractor} · {parseFound}/{PARSE_SAMPLE.fields.length} fields found
+                  Ledger · A4 · read {PARSE_SAMPLE.testedAt} with {PARSE_SAMPLE.extractor} · {parseFound}/{PARSE_SAMPLE.fields.length} fields found
                 </caption>
                 <thead>
                   <tr>
@@ -266,12 +261,12 @@ export default function ResumeLandingPage() {
                       <td className="rs-num !whitespace-normal">{f.value}</td>
                       <td className="!pr-0 text-right">
                         {f.found ? (
-                          <span className="rs-ok inline-flex items-center gap-1 text-sm">
+                          <span className="rs-ok inline-flex items-center gap-1 text-[0.9375rem]">
                             <Check className="size-3.5" aria-hidden />
                             <span className="max-sm:sr-only">Yes</span>
                           </span>
                         ) : (
-                          <span className="text-sm text-[var(--site-danger)]">No</span>
+                          <span className="text-[0.9375rem] text-[var(--site-danger)]">No</span>
                         )}
                       </td>
                     </tr>
@@ -280,7 +275,7 @@ export default function ResumeLandingPage() {
                     <th scope="row">PDF title</th>
                     <td className="rs-num !whitespace-normal">{PARSE_SAMPLE.pdfTitle}</td>
                     <td className="!pr-0 text-right">
-                      <span className="rs-ok inline-flex items-center gap-1 text-sm">
+                      <span className="rs-ok inline-flex items-center gap-1 text-[0.9375rem]">
                         <Check className="size-3.5" aria-hidden />
                         <span className="max-sm:sr-only">Set</span>
                       </span>
@@ -298,9 +293,8 @@ export default function ResumeLandingPage() {
       </section>
 
       {/* The editor */}
-      <section aria-labelledby="editor-title" className="border-t border-[var(--site-rule-strong)] bg-[var(--site-paper-deep)] py-20 sm:py-28">
+      <section aria-labelledby="editor-title" className="bg-[var(--site-paper-deep)] py-20 sm:py-28">
         <div className="site-wrap">
-          <RunningHead label="The editor" no="005" />
           <div className="grid gap-6 lg:grid-cols-12">
             <h2 id="editor-title" className="site-h2 lg:col-span-7">
               Type on the left. The page sets on the right.
@@ -329,7 +323,7 @@ export default function ResumeLandingPage() {
 
           <div className="mt-12 grid gap-10 lg:grid-cols-12">
             <h3 className="site-h3 lg:col-span-5">What you get in the editor</h3>
-            <dl className="min-w-0 border-t border-[var(--site-ink)] lg:col-span-7">
+            <dl className="min-w-0 border-t border-[var(--site-rule)] lg:col-span-7">
               {[
                 ["Preview as you type", "The preview is set by the same typesetter that makes your PDF, again a moment after each keystroke, so the download matches it line for line."],
                 ["Switch templates", "Your words stay put when you change template, paper size, density or accent colour."],
@@ -351,7 +345,6 @@ export default function ResumeLandingPage() {
       {/* Resume to website */}
       <section aria-labelledby="site-title" className="py-20 sm:py-28">
         <div className="site-wrap">
-          <RunningHead label="Resume to website" no="006" />
           <div className="grid gap-6 lg:grid-cols-12">
             <h2 id="site-title" className="site-h2 lg:col-span-7">
               Then turn the same resume into a website
@@ -369,21 +362,23 @@ export default function ResumeLandingPage() {
             </div>
           </div>
 
-          <ol className="mt-12 grid border-y border-[var(--site-ink)] sm:grid-cols-3">
+          <ol className="mt-12 grid gap-3 sm:grid-cols-3">
             {[
               ["Download your PDF", "Free with a free account. The file is yours to send anywhere."],
               ["Press “Turn it into a website”", "The editor hands the PDF straight to the website builder. Nothing to upload again."],
               ["Pick a look and publish", "Shuffle through the looks, then publish at a Dossier link you can put on the resume itself."],
             ].map(([k, v], i) => (
-              <li key={k} className={`p-6 sm:p-8 ${i > 0 ? "border-t border-[var(--site-rule-strong)] sm:border-l sm:border-t-0" : ""}`}>
-                <span className="sp-data sp-no">Step {i + 1} of 3</span>
-                <p className="site-h3 mt-3 !text-[1.25rem]">{k}</p>
+              <li key={k} className="rounded-3xl bg-[var(--site-paper-deep)] p-6 sm:p-8">
+                <span className="grid size-10 place-items-center rounded-full bg-[var(--site-ink)] font-semibold text-white" aria-hidden>
+                  {i + 1}
+                </span>
+                <p className="site-h3 mt-5 !text-[1.25rem]">{k}</p>
                 <p className="site-body mt-2">{v}</p>
               </li>
             ))}
           </ol>
 
-          <div className="mt-10 grid gap-5 border border-[var(--site-ink)] bg-[var(--site-sheet)] p-6 sm:p-8 lg:grid-cols-12 lg:items-center">
+          <div className="mt-10 grid gap-5 rounded-3xl bg-[var(--site-paper-deep)] p-6 sm:p-8 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-8">
               <h3 className="site-h3">Need a cover letter for the same job?</h3>
               <p className="site-body mt-2">
@@ -401,9 +396,8 @@ export default function ResumeLandingPage() {
       </section>
 
       {/* Price */}
-      <section aria-labelledby="price-title" className="border-t border-[var(--site-rule-strong)] py-20 sm:py-28">
+      <section aria-labelledby="price-title" className="py-20 sm:py-28">
         <div className="site-wrap">
-          <RunningHead label="Price" no="007" />
           <div className="grid gap-6 lg:grid-cols-12">
             <h2 id="price-title" className="site-h2 lg:col-span-7">
               The PDF download is free on every plan
@@ -412,8 +406,8 @@ export default function ResumeLandingPage() {
               Paid plans are for the portfolio site. If you already have one, it covers more resumes too.
             </p>
           </div>
-          <div className="mt-12 grid grid-cols-1 border-y border-[var(--site-ink)] lg:grid-cols-2">
-            <div className="bg-[var(--site-ink)] p-6 text-[var(--site-paper)] sm:p-8">
+          <div className="mt-12 grid grid-cols-1 gap-3 lg:grid-cols-2">
+            <div className="rounded-3xl bg-[var(--site-ink)] p-6 text-[var(--site-paper)] sm:p-8">
               <div className="flex items-baseline justify-between gap-3">
                 <h3 className="site-h3">Free</h3>
                 <span className="sp-data !text-white/70">No card</span>
@@ -431,7 +425,7 @@ export default function ResumeLandingPage() {
                 Pick a template
               </SiteButton>
             </div>
-            <div className="border-t border-[var(--site-rule-strong)] p-6 sm:p-8 lg:border-l lg:border-t-0">
+            <div className="rounded-3xl bg-[var(--site-paper-deep)] p-6 sm:p-8">
               <div className="flex items-baseline justify-between gap-3">
                 <h3 className="site-h3">Starter or Pro</h3>
                 <span className="sp-data">Portfolio plans</span>
@@ -453,11 +447,10 @@ export default function ResumeLandingPage() {
       {/* FAQ */}
       <section aria-labelledby="faq-title" className="faq border-t border-[var(--site-rule-strong)] py-20 sm:py-28">
         <div className="site-wrap grid grid-cols-1 gap-10 lg:grid-cols-12">
-          <RunningHead label="Questions" no="008" className="!mb-0 lg:col-span-12" />
           <h2 id="faq-title" className="site-h2 lg:col-span-4">
-            Fair questions.
+            Good questions
           </h2>
-          <div className="min-w-0 border-t border-[var(--site-ink)] lg:col-span-8">
+          <div className="min-w-0 border-t border-[var(--site-rule)] lg:col-span-8">
             {FAQ.map((f) => (
               <details key={f.q} className="group border-b border-[var(--site-rule)]">
                 <summary className="flex min-h-16 cursor-pointer items-center justify-between gap-6 py-4 text-left">

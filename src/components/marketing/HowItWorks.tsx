@@ -3,7 +3,6 @@
 import { useRef, useState } from "react"
 
 import { HowPlate } from "@/components/marketing/HowPlates"
-import { RunningHead } from "@/components/marketing/PageHead"
 import { DESKTOP, gsap, MOTION_OK, ScrollTrigger, useGSAP } from "@/components/marketing/motion/gsap"
 import type { SamplePerson } from "@/components/marketing/sample"
 import { cn } from "@/lib/utils"
@@ -30,16 +29,13 @@ export const HOW_STEPS = [
 /**
  * Four steps, one proof plate each. On desktop the plate column sticks and swaps as each step reaches the
  * middle of the screen; on phones every step carries its own plate. Reduced motion swaps without animating.
- * `no` is the home page's section number; pass `null` where the section stands alone (it drops the running head).
  */
 export function HowItWorks({
   person,
   headingLevel: H = "h2",
-  no = "003",
 }: {
   person: SamplePerson
   headingLevel?: "h1" | "h2"
-  no?: string | null
 }) {
   const root = useRef<HTMLElement>(null)
   const [active, setActive] = useState(0)
@@ -72,12 +68,11 @@ export function HowItWorks({
   return (
     <section ref={root} id="how" aria-labelledby="how-title" className="scroll-mt-20 pb-20 pt-16 sm:pb-28 sm:pt-24">
       <div className="site-wrap">
-        {no ? <RunningHead label="How it works" no={no} /> : null}
-        <div className="grid gap-6 border-b border-[var(--site-rule-strong)] pb-10 lg:grid-cols-12">
-          <H id="how-title" className="site-h2 lg:col-span-7">
+        <div>
+          <H id="how-title" className="site-h2 max-w-[16ch]">
             From a PDF to a link in four steps.
           </H>
-          <p className="site-lead self-end lg:col-span-5">
+          <p className="site-lead mt-6">
             Nothing to fill in by hand. The longest part is choosing between looks you like.
           </p>
         </div>
@@ -92,13 +87,12 @@ export function HowItWorks({
                 key={s.title}
                 data-step
                 className={cn(
-                  "border-b border-[var(--site-rule)] py-10 transition-opacity duration-300 lg:min-h-[62vh] lg:py-16 lg:pl-10",
+                  "py-10 transition-opacity duration-300 lg:min-h-[62vh] lg:py-16 lg:pl-10",
                   active !== k && "lg:opacity-45"
                 )}
               >
                 <h3 className="site-h3 max-w-[24ch] text-[clamp(1.5rem,2.6vw,2.125rem)]">
-                  <span className="sp-no mr-2 text-[var(--site-accent-ink)]">{k + 1}.</span>
-                  {s.title}
+                                    {s.title}
                 </h3>
                 <p className="site-body mt-4">{s.body}</p>
                 <HowPlate step={k} person={person} className="mt-8 lg:hidden" />

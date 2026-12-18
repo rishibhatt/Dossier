@@ -411,7 +411,7 @@ export const PORTFOLIO_POSTS: readonly Post[] = [
       { t: "p", text: "For LinkedIn wording, the free [headline writer](/tools/headline-writer) and [About section builder](/tools/linkedin-about) help with the first lines." },
 
       { t: "h2", text: "What about a link-in-bio page?" },
-      { t: "p", text: "A link-in-bio page is a short list of links, useful on Instagram or X. It can point to your portfolio. Dossier has a free [link-in-bio page](/tools/link-in-bio) if you need both." },
+      { t: "p", text: "A link-in-bio page is a short list of links, useful on Instagram or X. It can point to your portfolio. Dossier has a free [link-in-bio page](/links) if you need both." },
 
       { t: "h2", text: "Make the website from your resume" },
       { t: "p", text: "If you have a resume, most of the website is written. [Dossier](/tools/resume-to-website) turns the PDF into a personal site you can restyle and publish at one link, free for one site. See [portfolio examples](/portfolio-examples) from people who did it." },

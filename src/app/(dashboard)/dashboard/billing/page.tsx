@@ -4,6 +4,7 @@ import { Check } from "lucide-react"
 
 import { buildPageMetadata } from "@/config/seo"
 import { PlanBuy } from "@/features/billing/BuyButton"
+import { safeNextPath } from "@/lib/auth/safeNext"
 import { OfferBar } from "@/features/billing/OfferBar"
 import { PlanPrice } from "@/features/billing/PlanPrice"
 import { messages } from "@/config/messages"
@@ -23,21 +24,23 @@ export const metadata: Metadata = buildPageMetadata({
 const display = { fontFamily: "var(--site-display)" } as const
 const RANK: Record<PlanId, number> = { free: 0, starter: 1, pro: 2 }
 
-type PageProps = { searchParams: Promise<{ buy?: string }> }
+type PageProps = { searchParams: Promise<{ buy?: string; next?: string }> }
 
 export default async function BillingPage({ searchParams }: PageProps) {
   const ctx = await getDashboardContext()
   // `?buy=<product>`: sent here from a pricing button after signing up. That product's checkout opens on arrival.
-  const { buy } = await searchParams
+  // `?next=`: a page to return to once the payment is verified (the Links Studio's publish step).
+  const { buy, next } = await searchParams
+  const then = next ? safeNextPath(next) : undefined
   const autoBuy = isProductId(buy) ? buy : undefined
   const autoPlan = autoBuy ? PRODUCTS[autoBuy].plan : undefined
 
   return (
-    <div className="mx-auto max-w-5xl">
+    <div >
       <div className="mb-6">
         <OfferBar cta={false} />
       </div>
-      <h1 className="text-[clamp(1.75rem,4vw,2.5rem)] font-bold leading-[1.05] tracking-[-0.04em]" style={display}>
+      <h1 className="dash-title" style={display}>
         {messages.dashboard.nav.billing}
       </h1>
       <p className="mt-2 max-w-xl text-[var(--site-ink-2)]">
@@ -60,7 +63,7 @@ export default async function BillingPage({ searchParams }: PageProps) {
               aria-label={`${p.name} plan${current ? ", your current plan" : ""}`}
             >
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-lg font-bold tracking-[-0.02em]" style={display}>
+                <h2 className="dash-h2" style={display}>
                   {p.name}
                 </h2>
                 {current ? (
@@ -84,13 +87,13 @@ export default async function BillingPage({ searchParams }: PageProps) {
               </ul>
               <div className="mt-6">
                 {current && p.id === "pro" ? (
-                  <PlanBuy plan="pro" autoBuy={autoPlan === "pro" ? autoBuy : undefined} />
+                  <PlanBuy plan="pro" autoBuy={autoPlan === "pro" ? autoBuy : undefined} then={then} />
                 ) : current ? (
                   <p className="text-center text-sm font-medium text-[var(--site-ink-2)]">You are on this plan</p>
                 ) : included || p.id === "free" ? (
                   <p className="text-center text-sm font-medium text-[var(--site-ink-2)]">Included in your plan</p>
                 ) : (
-                  <PlanBuy plan={p.id} autoBuy={autoPlan === p.id ? autoBuy : undefined} />
+                  <PlanBuy plan={p.id} autoBuy={autoPlan === p.id ? autoBuy : undefined} then={then} />
                 )}
               </div>
             </li>

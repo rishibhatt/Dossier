@@ -12,7 +12,7 @@ import { useStudioUiStore } from "@/store/useStudioUiStore"
 type Box = { top: number; left: number; width: number; height: number; visTop: number; visBottom: number; right: number }
 
 /**
- * Selection on the canvas: a violet proof outline around the chosen section, a tag with its name,
+ * Selection on the canvas: an outline around the chosen section, a tag with its name,
  * and an ink tool strip that stays inside the visible frame while the section scrolls.
  * Everything is reachable by touch; nothing waits for hover.
  */
@@ -71,8 +71,8 @@ export function SectionToolbar({ host, scroller }: { host: HTMLElement | null; s
     <>
       <div aria-hidden className="ws-sel" style={{ top: box.top, left: box.left, width: box.width, height: box.height, clipPath: `inset(${Math.max(0, box.visTop - box.top)}px 0 ${Math.max(0, box.top + box.height - box.visBottom)}px 0)` }} />
       <span aria-hidden className="ws-sel-tag" style={{ top: tagTop, left: box.left }}>
-        {String(index + 1).padStart(2, "0")} {label}
-        {pos ? ` / style ${pos.at} of ${pos.of}` : ""}
+        {label}
+        {pos && pos.of > 1 ? `, style ${pos.at} of ${pos.of}` : ""}
       </span>
       <div role="toolbar" aria-label={`${label} section tools`} className="ws-tools" style={{ top, right: `max(0.5rem, calc(100% - ${box.right - 8}px))` }}>
         <button type="button" disabled={index <= 0} onClick={() => moveSection(id, -1)} aria-label={`Move ${label} up`}>

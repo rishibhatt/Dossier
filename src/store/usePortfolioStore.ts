@@ -2,6 +2,7 @@ import { arrayMove } from "@dnd-kit/sortable"
 import { create } from "zustand"
 
 import { resolveVariant, VARIANT_IDS } from "@/components/portfolio/sections/registry"
+import { themedVariantIds } from "@/components/portfolio/themes"
 import type { TextPath } from "@/components/portfolio/sections/types"
 import { DEFAULT_GENERATION_CONTEXT } from "@/lib/design/generationContext"
 import type { PortfolioStylePreset } from "@/lib/design/stylePrompts"
@@ -169,7 +170,7 @@ export const usePortfolioStore = create<PortfolioStoreState>((set, get) => {
   }
 
   const nextVariant = (current: string, type: PortfolioSectionType) => {
-    const ids = VARIANT_IDS[type]
+    const ids = themedVariantIds(type, VARIANT_IDS[type], get().designConfig!.meta.templateId)
     const cur = resolveVariant(type, current, templateVariant(get().designConfig!, type))
     return ids[(ids.indexOf(cur) + 1) % ids.length]!
   }

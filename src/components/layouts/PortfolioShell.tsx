@@ -1,12 +1,16 @@
 import type { ReactNode } from "react"
 
-export type NavItem = { href: string; label: string }
+import type { PortfolioSectionType } from "@/types/dossier"
+
+export type NavItem = { href: string; label: string; type: PortfolioSectionType }
 
 type Props = {
   /** No nav when navStyle is "none" or only one destination exists. */
   nav: NavItem[] | null
   name: string
   role: string
+  /** A theme's own nav, drawn instead of the bar. */
+  themedNav?: ReactNode
   children: ReactNode
 }
 
@@ -28,10 +32,12 @@ function Links({ items, className }: { items: NavItem[]; className: string }) {
  * Pure shell for all three layouts (stack / rail / wide are CSS, keyed by data-pf-shell on the root).
  * Nav is built from the sections that render. Narrow widths get a no-JS <details> menu.
  */
-export function PortfolioShell({ nav, name, role, children }: Props) {
+export function PortfolioShell({ nav, name, role, themedNav, children }: Props) {
   return (
     <div className="pf-shell">
-      {nav ? (
+      {nav && themedNav ? (
+        themedNav
+      ) : nav ? (
         // Past 7 links a top bar runs off the edge: wide layouts keep the Menu instead (the side rail lists them all).
         <header className="pf-nav" {...(nav.length > 7 ? { "data-pf-many": "" } : {})}>
           <nav className="pf-wrap pf-nav__in" aria-label="Portfolio sections">

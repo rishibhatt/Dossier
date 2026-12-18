@@ -25,6 +25,7 @@ import type { PortfolioGenerationContext } from "@/lib/design/generationContext"
 import {
   STYLE_PRESET_TEMPLATE_BIAS,
   buildConfigFromTemplate,
+  getTemplate,
   getTemplateSpec,
   normalizeCategory,
   orderSectionsForTemplate,
@@ -37,6 +38,7 @@ import type { Mode } from "@/lib/llm/types"
 import { readResume, type ResumeData } from "@/lib/pdf/extractSections"
 import { parsePdfFromBuffer } from "@/lib/pdf/parsePdf"
 import { createEmptySection } from "@/lib/portfolio/createEmptySection"
+import { withProjectCovers } from "@/lib/portfolio/projectCovers"
 import { guessProfession, GROUP_MEDIA_SECTION, portfolioGroup } from "@/lib/portfolio/professions"
 import { parsedFromStructured, type ParsedResume, type ProfessionCluster } from "@/lib/parseResume"
 import type { BuildPreview, BuildStage } from "@/types/buildStream"
@@ -241,6 +243,7 @@ export async function executePortfolioPipeline(
       ...(guess.sure ? {} : { professionAsk: true }),
     },
   }
+  document = await withProjectCovers(document)
   emit("llm_extract_done", { ...previewOf(document), source })
 
   const parsedResume = applyBrief(parsedFromStructured(data, cleanedText), category, brief)
@@ -261,6 +264,9 @@ export async function executePortfolioPipeline(
     const match = ranked.find((r) => r.template.direction === generationContext.designDirection)
     if (match && match.score >= top.score - 35) top = match
   }
+
+  const chosen = generationContext.templateId ? getTemplate(generationContext.templateId) : undefined
+  if (chosen) top = { ...top, template: chosen }
 
   const spec = getTemplateSpec(top.template.id)
   if (spec) {

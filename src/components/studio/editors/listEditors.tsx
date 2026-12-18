@@ -1,6 +1,9 @@
 "use client"
 
-import { ChipsField, Field, ImageField, ItemList, SplitField } from "@/components/studio/editors/fields"
+import { useState } from "react"
+
+import { ChipsField, Field, ItemList, SplitField } from "@/components/studio/editors/fields"
+import { PicturesField } from "@/components/studio/editors/pictureFields"
 import { patchSection } from "@/features/studio/sectionOps"
 import type {
   PortfolioCertificationsSection,
@@ -40,6 +43,28 @@ export function ExperienceEditor({ s }: { s: PortfolioExperienceSection }) {
   )
 }
 
+/** One tap: use the picture the project's own page shares when someone posts its link. */
+function CoverFromLink({ link, onFound }: { link: string; onFound: (imageUrl: string) => void }) {
+  const [state, setState] = useState<"idle" | "busy" | "none">("idle")
+  const look = async () => {
+    setState("busy")
+    const res = await fetch(`/api/link-meta?url=${encodeURIComponent(link)}`).catch(() => null)
+    const image = res?.ok ? ((await res.json().catch(() => null)) as { image?: string | null } | null)?.image : null
+    if (image) onFound(image)
+    else setState("none")
+  }
+  return (
+    <div>
+      <button type="button" onClick={look} disabled={state === "busy"} className="site-btn site-btn-ghost site-btn-sm">
+        <span className="site-btn-label">{state === "busy" ? "Looking..." : "Use the picture from this link"}</span>
+      </button>
+      <p role="status" className="mt-1 text-[0.8125rem]">
+        {state === "none" ? "That page does not share a picture. Choose an image above." : ""}
+      </p>
+    </div>
+  )
+}
+
 export function ProjectsEditor({ s }: { s: PortfolioProjectsSection }) {
   return (
     <ItemList
@@ -55,7 +80,14 @@ export function ProjectsEditor({ s }: { s: PortfolioProjectsSection }) {
           <Field label="What it is" multiline value={it.description} onChange={(description) => set({ description })} />
           <Field label="Link" type="url" placeholder="https://" value={it.link ?? ""} onChange={(v) => set({ link: v.trim() || null })} />
           <SplitField label="Tools" sep="," hint="Separate with commas." values={it.tech} onChange={(tech) => set({ tech })} />
-          <ImageField label="Cover image" value={it.imageUrl} onChange={(imageUrl) => set({ imageUrl })} />
+          <PicturesField
+            label="Pictures"
+            firstIs="Cover"
+            max={8}
+            values={[it.imageUrl, ...(it.images ?? [])].filter((v): v is string => Boolean(v?.trim()))}
+            onChange={([cover, ...images]) => set({ imageUrl: cover ?? null, images })}
+          />
+          {it.link?.trim() && !it.imageUrl ? <CoverFromLink key={it.link} link={it.link} onFound={(imageUrl) => set({ imageUrl })} /> : null}
         </>
       )}
     />

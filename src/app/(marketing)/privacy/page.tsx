@@ -50,7 +50,7 @@ const BODY: Block[] = [
 export default function PrivacyPage() {
   return (
     <>
-      <PageHead running={["Legal", "Privacy"]} title="Privacy policy" lead={<p>Plain terms about your data.</p>} />
+      <PageHead title="Privacy policy" lead={<p>Plain terms about your data.</p>} />
       <section className="site-wrap pb-20">
         <Prose blocks={BODY} />
       </section>

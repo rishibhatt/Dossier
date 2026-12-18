@@ -10,9 +10,9 @@ export function sampleOf(id: string) {
   return SAMPLE_RESUMES.find((s) => s.id === id) ?? SAMPLE_RESUMES[0]!
 }
 
-/** Mono data line: number, paper, columns, body face and size. */
+/** Data line: paper, columns, body face and size. */
 export function dataLine(t: TemplateEntry) {
-  return `${t.engine.no} · A4 / Letter · ${t.engine.columns} col · ${t.body.face} ${t.body.size}`
+  return `A4 / Letter · ${t.engine.columns} col · ${t.body.face} ${t.body.size}`
 }
 
 export function thumbAlt(t: TemplateEntry, sampleId = t.sample) {
@@ -49,7 +49,7 @@ export function TestStamp({ v, id, className, compact = false }: { v: Verificati
   )
 }
 
-/** One template as a ruled cell: a real render on a white plate, name, data line, and the dated test stamp. */
+/** One template: a real render on a white plate, name, tagline, and the dated test stamp. */
 export function TemplateCard({
   t,
   headingLevel: H = "h3",
@@ -83,12 +83,6 @@ export function TemplateCard({
         </span>
         <span className="flex flex-col gap-1">
           <H className="rs-card-name">{t.engine.name}</H>
-          <span className="sp-data">
-            <span className="sm:hidden">
-              {t.engine.no} · {t.engine.columns} col · {t.body.face}
-            </span>
-            <span className="hidden sm:inline">{dataLine(t)}</span>
-          </span>
           <span className="text-[0.9375rem] leading-snug text-[var(--site-ink-2)]">{t.tagline}</span>
         </span>
       </Link>

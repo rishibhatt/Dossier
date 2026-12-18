@@ -16,6 +16,9 @@ export const metadata: Metadata = buildPageMetadata({
 })
 
 /** Billing with checkout opening for the plan's main product (Pro: the year pass, as /pricing shows). */
+const LINKS_STUDIO = "/links/studio"
+/** Shown on signup and login when the visitor came to publish a link page. */
+const LINKS_NOTE = "Create your account to publish your link page. Your draft is saved in this browser, and the Studio opens again at the publish step."
 const buyPath = (plan: "starter" | "pro") => `${ROUTES.billing}?buy=${plan === "pro" ? "pro_year" : "starter"}`
 
 type PageProps = { searchParams: Promise<{ next?: string; plan?: string }> }
@@ -27,6 +30,7 @@ function contextNote(plan: string | undefined, invited: boolean, next: string | 
       ? "Create a free account and the builder opens with your resume ready. Publish your first site and you and the friend who invited you each get a credit."
       : "Create a free account and the builder opens with your resume ready. No card needed."
   }
+  if (next?.startsWith(LINKS_STUDIO)) return LINKS_NOTE
   if (plan === "starter" || plan === "pro") {
     const name = plan === "starter" ? "Starter" : "Pro"
     return `Create a free account first. Then checkout for ${name} opens, and you can pay with UPI or a card.`

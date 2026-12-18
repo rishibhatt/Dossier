@@ -84,6 +84,7 @@ export const PLAN_CARDS: readonly PlanCard[] = [
       { text: "3 design shuffles a day" },
       { text: "Edit every line of text" },
       { text: "Small Dossier badge on your page" },
+      { text: "Link-in-bio page: unlimited links, six looks" },
       { text: "Resume builder: free PDF, 2 saved resumes" },
     ],
     cta: "Start free",
@@ -97,7 +98,8 @@ export const PLAN_CARDS: readonly PlanCard[] = [
     summary: "One payment. No badge, and the code is yours.",
     features: [
       { text: "Everything in Free" },
-      { text: "Dossier badge removed" },
+      { text: "Dossier badge removed, on your link page too" },
+      { text: "Clicks for each link on your link page, 365 days" },
       { text: "Shuffle designs as much as you like" },
       { text: "Download your site as a ZIP and host it anywhere" },
       { text: "Up to 200 saved resumes" },
@@ -114,6 +116,7 @@ export const PLAN_CARDS: readonly PlanCard[] = [
     features: [
       { text: "Everything in Starter" },
       { text: "Up to 5 portfolios" },
+      { text: "Every Pro look on your link page" },
       { text: "Visit counts for each page" },
       { text: "Your own domain", soon: true },
       { text: "Pay per month or year. Nothing renews by itself" },

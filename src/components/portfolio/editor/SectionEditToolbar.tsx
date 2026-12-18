@@ -15,6 +15,7 @@ import { useRef } from "react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { resolveVariant } from "@/components/portfolio/sections/registry"
+import { themedVariantIds } from "@/components/portfolio/themes"
 import { SECTION_VARIANT_CYCLE } from "@/lib/portfolio/sectionVariantPools"
 import { usePortfolioStore } from "@/store/usePortfolioStore"
 import type { DesignSectionPlan } from "@/types/designEngine"
@@ -65,7 +66,8 @@ export function SectionEditToolbar({ section, plan, dragAttributes, dragListener
     e.target.value = ""
   }
 
-  const pool = SECTION_VARIANT_CYCLE[section.type]
+  const templateId = usePortfolioStore((s) => s.designConfig?.meta.templateId)
+  const pool = themedVariantIds(section.type, SECTION_VARIANT_CYCLE[section.type], templateId)
   const variantHint = `Layout: ${resolveVariant(section.type, plan.variant)} (${pool.length} styles)`
 
   return (

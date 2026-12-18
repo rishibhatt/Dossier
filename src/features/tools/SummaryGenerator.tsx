@@ -93,7 +93,7 @@ export function SummaryGenerator() {
             Two to four skills or tools
           </label>
           <input id="sg-skills" value={v.skills} onChange={set("skills", 160)} placeholder="SQL, Python, Tableau" className="sp-field" aria-describedby="sg-skills-hint" />
-          <p id="sg-skills-hint" className="mt-1.5 text-xs text-[var(--site-ink-2)]">
+          <p id="sg-skills-hint" className="mt-1.5 text-[0.9375rem] text-[var(--site-ink-2)]">
             Separate with commas. Use the words from the job post.
           </p>
           {ideas.length ? (
@@ -118,7 +118,7 @@ export function SummaryGenerator() {
             One result you are proud of
           </label>
           <input id="sg-proof" value={v.proof} onChange={set("proof", 160)} placeholder="Built a pricing dashboard that cut markdown losses by 12%" className="sp-field" aria-describedby="sg-proof-hint" />
-          <p id="sg-proof-hint" className="mt-1.5 text-xs text-[var(--site-ink-2)]">
+          <p id="sg-proof-hint" className="mt-1.5 text-[0.9375rem] text-[var(--site-ink-2)]">
             Start with a verb. A number makes it stronger.
           </p>
         </div>
@@ -128,12 +128,12 @@ export function SummaryGenerator() {
         <ResultsJump targetId="sg-results" count={out.length} noun={["summary", "summaries"]} />
         {out.length ? (
           <>
-            <ol className="border-t border-[var(--site-ink)]">
+            <ol className="border-t border-[var(--site-rule)]">
               {out.map((s, k) => (
                 <li key={s.shape} className="border-b border-[var(--site-rule)] py-5">
                   <div className="sp-data flex justify-between gap-3">
                     <span>
-                      <span className="sp-no">{String(k + 1).padStart(2, "0")}</span> {s.shape}
+                      {s.shape}
                     </span>
                     <span className={s.text.length > SUMMARY_LIMIT ? "text-[var(--site-danger)]" : undefined}>{s.text.length} characters</span>
                   </div>
@@ -158,7 +158,7 @@ export function SummaryGenerator() {
             )}
           </>
         ) : (
-          <p className="border-t border-[var(--site-ink)] pt-5 text-[var(--site-ink-2)]">Start with the job you want. Summaries appear here as you type.</p>
+          <p className="border-t border-[var(--site-rule)] pt-5 text-[var(--site-ink-2)]">Start with the job you want. Summaries appear here as you type.</p>
         )}
       </div>
     </div>

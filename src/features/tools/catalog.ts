@@ -78,11 +78,11 @@ export const FREE_TOOLS: readonly FreeTool[] = [
     name: "Link-in-bio page",
     title: "Free link-in-bio page, a simple Linktree alternative | Dossier",
     description:
-      "Make a free link-in-bio page for Instagram, LinkedIn or TikTok: your name, a short bio and up to 12 links, with a live preview. Publish it at your own Dossier link.",
+      "Make a free link-in-bio page for Instagram, LinkedIn or TikTok: your name, a short bio, unlimited links, animated looks and a live preview. Publish it at your own Dossier link.",
     query: "link in bio for resume",
     h1: "One link for your bio, with your work behind it.",
     intro: "Paste your links, drag them into order and pick a look. The preview is the page people will see. Publishing is free.",
-    output: "A published page at dossier-cv.com/l/yourname, and a text version to copy",
+    output: "A published page at dossier-cv.com/@yourname, and a text version to copy",
     cta: "Publish it with your portfolio",
   },
   {

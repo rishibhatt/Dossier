@@ -15,7 +15,6 @@ export default function ContactPage() {
   return (
     <>
       <PageHead
-        running={["Contact", "Write to us"]}
         title="Ask us anything."
         lead={<p>Questions about your site, your plan or a bug. A person reads every message.</p>}
       />

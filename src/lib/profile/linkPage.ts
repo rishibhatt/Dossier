@@ -2,20 +2,35 @@ import "server-only"
 
 import { cache } from "react"
 
-import { readPage, type LinkPage } from "@/features/tools/linkPage"
+import { publicLook, readPage, type LinkPage } from "@/features/tools/linkPage"
+import { shouldShowCredit } from "@/lib/portfolio/published"
 import { USERNAME_PATTERN } from "@/lib/profile/username"
 import { createAdminSupabaseClient } from "@/lib/supabase/admin"
 
-export type PublicLinkPage = { handle: string; page: LinkPage; avatarUrl: string | null }
+/** `userId` stays on the server (stats); `credit`: show the "Made with Dossier" badge (free plans). */
+export type PublicLinkPage = { handle: string; page: LinkPage; avatarUrl: string | null; userId?: string; credit: boolean }
+
+/** Days a page keeps its Pro look after Pro ends, before it switches to the look's free fallback. */
+export const PRO_GRACE_DAYS = 7
+
+/** Links Pro: the Pro plan, or a Pro pass that ended less than PRO_GRACE_DAYS ago. Starter alone is not Pro. */
+export async function linksPro(userId: string): Promise<boolean> {
+  const admin = createAdminSupabaseClient()
+  if (!admin) return false
+  const { data } = await admin.from("users").select("plan, plan_expires_at").eq("id", userId).maybeSingle()
+  if (data?.plan !== "pro") return false
+  return !data.plan_expires_at || new Date(data.plan_expires_at).getTime() + PRO_GRACE_DAYS * 864e5 > Date.now()
+}
 
 /** Shown at /l/sample in development only, so the page can be checked without a database row. */
 const SAMPLE: PublicLinkPage = {
   handle: "sample",
+  credit: true,
   avatarUrl: null,
   page: {
     name: "Dev Raman",
     bio: "Freelance product designer in Pune. This is a sample page made with Dossier's link-in-bio tool.",
-    theme: "specimen",
+    theme: "field",
     photo: true,
     photoUrl: "https://github.com/github.png",
     links: [
@@ -48,8 +63,10 @@ export const loadLinkPage = cache(async (handle: string): Promise<PublicLinkPage
     if (!user) return null
     const { data } = await admin.from("link_pages").select("page").eq("user_id", user.id).eq("published", true).maybeSingle()
     if (!data) return null
-    const page = readPage(data.page)
-    return { handle: name, page, avatarUrl: page.photo && !page.photoUrl ? user.avatar_url : null }
+    const saved = readPage(data.page)
+    const [credit, pro] = await Promise.all([shouldShowCredit(user.id), linksPro(user.id)])
+    const page = publicLook(saved, pro)
+    return { handle: name, page, avatarUrl: page.photo && !page.photoUrl ? user.avatar_url : null, userId: user.id, credit }
   } catch {
     return null
   }
