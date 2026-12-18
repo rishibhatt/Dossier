@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Check, Copy, ExternalLink, Monitor, Plus, Search, Smartphone } from "lucide-react"
+import { ArrowLeft, ArrowUpRight, Check, Copy, ExternalLink, Monitor, Plus, Search, Smartphone } from "lucide-react"
 
 import { DocLibrary } from "@/app/(dashboard)/dashboard/DocLibrary"
 import { DashboardNudges } from "@/app/(dashboard)/dashboard/DashboardNudges"
@@ -61,20 +61,18 @@ export type DashboardHomeProps = {
 const dateFormat = new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric" })
 const day = (iso: string) => dateFormat.format(new Date(iso))
 
-const TOOLS: { id: "preview" | "share" | "search" | "visits" | "settings"; label: string; icon: MotionIconName }[] = [
-  { id: "preview", label: "Preview", icon: "layout" },
-  { id: "share", label: "Share", icon: "link" },
-  { id: "search", label: "Search & previews", icon: "search" },
-  { id: "visits", label: "Visits", icon: "chart" },
-  { id: "settings", label: "Settings", icon: "settings" },
+const TOOLS: { id: "share" | "search" | "settings"; label: string; sub: string; icon: MotionIconName }[] = [
+  { id: "share", label: "Share", sub: "Post, QR code, share card", icon: "link" },
+  { id: "search", label: "Search & previews", sub: "How it shows in Google", icon: "search" },
+  { id: "settings", label: "Settings", sub: "Address, offline, delete", icon: "settings" },
 ]
-type Tool = (typeof TOOLS)[number]["id"]
+type Tool = "preview" | (typeof TOOLS)[number]["id"]
 
-const MAKE: { label: string; href: string; icon: MotionIconName }[] = [
-  { label: "Resume PDF", href: ROUTES.resumeNew, icon: "file" },
-  { label: "Cover letter", href: ROUTES.coverLetterNew, icon: "mail" },
-  { label: "Link in bio", href: `${ROUTES.tools}/link-in-bio`, icon: "link" },
-  { label: "ATS scan", href: `${ROUTES.tools}/ats-checker`, icon: "scan" },
+const MAKE: { label: string; sub: string; href: string; icon: MotionIconName; tint: string; ink: string }[] = [
+  { label: "Resume PDF", sub: "Pick a layout, download", href: ROUTES.resumeNew, icon: "file", tint: "#ffd84a", ink: "#0b0b0c" },
+  { label: "Cover letter", sub: "Written for one job ad", href: ROUTES.coverLetterNew, icon: "mail", tint: "#c3cde0", ink: "#0b0b0c" },
+  { label: "Link in bio", sub: "One link for your profiles", href: `${ROUTES.tools}/link-in-bio`, icon: "link", tint: "#ffb7da", ink: "#2a0716" },
+  { label: "ATS scan", sub: "Test a resume for a job", href: `${ROUTES.tools}/ats-checker`, icon: "scan", tint: "#2148d9", ink: "#ffffff" },
 ]
 
 /** Nothing published yet: one job, upload the resume. */
@@ -94,33 +92,6 @@ function FirstSite() {
         <LookShot id="sugar-rush" device="phone" sizes="240px" priority />
       </div>
     </section>
-  )
-}
-
-function Visits({ site }: { site: DashboardSite }) {
-  const max = Math.max(1, ...(site.days ?? []))
-  return (
-    <div className="grid gap-8">
-      <div className="flex flex-wrap gap-x-12 gap-y-4">
-        <p>
-          <span className="dash-count block">{site.week}</span>
-          <span className="text-[var(--site-ink-2)]">visits in 7 days</span>
-        </p>
-        <p>
-          <span className="dash-count block">{site.month}</span>
-          <span className="text-[var(--site-ink-2)]">in 30 days</span>
-        </p>
-      </div>
-      {site.days ? (
-        <div className="flex h-32 w-full max-w-xl items-end gap-1.5" role="img" aria-label={`Visits per day, last 14 days, oldest first: ${site.days.join(", ")}`}>
-          {site.days.map((n, i) => (
-            <span key={i} className="flex-1 rounded-full bg-[var(--site-ink)]" style={{ height: `${Math.max(6, (n / max) * 100)}%`, opacity: n ? 1 : 0.12 }} />
-          ))}
-        </div>
-      ) : (
-        <p className="max-w-[34ch] text-[var(--site-ink-2)]">Pro shows visits day by day.</p>
-      )}
-    </div>
   )
 }
 
@@ -149,9 +120,7 @@ function CopyLink({ url }: { url: string }) {
   return (
     <button
       type="button"
-      className="ws-icon-btn"
-      aria-label={copied ? "Link copied" : "Copy link"}
-      title="Copy link"
+      className="sx-btn"
       onClick={() =>
         void navigator.clipboard.writeText(url).then(() => {
           setCopied(true)
@@ -159,89 +128,193 @@ function CopyLink({ url }: { url: string }) {
         }, () => undefined)
       }
     >
-      {copied ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
+      {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
+      <span aria-live="polite">{copied ? "Copied" : "Copy link"}</span>
     </button>
   )
 }
 
-/** One site on the canvas: its toolbar, then the tool chosen in the tabs, the live preview by default. */
+/** One site: the live preview (or the tool picked) on the left, its card on the right: who, link, actions, visits, tools. */
 function SiteStage({ site, origin }: { site: DashboardSite; origin: string }) {
   const [tool, setTool] = useState<Tool>("preview")
   const [device, setDevice] = useState<"desktop" | "phone">("desktop")
   const url = `${origin}${site.path}`
+  const open = TOOLS.find((t) => t.id === tool)
+  const max = Math.max(1, ...(site.days ?? []))
   return (
-    <div className="dsh-stage">
-      <div className="dsh-stage-bar">
-        <div className="min-w-0">
-          <h2 className="dsh-stage-title truncate">{site.title}</h2>
-          <p className="flex min-w-0 items-center gap-2 text-[var(--site-ink-2)]">
+    <div className="sx-stage">
+      <aside className="sx-side" aria-label={`${site.title}: link, visits and tools`}>
+        <div className="sx-id" style={{ background: site.look.bg, color: site.look.text }}>
+          <h2 className="sx-name" style={{ fontFamily: site.look.font ? `"${site.look.font}", var(--site-display)` : undefined }}>
+            {site.title}
+          </h2>
+          {site.job ? <p className="sx-job">{site.job}</p> : null}
+          <p className="sx-url">
             <span className="dsh-live" aria-hidden />
-            <span className="sr-only">Live:</span>
+            <span className="sr-only">Live at </span>
             <span className="truncate">{url.replace(/^https?:\/\//, "")}</span>
           </p>
         </div>
-        <div className="flex shrink-0 items-center gap-1">
-          <CopyLink url={url} />
-          <a href={site.path} target="_blank" rel="noopener noreferrer" className="ws-icon-btn" aria-label="Open the site in a new tab" title="Open the site">
-            <ExternalLink className="size-4" aria-hidden />
-          </a>
-          <Link href={`${ROUTES.build}?site=${encodeURIComponent(site.slug)}`} className="site-btn site-btn-primary site-btn-sm ml-1" data-mi>
-            <MotionIcon name="pen" className="size-4" />
-            <span className="site-btn-label">Edit</span>
+
+        <div className="sx-acts">
+          <Link href={`${ROUTES.build}?site=${encodeURIComponent(site.slug)}`} className="sx-btn sx-btn-ink" data-mi>
+            <MotionIcon name="pen" />
+            Edit site
           </Link>
+          <CopyLink url={url} />
+          <a href={site.path} target="_blank" rel="noopener noreferrer" className="sx-btn sx-btn-icon" aria-label="Open the site in a new tab">
+            <ExternalLink aria-hidden />
+          </a>
         </div>
-      </div>
 
-      <div className="dsh-tools" role="tablist" aria-label="Site tools">
-        {TOOLS.map((t) => (
-          <button key={t.id} type="button" role="tab" className="ws-tab" id={`${site.slug}-${t.id}`} aria-selected={tool === t.id} aria-controls={`${site.slug}-panel`} onClick={() => setTool(t.id)} data-mi>
-            <MotionIcon name={t.icon} className="size-[1.125rem]" />
-            {t.label}
-          </button>
-        ))}
-      </div>
+        <div className="sx-stats">
+          <p>
+            <b>{site.week}</b>
+            <span>visits, 7 days</span>
+          </p>
+          <p>
+            <b>{site.month}</b>
+            <span>visits, 30 days</span>
+          </p>
+          {site.days ? (
+            <div className="sx-bars" role="img" aria-label={`Visits per day, last 14 days, oldest first: ${site.days.join(", ")}`}>
+              {site.days.map((n, i) => (
+                <span key={i} style={{ height: `${Math.max(8, (n / max) * 100)}%`, opacity: n ? 1 : 0.18 }} />
+              ))}
+            </div>
+          ) : (
+            <Link href={ROUTES.billing} className="sx-more">
+              Day by day on Pro
+            </Link>
+          )}
+        </div>
 
-      <div id={`${site.slug}-panel`} role="tabpanel" aria-labelledby={`${site.slug}-${tool}`} className="dsh-panel" data-tool={tool}>
-        {tool === "preview" ? (
-          <>
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-[var(--site-ink-2)]">
-                {site.indexable ? "Shown in Google" : "Link only"} · Updated {day(site.updatedAt)} · {site.week} {site.week === 1 ? "visit" : "visits"} this week
-              </p>
-              <div role="radiogroup" aria-label="Preview size" className="ws-seg">
-                {(["desktop", "phone"] as const).map((d) => (
-                  <button key={d} type="button" role="radio" aria-checked={device === d} aria-label={d === "desktop" ? "Desktop preview" : "Phone preview"} onClick={() => setDevice(d)}>
-                    {d === "desktop" ? <Monitor className="size-4" aria-hidden /> : <Smartphone className="size-4" aria-hidden />}
-                  </button>
-                ))}
-              </div>
+        <ul className="sx-tools">
+          {TOOLS.map((t) => (
+            <li key={t.id}>
+              <button type="button" className="sx-tool" aria-pressed={tool === t.id} aria-controls={`${site.slug}-view`} onClick={() => {
+                  setTool(tool === t.id ? "preview" : t.id)
+                  // Stacked layout: the tool opens below the card, so bring it into view.
+                  if (matchMedia("(max-width: 63.99rem)").matches) requestAnimationFrame(() => document.getElementById(`${site.slug}-view`)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }))
+                }} data-mi>
+                <span className="sx-tool-icon" aria-hidden>
+                  <MotionIcon name={t.icon} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <b>{t.label}</b>
+                  <span>{t.sub}</span>
+                </span>
+                <ArrowUpRight className="sx-tool-go" aria-hidden />
+              </button>
+            </li>
+          ))}
+        </ul>
+        <p className="sx-meta">
+          {site.indexable ? "Shown in Google" : "Link only, hidden from Google"} · Updated {day(site.updatedAt)}
+        </p>
+      </aside>
+
+      <section id={`${site.slug}-view`} className="sx-view" aria-label={open ? open.label : "Preview"}>
+        {open ? (
+          <div key={open.id} className="sx-panel">
+            <div className="sx-panel-bar">
+              <button type="button" className="dsh-back" onClick={() => setTool("preview")}>
+                <ArrowLeft aria-hidden />
+                Preview
+              </button>
+              <h3 className="sx-panel-h">{open.label}</h3>
+            </div>
+            {tool === "share" ? <ShareSiteCard origin={origin} path={site.path} slug={site.slug} facts={site.facts} /> : null}
+            {tool === "search" ? (
+              <SiteSearch slug={site.slug} url={url} seo={site.seo} indexable={site.indexable} hasPhoto={site.hasPhoto} fallback={{ title: site.facts.name || "Portfolio", description: site.facts.role ? `${site.facts.name}, ${site.facts.role}.` : `${site.facts.name}'s portfolio.` }} />
+            ) : null}
+            {tool === "settings" ? <SiteSettings slug={site.slug} /> : null}
+          </div>
+        ) : (
+          <div className="sx-screen">
+            <div role="radiogroup" aria-label="Preview size" className="sx-seg">
+              {(["desktop", "phone"] as const).map((d) => (
+                <button key={d} type="button" role="radio" aria-checked={device === d} onClick={() => setDevice(d)}>
+                  {d === "desktop" ? <Monitor aria-hidden /> : <Smartphone aria-hidden />}
+                  {d === "desktop" ? "Desktop" : "Phone"}
+                </button>
+              ))}
             </div>
             <LiveFrame src={site.preview ?? site.path} title={site.title} device={device} />
-          </>
-        ) : null}
-        {tool === "share" ? <ShareSiteCard origin={origin} path={site.path} slug={site.slug} facts={site.facts} /> : null}
-        {tool === "search" ? (
-          <SiteSearch slug={site.slug} url={url} seo={site.seo} indexable={site.indexable} hasPhoto={site.hasPhoto} fallback={{ title: site.facts.name || "Portfolio", description: site.facts.role ? `${site.facts.name}, ${site.facts.role}.` : `${site.facts.name}'s portfolio.` }} />
-        ) : null}
-        {tool === "visits" ? <Visits site={site} /> : null}
-        {tool === "settings" ? <SiteSettings slug={site.slug} /> : null}
-      </div>
+          </div>
+        )}
+      </section>
     </div>
   )
 }
 
-/** A site in the side list: its own colours and face as a swatch, then the name and visits. */
-function SiteRow({ site, on, pick }: { site: DashboardSite; on: boolean; pick: () => void }) {
+/** A site to pick: a small card in the site's own colours and face. */
+function SitePick({ site, on, pick }: { site: DashboardSite; on: boolean; pick: () => void }) {
   return (
     <li>
-      <button type="button" className="ws-row dsh-row" data-selected={on} aria-current={on || undefined} onClick={pick}>
-        <span className="dsh-swatch" style={{ background: site.look.bg, color: site.look.text, fontFamily: site.look.font ? `"${site.look.font}", var(--site-display)` : undefined }} aria-hidden>
-          {site.title.trim().charAt(0) || "D"}
+      <button type="button" className="sx-pick" aria-pressed={on} onClick={pick} style={{ background: site.look.bg, color: site.look.text }}>
+        <b style={{ fontFamily: site.look.font ? `"${site.look.font}", var(--site-display)` : undefined }}>{site.title}</b>
+        <span>
+          {site.week} {site.week === 1 ? "visit" : "visits"} this week
         </span>
-        <span className="min-w-0 flex-1 text-left">
-          <span className="block truncate font-semibold">{site.title}</span>
-          <span className="block truncate text-[0.9375rem] text-[var(--site-ink-2)]">
-            {site.week} {site.week === 1 ? "visit" : "visits"} this week
+        {on ? <Check className="sx-pick-on" aria-hidden /> : null}
+      </button>
+    </li>
+  )
+}
+
+type Folder = "sites" | "resumes" | "letters"
+const FOLDERS: { id: Folder; title: string; one: string; band: string; front: string; ink: string; sub: string }[] = [
+  { id: "sites", title: "Sites", one: "site", band: "linear-gradient(140deg, #ffb7da 0%, #c3cde0 55%, #2148d9 100%)", front: "#2148d9", ink: "#ffffff", sub: "Edit, share, see visits" },
+  { id: "resumes", title: "Resumes", one: "resume", band: "linear-gradient(140deg, #ffd84a 0%, #ffb7da 100%)", front: "#ffffff", ink: "#0b0b0c", sub: "PDFs, free to download" },
+  { id: "letters", title: "Cover letters", one: "letter", band: "linear-gradient(140deg, #c3cde0 0%, #6f8f7f 45%, #14432f 100%)", front: "#0b0b0c", ink: "#ffffff", sub: "One for every job ad" },
+]
+
+/** The open folder lives in the URL hash, so the browser Back button closes it. */
+function useFolder(): [Folder | null, (f: Folder | null) => void] {
+  const [open, setOpen] = useState<Folder | null>(null)
+  useEffect(() => {
+    const read = () => {
+      const h = location.hash.slice(1)
+      setOpen(FOLDERS.some((f) => f.id === h) ? (h as Folder) : null)
+    }
+    read()
+    addEventListener("hashchange", read)
+    return () => removeEventListener("hashchange", read)
+  }, [])
+  const go = (f: Folder | null) => {
+    if (f) location.hash = f
+    else history.pushState(null, "", location.pathname + location.search), setOpen(null)
+    window.scrollTo({ top: 0 })
+  }
+  return [open, go]
+}
+
+/**
+ * A folder card (after the "Card — Folder" reference): a colour band behind, a front panel with a tab, the count,
+ * and on hover the folder's own contents peek out from inside.
+ */
+function FolderCard({ f, count, peek, onOpen }: { f: (typeof FOLDERS)[number]; count: number; peek: { label: string; bg: string; ink: string }[]; onOpen: () => void }) {
+  return (
+    <li>
+      <button type="button" className="dsh-folder" aria-label={`${f.title}: ${count ? count : "none yet"}`} style={{ "--band": f.band, "--front": f.front, "--fink": f.ink } as React.CSSProperties} onClick={onOpen}>
+        <span className="dsh-folder-band" aria-hidden />
+        <span className="dsh-folder-peek" aria-hidden>
+          {peek.slice(0, 3).reverse().map((p, i, all) => (
+            <span key={i} style={{ background: p.bg, color: p.ink, "--i": all.length - 1 - i } as React.CSSProperties}>
+              {i === all.length - 1 ? p.label : null}
+            </span>
+          ))}
+        </span>
+        <span className="dsh-folder-front">
+          <svg className="dsh-folder-tab" viewBox="0 0 40 22" preserveAspectRatio="xMinYMax meet" aria-hidden focusable="false">
+            <path d="M0 22C11 22 13 0 26 0H40V22Z" />
+          </svg>
+          {count ? <span className="dsh-folder-n">{count}</span> : <Plus className="dsh-folder-plus" aria-hidden />}
+          {count ? <ArrowUpRight className="dsh-folder-go" aria-hidden /> : null}
+          <span className="dsh-folder-copy">
+            <b>{f.title}</b>
+            <span>{count ? f.sub : `Make your first ${f.one}`}</span>
           </span>
         </span>
       </button>
@@ -249,18 +322,13 @@ function SiteRow({ site, on, pick }: { site: DashboardSite; on: boolean; pick: (
   )
 }
 
-/**
- * The signed-in home, built like the studio: a side panel to choose what to work on, a grey canvas that shows it.
- * Sites: the list on the side, the chosen site live on the canvas with its tools. Documents: the library on the canvas.
- * Takes plain data so `/dev/dashboard` can show it without an account.
- */
 export function DashboardHome({ plan, planExpiresAt, siteLimit, resumeLimit, letterLimit, shuffles, origin, sites, resumes, letters }: DashboardHomeProps) {
   const router = useRouter()
   const card = PLAN_CARDS.find((p) => p.id === plan)!
   const atLimit = sites.length >= siteLimit
   const fonts = sites.map((s) => s.look.font).filter(Boolean)
   const first = sites[0]
-  const [view, setView] = useState<"sites" | "docs">("sites")
+  const [open, setOpen] = useFolder()
   const [chosen, setChosen] = useState(first?.slug ?? "")
   const [query, setQuery] = useState("")
   const site = sites.find((s) => s.slug === chosen) ?? first
@@ -268,112 +336,116 @@ export function DashboardHome({ plan, planExpiresAt, siteLimit, resumeLimit, let
     const q = query.trim().toLowerCase()
     return q ? sites.filter((s) => `${s.title} ${s.job ?? ""} ${s.path}`.toLowerCase().includes(q)) : sites
   }, [sites, query])
-  const docCount = resumes.length + letters.length
 
   const newSite = () =>
     atLimit
       ? openUpgrade("portfolio_limit", { plan, secondary: plan === "pro" ? undefined : { label: "Build one to replace my site", href: ROUTES.build } })
       : router.push(ROUTES.build)
 
+  const counts = { sites: sites.length, resumes: resumes.length, letters: letters.length }
+  const paper = (t: string) => ({ label: t, bg: "#ffffff", ink: "#0b0b0c" })
+  const peeks = {
+    sites: sites.map((x) => ({ label: x.title, bg: x.look.bg, ink: x.look.text })),
+    resumes: resumes.map((r) => paper(r.title)),
+    letters: letters.map((r) => paper(r.title)),
+  }
+  const folder = FOLDERS.find((f) => f.id === open)
+
   return (
     <>
       {fonts.length ? <link rel="stylesheet" href={googleFontsHref(fonts)} precedence="default" /> : null}
       <DashboardNudges latest={first ? { slug: first.slug, updatedAt: first.updatedAt, latestJob: first.job } : null} resumeId={resumes[0]?.id ?? null} />
 
-      <div className="dsh">
-        <aside className="dsh-side" aria-label="Your work">
-          <div className="ws-tabs grid grid-cols-2" role="tablist" aria-label="Show">
-            <button type="button" role="tab" className="ws-tab" aria-selected={view === "sites"} onClick={() => setView("sites")} data-mi>
-              <MotionIcon name="globe" className="size-[1.125rem]" />
-              Sites <span className="dsh-n">{sites.length}</span>
+      {!folder ? (
+        <div key="home" className="dsh-page">
+          <h1 className="dsh-title">Your work</h1>
+          <ul className="dsh-folders" aria-label="Folders">
+            {FOLDERS.map((f) => (
+              <FolderCard key={f.id} f={f} count={counts[f.id]} peek={peeks[f.id]} onOpen={() => setOpen(f.id)} />
+            ))}
+          </ul>
+          <nav aria-labelledby="make-h" className="dsh-make">
+            <h2 id="make-h" className="dsh-make-h">
+              Make something new
+            </h2>
+            <ul>
+              {MAKE.map((m) => (
+                <li key={m.href}>
+                  <Link href={m.href} className="dsh-make-tile" data-mi style={{ "--tint": m.tint, "--tink": m.ink } as React.CSSProperties}>
+                    <span className="dsh-make-icon" aria-hidden>
+                      <MotionIcon name={m.icon} />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <b>{m.label}</b>
+                      <span>{m.sub}</span>
+                    </span>
+                    <ArrowUpRight className="dsh-make-go" aria-hidden />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <section aria-label="Your plan" className="dsh-plan">
+            <span className="dsh-plan-name">{card.name} plan</span>
+            <span className="dsh-plan-meta">
+              {planExpiresAt ? `Until ${day(planExpiresAt)}. ` : ""}
+              {sites.length} of {siteLimit} {siteLimit === 1 ? "site" : "sites"}. {shuffles.limit >= 100 ? "Unlimited shuffles." : `${shuffles.used ?? 0} of ${shuffles.limit} shuffles today.`}
+            </span>
+            <Link href={ROUTES.billing} className="dsh-plan-link">
+              {plan === "free" ? "Remove the badge" : plan === "pro" ? "Plan details" : "See Pro"}
+              <MotionIcon name="arrow" className="size-4" />
+            </Link>
+          </section>
+        </div>
+      ) : (
+        <div key={folder.id} className="dsh-page">
+          <div className="dsh-crumb">
+            <button type="button" className="dsh-back" onClick={() => setOpen(null)}>
+              <ArrowLeft aria-hidden />
+              All work
             </button>
-            <button type="button" role="tab" className="ws-tab" aria-selected={view === "docs"} onClick={() => setView("docs")} data-mi>
-              <MotionIcon name="file" className="size-[1.125rem]" />
-              Documents <span className="dsh-n">{docCount}</span>
-            </button>
+            <span className="dsh-crumb-dot" style={{ background: folder.front === "#ffffff" ? "#ffb7da" : folder.front }} aria-hidden />
+            <h1 className="dsh-h">{folder.title}</h1>
           </div>
 
-          {view === "sites" ? (
-            <div className="mt-5 grid gap-3">
-              <div className="flex items-center justify-between gap-3">
-                <h1 className="dsh-h">{sites.length === 1 ? "Your site" : "Your sites"}</h1>
-                <button type="button" className="ws-quiet-btn" onClick={newSite}>
-                  <Plus className="size-4" aria-hidden />
+          {folder.id === "sites" ? (
+            <div className="sx">
+              <div className="sx-bar">
+                <p className="sx-count">
+                  {sites.length} of {siteLimit} {siteLimit === 1 ? "site" : "sites"}
+                </p>
+                {sites.length > 5 ? (
+                  <label className="dash-search">
+                    <Search className="size-4" aria-hidden />
+                    <span className="sr-only">Search your sites</span>
+                    <input type="search" value={query} placeholder="Search sites" onChange={(e) => setQuery(e.target.value)} />
+                  </label>
+                ) : null}
+                <button type="button" className="dsh-new ml-auto" onClick={newSite}>
+                  <Plus className="size-[1.125rem]" aria-hidden />
                   New site
                 </button>
               </div>
-              {sites.length > 5 ? (
-                <label className="dash-search">
-                  <Search className="size-4" aria-hidden />
-                  <span className="sr-only">Search your sites</span>
-                  <input type="search" value={query} placeholder="Search sites" onChange={(e) => setQuery(e.target.value)} />
-                </label>
-              ) : null}
               {sites.length ? (
-                <ul className="ws-rows dsh-list">
+                <ul className="sx-picks" aria-label="Your sites">
                   {shown.map((s) => (
-                    <SiteRow key={s.slug} site={s} on={s.slug === site?.slug} pick={() => (setChosen(s.slug), matchMedia("(max-width: 1023px)").matches && document.getElementById("dsh-canvas")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }))} />
+                    <SitePick key={s.slug} site={s} on={s.slug === site?.slug} pick={() => setChosen(s.slug)} />
                   ))}
                   {shown.length ? null : <li className="px-2 py-3 text-[var(--site-ink-2)]">Nothing called &ldquo;{query}&rdquo;.</li>}
                 </ul>
-              ) : (
-                <p className="text-[var(--site-ink-2)]">No site yet. Upload your resume to make the first one.</p>
-              )}
+              ) : null}
+              {site ? <SiteStage key={site.slug} site={site} origin={origin} /> : <FirstSite />}
             </div>
           ) : (
-            <div className="mt-5 grid gap-3">
-              <h1 className="dsh-h">Your documents</h1>
-              <p className="text-[var(--site-ink-2)]">Resumes and cover letters, each a PDF in the same design.</p>
-              <div className="grid grid-cols-2 gap-2">
-                <Link href={ROUTES.resumeNew} className="dsh-make" data-mi>
-                  <MotionIcon name="file" />
-                  New resume
-                </Link>
-                <Link href={ROUTES.coverLetterNew} className="dsh-make" data-mi>
-                  <MotionIcon name="mail" />
-                  New letter
-                </Link>
+            <div className="dsh-canvas mt-4">
+              <div className="dsh-stage">
+                <DocLibrary resumes={resumes} letters={letters} limits={{ resumes: resumeLimit, letters: letterLimit }} start={folder.id} />
               </div>
             </div>
           )}
-
-          <div className="dsh-side-foot">
-            <section aria-label="Your plan" className="dsh-plan">
-              <p className="font-semibold">{card.name} plan</p>
-              <p className="mt-1 text-[0.9375rem] text-[var(--site-ink-2)]">
-                {planExpiresAt ? `Until ${day(planExpiresAt)}. ` : ""}
-                {sites.length} of {siteLimit} {siteLimit === 1 ? "site" : "sites"}. {shuffles.limit >= 100 ? "Unlimited shuffles." : `${shuffles.used ?? 0} of ${shuffles.limit} shuffles today.`}
-              </p>
-              <Link href={ROUTES.billing} className="ws-quiet-btn mt-2 -ml-3.5">
-                {plan === "free" ? "Remove the badge" : plan === "pro" ? "Plan details" : "See Pro"}
-                <MotionIcon name="arrow" className="size-4" />
-              </Link>
-            </section>
-            {view === "sites" ? (
-              <nav aria-label="Make something else" className="grid grid-cols-2 gap-1">
-                {MAKE.map((m) => (
-                  <Link key={m.href} href={m.href} className="ws-quiet-btn !justify-start" data-mi>
-                    <MotionIcon name={m.icon} className="size-[1.125rem]" />
-                    {m.label}
-                  </Link>
-                ))}
-              </nav>
-            ) : null}
-          </div>
-        </aside>
-
-        <section id="dsh-canvas" className="dsh-canvas scroll-mt-4" aria-label={view === "sites" ? "Site" : "Documents"}>
-          {view === "docs" ? (
-            <div className="dsh-stage">
-              <DocLibrary resumes={resumes} letters={letters} limits={{ resumes: resumeLimit, letters: letterLimit }} />
-            </div>
-          ) : site ? (
-            <SiteStage key={site.slug} site={site} origin={origin} />
-          ) : (
-            <FirstSite />
-          )}
-        </section>
-      </div>
+        </div>
+      )}
     </>
   )
 }

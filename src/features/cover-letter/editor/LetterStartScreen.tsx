@@ -5,7 +5,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type DragEvent } from "react"
 
-import { siteBtnClass } from "@/components/marketing/primitives"
+import { siteBtnClass, Wordmark } from "@/components/marketing/primitives"
 import { getTypstClient } from "@/features/resume/engine/client"
 import { useSessionUser } from "@/features/resume/lib/useSessionUser"
 import { LETTER_HANDOFF_KEY, runLetterScan } from "@/features/tools/letterScan"
@@ -273,10 +273,12 @@ export function LetterStartScreen() {
 
   return (
     <div className="site-wrap rz-start">
-      <div className="rz-head rz-mono">
-        <span>Dossier Cover Letter</span>
-        <span>New letter</span>
-      </div>
+      <nav className="rz-head" aria-label="Dossier">
+        <Link href="/" aria-label="Dossier home">
+          <Wordmark />
+        </Link>
+        <Link href="/dashboard">Your documents</Link>
+      </nav>
 
       <div className="rz-start-title">
         <h1>Start your cover letter</h1>

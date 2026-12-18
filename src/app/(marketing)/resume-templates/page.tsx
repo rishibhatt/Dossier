@@ -126,7 +126,7 @@ export default async function ResumeTemplatesPage({ searchParams }: { searchPara
               </fieldset>
             ))}
             {active ? (
-              <Link href={ROUTES.resumeTemplates} scroll={false} className="site-link-mark hidden self-start text-sm font-medium lg:inline">
+              <Link href={ROUTES.resumeTemplates} scroll={false} className="site-link-mark hidden self-start text-[0.9375rem] font-medium lg:inline">
                 Clear all filters
               </Link>
             ) : null}

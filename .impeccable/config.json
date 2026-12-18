@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "src/styles/links-site.css"
+        ],
+        "createdAt": "2026-12-18T11:33:44.528Z",
+        "reason": "User asked for iPhone swipe-to-unlock style buttons; the shimmer on the slide label (.lk-slide-label) is that effect"
+      }
+    ]
+  }
+}

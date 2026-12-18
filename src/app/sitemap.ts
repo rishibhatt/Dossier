@@ -24,7 +24,7 @@ function buildEntries(): Entry[] {
     { path: ROUTES.howItWorks, priority: 0.8 },
     { path: ROUTES.pricing, priority: 0.8 },
     { path: ROUTES.tools, priority: 0.8 },
-    ...FREE_TOOLS.map((t) => ({ path: `${ROUTES.tools}/${t.slug}`, priority: ["ats-checker", "resume-summary-generator", "resume-bullet-point-generator", "cover-letter-checker"].includes(t.slug) ? 0.9 : 0.7 })),
+    ...FREE_TOOLS.filter((t) => t.slug !== "link-in-bio").map((t) => ({ path: `${ROUTES.tools}/${t.slug}`, priority: ["ats-checker", "resume-summary-generator", "resume-bullet-point-generator", "cover-letter-checker"].includes(t.slug) ? 0.9 : 0.7 })),
     { path: ROUTES.blog, priority: 0.8 },
     ...POSTS.map((p) => ({ path: `${ROUTES.blog}/${p.slug}`, priority: 0.7, updated: p.updated ?? p.published })),
     { path: ROUTES.looks, priority: 0.7 },
@@ -45,6 +45,7 @@ function buildEntries(): Entry[] {
     { path: ROUTES.signup, priority: 0.5 },
     // Dossier Links, the link-in-bio product.
     { path: LINKS_HOME, priority: 0.9, updated: "2026-12-19" },
+    { path: `${LINKS_HOME}/studio`, priority: 0.8, updated: "2026-12-19" },
     ...RIVALS.map((r) => ({ path: `${LINKS_HOME}/vs/${r.slug}`, priority: 0.7, updated: "2026-12-19" })),
     ...PROFESSIONS.map((p) => ({ path: `${LINKS_HOME}/for/${p.slug}`, priority: 0.7, updated: "2026-12-19" })),
 

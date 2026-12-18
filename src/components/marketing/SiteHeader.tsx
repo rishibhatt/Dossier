@@ -204,7 +204,7 @@ function MobileMenu({ account }: { account: { href: string; label: string } }) {
     <div ref={root} className="flex h-dvh flex-col">
       <div className="flex h-[4.5rem] shrink-0 items-center justify-between px-5">
         <Logo />
-        <SheetClose aria-label="Close menu" className="grid size-12 place-items-center rounded-full bg-white/10 active:scale-90">
+        <SheetClose aria-label="Close menu" className="grid size-12 place-items-center rounded-full bg-white/10 text-white active:scale-90">
           <X className="size-6" aria-hidden />
         </SheetClose>
       </div>
@@ -232,7 +232,7 @@ function MobileMenu({ account }: { account: { href: string; label: string } }) {
         ))}
         <SheetClose
           nativeButton={false}
-          render={<Link href={ROUTES.pricing} data-menu-row className="faq-q mt-2 flex min-h-20 items-center rounded-[1.75rem] bg-[#1a1a1c] px-5 !text-[2rem] active:bg-[#2a2a2d]" />}
+          render={<Link href={ROUTES.pricing} data-menu-row className="faq-q mt-2 flex min-h-20 items-center rounded-[1.75rem] bg-[#1a1a1c] px-5 text-white !text-[2rem] active:bg-[#2a2a2d]" />}
         >
           Pricing
         </SheetClose>

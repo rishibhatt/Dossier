@@ -47,6 +47,8 @@ const nextConfig: NextConfig = {
    * "Cannot find module .../pdf.worker.mjs". Include worker artifacts for this route.
    */
   outputFileTracingIncludes: {
+    // Share cards read the look phone shots at request time.
+    "/og/l/[handle]": ["./public/og/looks/**/*"],
     "/api/parse-pdf": [
       "./node_modules/pdfjs-dist/legacy/build/**/*",
       "./node_modules/pdf-parse/node_modules/pdfjs-dist/legacy/build/**/*",
@@ -71,6 +73,8 @@ const nextConfig: NextConfig = {
       { source: "/tools/resume-checker", destination: "/tools/ats-checker", permanent: true },
       // The feature list was dropped: /how-it-works and /pricing say it better.
       { source: "/features", destination: "/how-it-works", permanent: true },
+      // The link-in-bio editor moved into Links by Dossier as its Studio.
+      { source: "/tools/link-in-bio", destination: "/links/studio", permanent: true },
     ]
   },
   images: {

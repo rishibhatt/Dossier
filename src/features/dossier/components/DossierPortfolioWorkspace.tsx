@@ -2,7 +2,7 @@
 
 import { startTransition, useEffect, useRef, useState } from "react"
 import Link from "next/link"
-import { AlertCircle } from "lucide-react"
+import { AlertCircle, ArrowRight, FileText } from "lucide-react"
 
 import { toast } from "sonner"
 
@@ -200,7 +200,10 @@ export function DossierPortfolioWorkspace() {
     })
   }, [])
 
-  const visualStep: BuildVisualStep = loading ? 2 : draftFile ? 1 : 0
+  // Back from the look step returns to upload and keeps the file, so it is one tap to carry on.
+  const [revisit, setRevisit] = useState(false)
+  const onLook = Boolean(draftFile) && !revisit
+  const visualStep: BuildVisualStep = loading ? 2 : onLook ? 1 : 0
   const progress = loading ? buildProgress(stageIndex) : undefined
 
   // Build finished: keep the live plate over the studio for a moment and fade it off (see BuildCurtain).
@@ -220,6 +223,7 @@ export function DossierPortfolioWorkspace() {
   const startOver = () => {
     cancel()
     setDraftFile(null)
+    setRevisit(false)
     useDossierStore.getState().reset()
     usePortfolioStore.getState().reset()
     useStudioUiStore.getState().reset()
@@ -240,7 +244,7 @@ export function DossierPortfolioWorkspace() {
     )
   }
 
-  const stepKey = loading ? "parse" : draftFile ? "look" : "upload"
+  const stepKey = loading ? "parse" : onLook ? "look" : "upload"
 
   if (opening) {
     return (
@@ -261,19 +265,30 @@ export function DossierPortfolioWorkspace() {
           <StepFrame stepKey={stepKey} className="max-w-[72rem]">
             <ParsingLoader key={file ? `${file.name}-${file.size}` : "parse"} onCancel={cancel} />
           </StepFrame>
-        ) : !draftFile ? (
+        ) : !onLook ? (
           <StepFrame stepKey={stepKey} className="max-w-[72rem]">
             <div className="bf-upload">
               <div className="bf-upload-copy">
                 <h1 className="bf-h1">{build.uploadHeading}</h1>
                 <p className="bf-lead">{build.uploadSub}</p>
-                <ResumeSessionCard />
+                {draftFile ? (
+                  <button type="button" className="bf-carry" onClick={() => setRevisit(false)}>
+                    <FileText aria-hidden />
+                    <span className="min-w-0 flex-1">
+                      <b>Carry on with {draftFile.name}</b>
+                      <span>Or drop a different PDF</span>
+                    </span>
+                    <ArrowRight aria-hidden />
+                  </button>
+                ) : (
+                  <ResumeSessionCard />
+                )}
                 <p className="bf-privacy">
                   <MotionIcon name="shield" className="size-5 shrink-0" />
                   {build.privacyNote}
                 </p>
               </div>
-              <UploadZone className="min-h-[17rem]" onSelectFile={setDraftFile} disabled={loading} />
+              <UploadZone className="min-h-[17rem]" onSelectFile={(f) => (setDraftFile(f), setRevisit(false))} disabled={loading} />
             </div>
           </StepFrame>
         ) : (
@@ -289,7 +304,7 @@ export function DossierPortfolioWorkspace() {
               />
             ) : null}
             <PortfolioStyleConfigureCard
-              file={draftFile}
+              file={draftFile!}
               busy={loading}
               onPickDifferent={() => {
                 useDossierStore.getState().setError(null)
@@ -299,7 +314,8 @@ export function DossierPortfolioWorkspace() {
                 useDossierStore.getState().setError(null)
                 setDraftFile(next)
               }}
-              onGenerate={(ctx, options) => void submit(draftFile, ctx, options)}
+              onBack={() => setRevisit(true)}
+              onGenerate={(ctx, options) => void submit(draftFile!, ctx, options)}
             />
           </StepFrame>
         )}

@@ -1,9 +1,11 @@
 import { ImageResponse } from "next/og"
 
+import { DOSSIER_LANES } from "@/lib/brand/mark"
+
 export const size = { width: 64, height: 64 }
 export const contentType = "image/png"
 
-/** Browser tab icon: the Dossier mark, a black tile with three stacked layers. */
+/** Browser tab icon: the Dossier lane mark in white on a black tile. */
 export default function Icon() {
   return new ImageResponse(
     (
@@ -14,15 +16,15 @@ export default function Icon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#0b0c11",
+          background: "#0b0b0c",
           borderRadius: 15,
         }}
       >
-        <svg width="46" height="46" viewBox="0 0 40 40">
-          <g stroke="#f5f3ff" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M20 8.2 31.6 13.1 20 18 8.4 13.1 20 8.2Z" fill="#f5f3ff" strokeWidth="1.6" />
-            <path d="M8.4 20.1 20 25l11.6-4.9" fill="none" strokeWidth="2.9" />
-            <path d="M8.4 27.3 20 32.2l11.6-4.9" fill="none" strokeWidth="2.9" />
+        <svg width="40" height="40" viewBox="0 0 32 32">
+          <g fill="none" stroke="#ffffff" strokeWidth="4.2" strokeLinecap="round">
+            {DOSSIER_LANES.map((d) => (
+              <path key={d} d={d} />
+            ))}
           </g>
         </svg>
       </div>

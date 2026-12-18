@@ -35,6 +35,8 @@ export type PageSeoInput = {
   indexable?: boolean
   /** Path of a route-specific share image (file-based opengraph-image). Defaults to the site card. */
   image?: string
+  /** og:site_name for sub-brands with their own share identity (Links). Defaults to Dossier. */
+  siteName?: string
 }
 
 /**
@@ -75,7 +77,7 @@ export function buildPageMetadata(input: PageSeoInput): Metadata {
     openGraph: {
       type: "website",
       url,
-      siteName: siteConfig.name,
+      siteName: input.siteName ?? siteConfig.name,
       title: openGraph?.title ?? title,
       description: openGraph?.description ?? description,
       locale: siteConfig.locale,

@@ -42,15 +42,15 @@ export function QrPreview({ url, onDownload }: { url: string; onDownload: (forma
 
   if (failed) {
     return (
-      <p role="status" className="mt-2.5 text-xs text-[var(--site-ink-2)]">
+      <p role="status" className="mt-2.5 text-[0.9375rem] text-[var(--site-ink-2)]">
         The QR code could not be made in this browser. Try again, or copy the link instead.
       </p>
     )
   }
 
   return (
-    <figure className="mt-2.5 grid gap-3 rounded-2xl bg-black/[0.04] p-4 @[22rem]:grid-cols-[9rem_minmax(0,1fr)] @[22rem]:items-center">
-      <div className="mx-auto grid aspect-square w-full max-w-[11rem] place-items-center border border-[var(--site-rule)] bg-white p-1.5 [border-radius:2px] @[22rem]:max-w-none">
+    <figure className="mt-2.5 grid gap-3 rounded-2xl bg-white p-4 @[22rem]:grid-cols-[9rem_minmax(0,1fr)] @[22rem]:items-center">
+      <div className="mx-auto grid aspect-square w-full max-w-[11rem] place-items-center rounded-xl bg-white p-1.5 shadow-[0_0_0_6px_var(--site-paper-deep)] @[22rem]:max-w-none">
         {png ? (
           // eslint-disable-next-line @next/next/no-img-element -- data URL generated in the browser
           <img src={png} alt={`QR code that opens ${url.replace(/^https?:\/\//, "")}`} width={1024} height={1024} className="block h-auto w-full [image-rendering:pixelated]" />
@@ -59,14 +59,14 @@ export function QrPreview({ url, onDownload }: { url: string; onDownload: (forma
         )}
       </div>
       <figcaption className="grid min-w-0 gap-2.5">
-        <p className="text-xs text-[var(--site-ink-2)]">Scan it with a phone camera to check, then add it to a printed CV, a business card or a slide.</p>
-        <p className="site-mono break-all text-xs">{url.replace(/^https?:\/\//, "")}</p>
+        <p className="text-[0.9375rem] text-[var(--site-ink-2)]">Scan it with a phone camera to check, then add it to a printed CV, a business card or a slide.</p>
+        <p className="break-all text-[0.9375rem]">{url.replace(/^https?:\/\//, "")}</p>
         <div className="grid grid-cols-2 gap-2">
           <button type="button" disabled={!png} onClick={() => png && (save(png, "portfolio-qr.png"), onDownload("png"))} className="site-btn site-btn-primary site-btn-sm !px-2">
             <Download className="size-4" aria-hidden />
             <span className="site-btn-label">PNG</span>
           </button>
-          <button type="button" disabled={!png} onClick={() => void downloadSvg()} className="site-btn site-btn-ghost site-btn-sm !px-2">
+          <button type="button" disabled={!png} onClick={() => void downloadSvg()} className="sh-btn sh-btn-grey">
             <Download className="size-4" aria-hidden />
             <span className="site-btn-label">SVG</span>
           </button>

@@ -62,10 +62,10 @@ export function GalleryOptIn({ slug, source }: { slug: string; source: "publish_
   const checked = status === "pending" || status === "approved" || status === "rejected"
   return (
     <div>
-      <label className="flex cursor-pointer items-start gap-2.5 text-sm">
+      <label className="flex cursor-pointer items-start gap-3 rounded-[1.25rem] bg-[var(--site-paper-deep)] p-4 text-[0.9375rem]">
         <input
           type="checkbox"
-          className="mt-0.5 size-4 shrink-0 accent-[var(--site-ink)]"
+          className="mt-0.5 size-5 shrink-0 accent-[var(--site-ink)]"
           checked={checked}
           disabled={status === "loading" || saving}
           onChange={(e) => void toggle(e.target.checked)}
@@ -82,12 +82,12 @@ export function GalleryOptIn({ slug, source }: { slug: string; source: "publish_
         </span>
       </label>
       {failed ? (
-        <p role="alert" className="mt-1.5 pl-[1.625rem] text-xs text-[var(--site-danger)]">
+        <p role="alert" className="mt-1.5 pl-[1.625rem] text-[0.9375rem] text-[var(--site-danger)]">
           That did not save. Check your connection and try again.
         </p>
       ) : null}
       {!failed && status !== "loading" && status ? (
-        <p role="status" className="mt-1.5 pl-[1.625rem] text-xs text-[var(--site-ink-2)]">
+        <p role="status" className="mt-1.5 pl-[1.625rem] text-[0.9375rem] text-[var(--site-ink-2)]">
           {NOTE[status]}
         </p>
       ) : null}

@@ -97,7 +97,7 @@ export function Pricing({ as: Heading = "h2", full = false }: { as?: "h1" | "h2"
           </Link>
           </span>
         </p>
-        <p className="mt-2 max-w-2xl text-sm text-[var(--site-ink-2)]">
+        <p className="mt-2 max-w-2xl text-[0.9375rem] text-[var(--site-ink-2)]">
           Pay with UPI, a card or net banking through Razorpay. {INTERNATIONAL ? "Prices are in US dollars, or rupees in India." : "Prices are in Indian rupees."} Every
           payment is one time: Starter is yours for good, and Pro runs for the month or year you paid for. Nothing renews by itself.
         </p>

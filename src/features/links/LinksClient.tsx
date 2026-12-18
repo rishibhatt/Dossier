@@ -1,18 +1,12 @@
 "use client"
 
 import { useEffect, useRef, useState, type FormEvent } from "react"
-import { flushSync } from "react-dom"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
-import gsap from "gsap"
-import { ScrollTrigger } from "gsap/ScrollTrigger"
-import { useGSAP } from "@gsap/react"
+import { ArrowRight } from "lucide-react"
 
-import { LINKS_EDITOR, LOOK_ORDER, sampleIn } from "@/features/links/content"
-import { LinkPageMotion } from "@/features/tools/LinkPageClient"
-import { LinkPageView } from "@/features/tools/LinkPageView"
-import { THEMES, type ThemeId } from "@/features/tools/linkPage"
-
-gsap.registerPlugin(useGSAP, ScrollTrigger)
+import { LINKS_EDITOR } from "@/features/links/content"
+import { type ThemeId } from "@/features/tools/linkPage"
 
 const MOTION_OK = "(prefers-reduced-motion: no-preference)"
 
@@ -72,87 +66,66 @@ export function RotatingWord({ words }: { words: string[] }) {
 }
 
 /**
- * The hero phone with a row of swatches under it. Switching looks runs through the View Transitions API
- * (transitions.dev's cross-fade), so the old page dissolves into the new one; browsers without it just swap.
+ * Slide to unlock, from the iPhone lock screen: drag the knob to the end to go. It is a plain link underneath, so a
+ * click, a tap or Enter also works; a drag that falls short springs back. The label shimmers like the original.
  */
-export function HeroPhone() {
-  const [look, setLook] = useState<ThemeId>("noir")
-  function pick(id: ThemeId) {
-    const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown }
-    if (doc.startViewTransition && window.matchMedia(MOTION_OK).matches) doc.startViewTransition(() => flushSync(() => setLook(id)))
-    else setLook(id)
-  }
-  const page = sampleIn(look)
+export function SlideButton({ href, label }: { href: string; label: string }) {
+  const router = useRouter()
+  const track = useRef<HTMLAnchorElement>(null)
+  const knob = useRef<HTMLSpanElement>(null)
+  const drag = useRef<{ from: number; max: number; at: number; moved: boolean } | null>(null)
+  const [{ x, p }, setPos] = useState({ x: 0, p: 0 })
+  const setX = (nx: number, m: number) => setPos({ x: nx, p: m ? nx / m : 0 })
+  const [held, setHeld] = useState(false)
+  const max = () => (track.current && knob.current ? track.current.clientWidth - knob.current.offsetWidth - 12 : 0)
   return (
-    <div className="lk-hero-device">
-      <div className="lk-phone lk-phone-hero">
-        <LinkPageMotion theme={look} name={page.name}>
-          <LinkPageView preview page={page} credit={false} />
-        </LinkPageMotion>
-      </div>
-      <div className="lk-swatches" role="radiogroup" aria-label="Try a look on the sample page">
-        {LOOK_ORDER.map((id) => (
-          <button
-            key={id}
-            type="button"
-            role="radio"
-            aria-checked={look === id}
-            aria-label={THEMES[id].label}
-            title={THEMES[id].label}
-            className="lk-swatch"
-            style={{ "--sw": THEMES[id].bg, "--sw-ink": THEMES[id].btn === "transparent" ? THEMES[id].ink : THEMES[id].btn } as React.CSSProperties}
-            onClick={() => pick(id)}
-          />
-        ))}
-      </div>
-    </div>
-  )
-}
-
-/**
- * Every look on one rail. On wide screens the section pins and vertical scroll walks the rail sideways
- * (ScrollTrigger, ease "none" so scroll and position stay one to one). On phones and under reduced motion it is
- * a native swipe row with snap points.
- */
-export function LooksRail() {
-  const ref = useRef<HTMLDivElement>(null)
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia()
-      mm.add(`(min-width: 1024px) and ${MOTION_OK}`, () => {
-        const track = ref.current?.querySelector<HTMLElement>(".lk-rail-track")
-        if (!track) return
-        const dist = () => Math.max(0, track.scrollWidth - window.innerWidth)
-        gsap.to(track, {
-          x: () => -dist(),
-          ease: "none",
-          scrollTrigger: { trigger: ref.current, start: "top top", end: () => `+=${dist()}`, pin: true, scrub: 0.6, invalidateOnRefresh: true },
-        })
-      })
-    },
-    { scope: ref }
-  )
-  return (
-    <div ref={ref} className="lk-rail">
-      <div className="lk-rail-head lk-wrap">
-        <h2 className="lk-h2">Six looks. All free.</h2>
-        <p className="lk-lead">Each one sets your name in its own type and plays one short entrance when the page opens.</p>
-      </div>
-      <div className="lk-rail-track">
-        {LOOK_ORDER.map((id) => (
-          <figure key={id} className="lk-rail-item">
-            <div className="lk-phone">
-              <LinkPageView preview page={sampleIn(id)} credit={false} />
-            </div>
-            <figcaption>
-              <span>{THEMES[id].label}</span>
-              <a href={`${LINKS_EDITOR}?look=${id}`} className="lk-link">
-                Use {THEMES[id].label}
-              </a>
-            </figcaption>
-          </figure>
-        ))}
-      </div>
-    </div>
+    <Link
+      ref={track}
+      href={href}
+      className="lk-slide"
+      // A link is natively draggable; a browser drag would swallow the pointerup.
+      draggable={false}
+      data-held={held || undefined}
+      style={{ "--x": `${x}px`, "--p": p } as React.CSSProperties}
+      onClick={(e) => drag.current?.moved && e.preventDefault()}
+    >
+      <span
+        ref={knob}
+        className="lk-slide-knob"
+        aria-hidden
+        onPointerDown={(e) => {
+          e.currentTarget.setPointerCapture(e.pointerId)
+          drag.current = { from: e.clientX - x, max: max(), at: x, moved: false }
+          setHeld(true)
+        }}
+        onPointerMove={(e) => {
+          const d = drag.current
+          if (!d) return
+          const nx = Math.min(d.max, Math.max(0, e.clientX - d.from))
+          if (Math.abs(nx) > 4) d.moved = true
+          d.at = nx
+          setX(nx, d.max)
+        }}
+        onPointerCancel={() => {
+          setHeld(false)
+          setX(0, 0)
+          drag.current = null
+        }}
+        onPointerUp={() => {
+          const d = drag.current
+          setHeld(false)
+          if (!d) return
+          if (d.at >= d.max * 0.85) {
+            setX(d.max, d.max)
+            setTimeout(() => router.push(href), 220)
+          } else setX(0, d.max)
+          // Let the click that follows this pointerup see `moved`, then forget the drag.
+          setTimeout(() => (drag.current = null), 0)
+        }}
+      >
+        <ArrowRight />
+      </span>
+      <span className="lk-slide-label">{label}</span>
+    </Link>
   )
 }

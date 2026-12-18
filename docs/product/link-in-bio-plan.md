@@ -278,3 +278,12 @@ The owner rejected the first design: Links gets a brand of its own, all looks ar
 - Marketing site rebuilt (`src/app/links`, `src/features/links`, `src/styles/links-site.css`): a red hero with a claim field and a rotating word, the hero phone with look swatches (view transitions), "Live in three steps", a looks rail pinned with GSAP on wide screens, a stats card marked Sample, plans, FAQ, a red closing claim band, and a footer with a giant logotype. The template pages and the Bento-alternative page are deleted; the sitemap and llms.txt are updated.
 - Checked: tsc, eslint, `linkPage.check.ts`; every route returns 200; no sideways scroll at 320 px on /links, /links/for/designers and /links/vs/linktree. The entrance animations could not be watched live because the preview pane was hidden.
 - Still to run: the stats migration above.
+
+### Round 2 (2026-12-19, uncommitted)
+
+- Logotype: "links" with a round red dot on the i (the pill dot is gone) and a wavy red underline, because the word is a link. The wave draws in on load and flows on hover. Nav links draw the same wave on hover.
+- Looks: ten, all free. New: Badge (an ID card on a lanyard with a barcode and a holographic sheen), Carpet (madder ground in a woven zigzag border, octagon photo), Jaipur (indigo block print, buti lattice, arched jharokha photo) and Nova (night with a slow red and cobalt aurora, glass buttons).
+- Studio: the editor moved from /tools/link-in-bio to /links/studio, inside the Links layout, with numbered steps. /tools/link-in-bio redirects there with a 308 (next.config.ts) and is out of the sitemap.
+- /links home: the pinned looks rail and the three-step and stats sections are replaced by a bento grid: paste a link, up to 100 links, the pinned link, sample stats, a fan of three looks, profile icons and the Dossier portfolio. The hero shows six swatches instead of every look. The closing band is a slide-to-unlock button that opens the Studio; tapping or Enter also works.
+
+- Copy (2026-12-19): every "unlimited links" claim on the site now says "up to 100 links" to match MAX_LINKS, as the owner chose. The Linktree comparison still lists Linktree as unlimited.

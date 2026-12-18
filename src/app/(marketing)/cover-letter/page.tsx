@@ -107,7 +107,7 @@ function LetterPlate() {
         <p>Meera Iyer</p>
       </div>
       <figcaption className="mt-4">
-        <ol className="grid gap-x-6 gap-y-1.5 text-sm text-[var(--site-ink-2)] sm:grid-cols-2">
+        <ol className="grid gap-x-6 gap-y-1.5 text-[0.9375rem] text-[var(--site-ink-2)] sm:grid-cols-2">
           {["Names the role, from the job ad", "A result with a number, from her resume", "Left for her: the one fact a draft can't know", "Asks for a next step"].map((t, i) => (
             <li key={t} className="flex gap-2">
               <span className="sp-no font-semibold">{i + 1}</span>
@@ -192,7 +192,7 @@ export default function CoverLetterLandingPage() {
                 </p>
               </div>
 
-              <p className="text-sm text-[var(--site-ink-2)]">
+              <p className="text-[0.9375rem] text-[var(--site-ink-2)]">
                 No watermark on the PDF. The draft never makes up a number.{" "}
                 <Link href={ROUTES.resumeNew} className="site-link-mark font-medium text-[var(--site-ink)]">
                   No resume yet? Build that first
@@ -220,14 +220,17 @@ export default function CoverLetterLandingPage() {
             </p>
           </div>
 
-          <ol className="mt-12 grid border-y border-[var(--site-rule)] sm:grid-cols-3">
+          <ol className="mt-12 grid gap-3 sm:grid-cols-3">
             {[
               ["Start from your resume", "Pick one of your Dossier resumes, or start blank and type your details."],
               ["Paste the job ad", "The draft names the role and the company, and picks the results from your resume that match the ad."],
               ["Edit, check, download", "Change any line, run the check, and download the PDF free once you sign in."],
             ].map(([k, v], i) => (
-              <li key={k} className={`p-6 sm:p-8 ${i > 0 ? "border-t border-[var(--site-rule-strong)] sm:border-l sm:border-t-0" : ""}`}>
-                <p className="site-h3 mt-3 !text-[1.25rem]">{k}</p>
+              <li key={k} className="rounded-3xl bg-white p-6 sm:p-8">
+                <span className="grid size-10 place-items-center rounded-full bg-[var(--site-ink)] font-semibold text-white" aria-hidden>
+                  {i + 1}
+                </span>
+                <p className="site-h3 mt-5 !text-[1.25rem]">{k}</p>
                 <p className="site-body mt-2">{v}</p>
               </li>
             ))}
@@ -290,20 +293,20 @@ export default function CoverLetterLandingPage() {
                   <p className="font-semibold">
                     {PRESETS[id].label}
                     {guide ? (
-                      <Link href={guide.href} className="site-link-mark ml-2 text-sm font-medium text-[var(--site-ink-2)]">
+                      <Link href={guide.href} className="site-link-mark ml-2 text-[0.9375rem] font-medium text-[var(--site-ink-2)]">
                         {guide.label}
                       </Link>
                     ) : null}
                   </p>
-                  <dl className="mt-2 grid grid-cols-[7rem_minmax(0,1fr)] gap-x-3 gap-y-1 text-sm">
+                  <dl className="mt-2 grid grid-cols-[7rem_minmax(0,1fr)] gap-x-3 gap-y-1 text-[0.9375rem]">
                     <dt className="text-[var(--site-ink-2)]">Date</dt>
-                    <dd className="font-[family-name:var(--site-mono-face)]">{formatLetterDate(exampleDate, id)}</dd>
+                    <dd className="tabular-nums">{formatLetterDate(exampleDate, id)}</dd>
                     <dt className="text-[var(--site-ink-2)]">Sign-off, no name</dt>
-                    <dd className="font-[family-name:var(--site-mono-face)]">{c.signOff.unnamed.replace(/,$/, "")}</dd>
+                    <dd className="tabular-nums">{c.signOff.unnamed.replace(/,$/, "")}</dd>
                     <dt className="text-[var(--site-ink-2)]">Subject line</dt>
                     <dd>{c.autoSubject ? "Added for you" : "If you add one"}</dd>
                     <dt className="text-[var(--site-ink-2)]">Paper</dt>
-                    <dd className="font-[family-name:var(--site-mono-face)]">{PRESETS[id].paper === "a4" ? "A4" : "US Letter"}</dd>
+                    <dd className="tabular-nums">{PRESETS[id].paper === "a4" ? "A4" : "US Letter"}</dd>
                   </dl>
                 </li>
               )
@@ -329,7 +332,7 @@ export default function CoverLetterLandingPage() {
                       <th scope="row" className="!font-semibold">
                         {PRESETS[id].label}
                         {guide ? (
-                          <Link href={guide.href} className="site-link-mark ml-2 text-sm font-medium text-[var(--site-ink-2)]">
+                          <Link href={guide.href} className="site-link-mark ml-2 text-[0.9375rem] font-medium text-[var(--site-ink-2)]">
                             {guide.label}
                           </Link>
                         ) : null}
@@ -370,10 +373,12 @@ export default function CoverLetterLandingPage() {
             </div>
           </div>
 
-          <ul className="mt-12 grid border-t border-[var(--site-rule)] sm:grid-cols-2">
-            {CHECKS.map(([k, v], i) => (
-              <li key={k} className={`flex gap-3 border-b border-[var(--site-rule)] py-5 sm:px-1 ${i % 2 === 1 ? "sm:border-l sm:pl-6" : "sm:pr-6"}`}>
-                <Check className="mt-1 size-4 shrink-0 text-[var(--site-accent-ink)]" aria-hidden />
+          <ul className="mt-12 grid gap-3 sm:grid-cols-2">
+            {CHECKS.map(([k, v]) => (
+              <li key={k} className="flex gap-4 rounded-3xl bg-[var(--site-paper-deep)] p-5 sm:p-6">
+                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#ffb7da]" aria-hidden>
+                  <Check className="size-4" />
+                </span>
                 <div>
                   <p className="font-semibold">{k}</p>
                   <p className="site-body mt-0.5">{v}</p>
@@ -382,7 +387,7 @@ export default function CoverLetterLandingPage() {
             ))}
           </ul>
           <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-[var(--site-ink-2)]">It reads structure and wording. It does not check spelling or grammar.</p>
+            <p className="text-[0.9375rem] text-[var(--site-ink-2)]">It reads structure and wording. It does not check spelling or grammar.</p>
             <SiteButton href={ROUTES.coverLetterChecker} variant="secondary" size="lg" arrow>
               Check my cover letter
             </SiteButton>

@@ -115,7 +115,7 @@ export function AtsChecker() {
             <ul className="mt-5 grid gap-3 sm:grid-cols-2">
               {report.parts.map((p) => (
                 <li key={p.label}>
-                  <div className="flex justify-between text-sm">
+                  <div className="flex justify-between text-[0.9375rem]">
                     <span>{p.label}</span>
                     <span className="font-semibold tabular-nums">{p.score}</span>
                   </div>
@@ -176,7 +176,7 @@ export function AtsChecker() {
                       {b.rewrite ? <p className="mt-2 font-medium">{b.rewrite}</p> : null}
                       <Link
                         href="/tools/resume-bullet-point-generator"
-                        className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--site-accent-ink)] underline-offset-4 hover:underline"
+                        className="mt-3 inline-flex items-center gap-1.5 text-[0.9375rem] font-semibold text-[var(--site-accent-ink)] underline-offset-4 hover:underline"
                         onClick={() => {
                           try {
                             sessionStorage.setItem(BULLET_HANDOFF_KEY, b.line)

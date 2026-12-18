@@ -67,7 +67,7 @@ export function BulletGenerator() {
               {beforeSwap !== null ? (
                 <button
                   type="button"
-                  className="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-[var(--site-accent-ink)] underline underline-offset-4"
+                  className="inline-flex min-h-11 items-center px-2 text-[0.9375rem] font-semibold text-[var(--site-accent-ink)] underline underline-offset-4"
                   onClick={() => {
                     setV((s) => ({ ...s, action: beforeSwap }))
                     setBeforeSwap(null)
@@ -93,7 +93,7 @@ export function BulletGenerator() {
               aria-describedby={f.hint ? `bg-${f.key}-hint` : undefined}
             />
             {f.hint ? (
-              <p id={`bg-${f.key}-hint`} className="mt-1.5 text-xs text-[var(--site-ink-2)]">
+              <p id={`bg-${f.key}-hint`} className="mt-1.5 text-[0.9375rem] text-[var(--site-ink-2)]">
                 {f.hint}
               </p>
             ) : null}

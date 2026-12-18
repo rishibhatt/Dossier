@@ -5,7 +5,7 @@ import { ImageResponse } from "next/og"
 
 import { getThumb, getVerification } from "@/content/resume/evidence"
 import { getTemplatePage } from "@/content/resume/templates"
-import { Glyph, loadFont, OG_SIZE } from "./specimenCard"
+import { loadFont, Lockup, OG_SIZE } from "./specimenCard"
 
 const INK = "#0b0b0c"
 const PAPER = "#f3f3f4"
@@ -20,9 +20,8 @@ export async function templateCard(slug: string) {
   const t = getTemplatePage(slug)
   const v = t ? getVerification(t.templateId) : null
   const og = t ? getThumb(t.templateId, t.sample, "a4")?.og : null
-  const [display, script, png] = await Promise.all([
+  const [display, png] = await Promise.all([
     loadFont("Funnel Display", 700),
-    loadFont("Mr Dafoe", 400, "Dossier"),
     og ? readFile(join(process.cwd(), "public", og)).catch(() => null) : null,
   ])
   const src = png ? `data:image/png;base64,${png.toString("base64")}` : null
@@ -43,8 +42,7 @@ export async function templateCard(slug: string) {
             <div style={{ fontSize: 22, color: MUTED, marginTop: 18 }}>Shown with a fictional sample resume</div>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-            <Glyph />
-            <div style={{ display: "flex", fontSize: 54, lineHeight: 1, fontFamily: script ? "Script" : undefined }}>Dossier</div>
+            <Lockup size={44} color={INK} />
           </div>
         </div>
         {src ? (
@@ -72,7 +70,6 @@ export async function templateCard(slug: string) {
       ...OG_SIZE,
       fonts: [
         ...(display ? [{ name: "Display", data: display, weight: 700 as const, style: "normal" as const }] : []),
-        ...(script ? [{ name: "Script", data: script, weight: 400 as const, style: "normal" as const }] : []),
       ],
     },
   )

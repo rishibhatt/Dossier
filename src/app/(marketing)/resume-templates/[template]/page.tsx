@@ -159,7 +159,7 @@ export default async function TemplatePage({ params }: Props) {
                 Import my resume into this
               </SiteButton>
             </div>
-            <p className="mt-3 text-sm text-[var(--site-ink-2)]">Start without an account. Sign in when you download the PDF, which is free.</p>
+            <p className="mt-3 text-[0.9375rem] text-[var(--site-ink-2)]">Start without an account. Sign in when you download the PDF, which is free.</p>
 
             {v ? <TestStamp v={v} id="detail" className="mt-6" /> : null}
 

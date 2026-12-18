@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next"
 import dynamic from "next/dynamic"
-import { Funnel_Display, Funnel_Sans, Geist_Mono, Inter, Inter_Tight, Mr_Dafoe } from "next/font/google"
+import { Funnel_Display, Funnel_Sans, Geist_Mono, Inter, Inter_Tight } from "next/font/google"
 
 import { Analytics, AuthEventTracker } from "@/components/analytics/Analytics"
 import { AppProviders } from "@/components/providers/app-providers"
@@ -44,14 +44,6 @@ const funnelSans = Funnel_Sans({
   display: "swap",
 })
 
-/** The signature script of the Dossier wordmark. */
-const wmScript = Mr_Dafoe({
-  subsets: ["latin"],
-  weight: "400",
-  variable: "--font-wm-script",
-  display: "swap",
-})
-
 export const metadata: Metadata = {
   ...buildPageMetadata({
     title: messages.seo.defaultTitle,
@@ -80,7 +72,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${interTight.variable} ${geistMono.variable} ${funnelDisplay.variable} ${funnelSans.variable} ${wmScript.variable} h-full`}>
+    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${interTight.variable} ${geistMono.variable} ${funnelDisplay.variable} ${funnelSans.variable} h-full`}>
       <body className="min-h-full" suppressHydrationWarning>
         <AppProviders>{children}</AppProviders>
         <Analytics />

@@ -2,7 +2,7 @@
 .hm { --ink: var(--site-ink); --ink-2: var(--site-ink-2); --line: var(--site-rule); --soft: var(--site-paper-deep); --ease: var(--site-ease); font-size: 1.0625rem; -webkit-tap-highlight-color: transparent; }
 .hm-sec { padding-block: clamp(5rem, 11vw, 10rem); }
 .hm :is(h1, h2, h3) { font-family: var(--site-display); text-wrap: balance; }
-.hm h1 { font-size: clamp(3.5rem, 7.6vw, 7.25rem); font-weight: 600; line-height: 0.9; letter-spacing: -0.038em; font-kerning: normal; }
+.hm h1 { font-size: clamp(3.5rem, 7.6vw, 7.25rem); font-weight: 600; line-height: 0.9; letter-spacing: -0.02em; word-spacing: 0.02em; font-kerning: normal; }
 .hm h1 [data-line] { display: block; overflow: hidden; padding-bottom: 0.12em; margin-bottom: -0.12em; }
 .hm h1 [data-line] > span { display: block; }
 .hm h2 { font-size: clamp(2.75rem, 6vw, 5.5rem); font-weight: 600; line-height: 0.95; letter-spacing: -0.038em; max-width: 14ch; }
@@ -72,28 +72,28 @@
 .hm-bubble-card span { display: block; line-height: 1.3; padding-inline: 0.5rem; }
 
 /* Looks */
-.hm-looks { background: var(--stage); transition: background-color 0.6s var(--ease), color 0.4s; }
+.hm-looks { overflow-x: clip; background: var(--stage); transition: background-color 0.6s var(--ease), color 0.4s; }
 .hm-split-head { display: grid; gap: 1.25rem; align-items: end; }
 /* Looks deck: sites stacked like cards, the front one sets the section colour. */
-.hm-deck-grid { display: grid; gap: clamp(2.5rem, 5vw, 4rem); margin-top: clamp(2.5rem, 5vw, 4rem); align-items: center; }
-.hm-deck { position: relative; display: grid; aspect-ratio: 16 / 10.8; margin-right: 12%; margin-top: 8%; touch-action: pan-y; outline: none; border-radius: clamp(1rem, 2vw, 1.75rem); }
-.hm-deck:focus-visible { outline: 2px solid currentColor; outline-offset: 0.75rem; }
-.hm-card { grid-area: 1 / 1; overflow: hidden; border-radius: clamp(1rem, 2vw, 1.75rem); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 2rem 3.5rem -1.5rem rgb(0 0 0 / 0.45); transform-origin: 30% 100%; cursor: grab; user-select: none; }
-.hm-card:active { cursor: grabbing; }
-.hm-card[aria-hidden="true"] { cursor: default; pointer-events: none; }
-.hm-card img { width: 100%; height: 100%; object-fit: cover; object-position: top; pointer-events: none; }
-.hm-deck-name { overflow: hidden; padding-block: 0.04em 0.2em; margin-bottom: -0.12em; }
-.hm-deck-name h3 { font-family: var(--site-display); font-size: clamp(2.75rem, 5.4vw, 6rem); font-weight: 600; line-height: 1; letter-spacing: -0.05em; text-wrap: balance; }
-.hm-deck-who { margin-top: 1rem; max-width: 30ch; font-size: clamp(1.0625rem, 1.3vw, 1.25rem); line-height: 1.45; }
-.hm-deck-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 2.5rem; }
-.hm-deck-play { position: relative; }
-.hm-deck-play svg:first-child { position: absolute; inset: 0; width: 100%; rotate: -90deg; fill: none; stroke-width: 3; }
-.hm-deck-play circle { stroke: transparent; stroke-dasharray: 1; }
-.hm-deck-play circle[data-run] { stroke: currentColor; animation: hm-ring linear both; }
+.hm-flick-grid { display: grid; gap: clamp(2.5rem, 5vw, 4rem); margin-top: clamp(2.5rem, 5vw, 4rem); align-items: center; }
+.hm-flick { position: relative; display: grid; aspect-ratio: 16 / 10; margin-right: 12%; margin-top: 8%; touch-action: pan-y; outline: none; border-radius: clamp(1rem, 2vw, 1.75rem); }
+.hm-flick:focus-visible { outline: 2px solid currentColor; outline-offset: 0.75rem; }
+.hm-flick-card { grid-area: 1 / 1; will-change: transform, opacity; overflow: hidden; border-radius: clamp(1rem, 2vw, 1.75rem); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 2rem 3.5rem -1.5rem rgb(0 0 0 / 0.45); transform-origin: 30% 100%; cursor: grab; user-select: none; }
+.hm-flick-card:active { cursor: grabbing; }
+.hm-flick-card[aria-hidden="true"] { cursor: default; pointer-events: none; }
+.hm-flick-card img { width: 100%; height: 100%; object-fit: cover; object-position: top; pointer-events: none; }
+.hm-flick-name { position: relative; overflow: hidden; padding-block: 0.04em 0.2em; margin-bottom: -0.12em; }
+.hm-flick-name h3 { font-family: var(--site-display); font-size: clamp(2.75rem, 5.4vw, 6rem); font-weight: 600; line-height: 1; letter-spacing: -0.05em; text-wrap: balance; }
+.hm-flick-who { margin-top: 1rem; max-width: 30ch; font-size: clamp(1.0625rem, 1.3vw, 1.25rem); line-height: 1.45; }
+.hm-flick-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 2.5rem; }
+.hm-flick-play { position: relative; }
+.hm-flick-play svg:first-child { position: absolute; inset: 0; width: 100%; rotate: -90deg; fill: none; stroke-width: 3; }
+.hm-flick-play circle { stroke: transparent; stroke-dasharray: 1; }
+.hm-flick-play circle[data-run] { stroke: currentColor; animation: hm-ring linear both; }
 @keyframes hm-ring { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @media (min-width: 64rem) {
-  .hm-deck-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); }
-  .hm-deck { margin-top: 3rem; }
+  .hm-flick-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); }
+  .hm-flick { margin-top: 3rem; }
 }
 .hm-round { display: grid; width: 3rem; height: 3rem; place-items: center; border-radius: 50%; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 35%, transparent); transition: background-color 0.2s, color 0.2s, scale 0.35s var(--site-spring); }
 .hm-round svg { width: 1.125rem; }
@@ -103,7 +103,9 @@
 /* Thumb studio */
 .hm-edit { display: grid; gap: 3rem; }
 .hm-edit .hm-lead { margin-top: 1.5rem; color: var(--ink-2); }
-.hm-studio { width: min(100%, 24rem); margin-inline: auto; }
+.hm-studio { position: relative; width: min(100%, 24rem); margin-inline: auto; }
+.hm-finger { position: absolute; left: -1.375rem; top: -1.375rem; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: rgb(11 11 12 / 0.22); box-shadow: 0 0 0 2px rgb(255 255 255 / 0.9), 0 0.5rem 1.25rem rgb(0 0 0 / 0.25); pointer-events: none; z-index: 5; transition: translate 0.6s var(--site-ease), scale 0.15s ease; }
+.hm-finger[data-down] { scale: 0.8; background: rgb(11 11 12 / 0.35); transition: translate 0.05s linear, scale 0.12s ease; }
 .hm-canvas { height: 21rem; border-radius: 2.25rem 2.25rem 0 0; padding: 2.75rem 1.5rem 0; overflow: hidden; transition: background-color 0.4s, color 0.4s; }
 .hm-canvas-name { font-weight: 700; line-height: 0.98; letter-spacing: -0.04em; margin-bottom: 0.75rem; }
 .hm-canvas-work { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 1.5rem; }
@@ -134,32 +136,36 @@
 
 /* Kit */
 .hm-kit { display: grid; gap: 1rem; margin-top: clamp(2.5rem, 5vw, 4.5rem); }
-.hm-tile { position: relative; display: flex; min-height: 27rem; flex-direction: column; align-items: flex-start; overflow: hidden; border-radius: clamp(1.75rem, 3vw, 2.5rem); background: var(--t, var(--soft)); color: var(--ti, var(--ink)); padding: clamp(1.5rem, 2.5vw, 2rem); }
-.hm-tile .mi { width: 2rem; height: 2rem; }
+.hm-tile { position: relative; display: flex; min-height: 21rem; flex-direction: column; align-items: flex-start; overflow: hidden; border-radius: clamp(1.75rem, 3vw, 2.5rem); background: var(--t, var(--soft)); color: var(--ti, var(--ink)); padding: clamp(1.5rem, 2.5vw, 2rem); }
+.hm-tile .mi { width: 1.75rem; height: 1.75rem; }
 .hm-tile > .mi { margin-top: auto; }
-.hm-tile h3 { margin-top: 0.875rem; font-size: clamp(1.75rem, 2.4vw, 2.25rem); line-height: 1; letter-spacing: -0.04em; max-width: 14ch; }
+.hm-tile h3 { margin-top: 0.75rem; font-size: clamp(1.5rem, 2vw, 1.875rem); line-height: 1; letter-spacing: -0.04em; max-width: 14ch; }
 .hm-tile p { margin-top: 0.75rem; max-width: 32ch; }
-.hm-tile-pdf .site-btn { margin-top: 1.75rem; }
 .hm-tile-pdf .site-btn .mi { width: 1.25rem; height: 1.25rem; }
-.hm-tile-pdf > img { width: 82%; height: auto; margin: 2.5rem auto -8rem; border-radius: 0.5rem; box-shadow: 0 1.5rem 4rem -1.5rem rgb(0 0 0 / 0.35); transition: translate 0.8s var(--site-spring), rotate 0.8s var(--site-spring); }
-.hm-result { display: grid; width: 100%; gap: 0.25rem; margin-bottom: 2rem; border-radius: 1.25rem; background: #fff; padding: 1.125rem 1.25rem; color: #4a4d55; font-size: 0.9375rem; line-height: 1.4; transition: opacity 0.4s, scale 0.6s var(--site-spring), filter 0.4s; }
+.hm-tile-pdf > img { position: absolute; top: -1rem; right: 1.5rem; width: 8rem; height: auto; border-radius: 0.375rem; box-shadow: 0 1rem 2.5rem -1rem rgb(0 0 0 / 0.35); rotate: 6deg; transition: translate 0.8s var(--site-spring), rotate 0.8s var(--site-spring); }
+.hm-letter { display: grid; width: 78%; gap: 0.6rem; margin-bottom: 1.5rem; border-radius: 1rem; background: #fff; padding: 1rem 1.125rem 1.25rem; color: var(--ink); font-size: 0.9375rem; font-weight: 600; rotate: -2deg; transition: rotate 0.7s var(--site-spring); }
+.hm-letter i { height: 0.375rem; border-radius: 999px; background: #ececee; }
+.hm-letter i:last-child { width: 60%; }
+.hm-kit-link { margin-bottom: 1.5rem; padding: 0.875rem 1.125rem; background: rgb(255 255 255 / 0.12); color: #fff; }
+.hm-result { display: grid; width: 100%; gap: 0.25rem; margin-bottom: 1.25rem; border-radius: 1.25rem; background: #fff; padding: 1.125rem 1.25rem; color: #4a4d55; font-size: 0.9375rem; line-height: 1.4; transition: opacity 0.4s, scale 0.6s var(--site-spring), filter 0.4s; }
 .hm-result b { color: #1a0dab; font-size: 1.125rem; font-weight: 500; }
 .hm-result[data-listed="false"] { opacity: 0.35; scale: 0.94; filter: blur(3px); }
-.hm-switch { display: flex; min-height: 3.25rem; width: 100%; align-items: center; justify-content: space-between; margin-top: 1.25rem; border-radius: 999px; background: rgb(255 255 255 / 0.6); padding: 0 0.5rem 0 1.25rem; font-weight: 600; }
+.hm-switch { display: flex; min-height: 3rem; width: 100%; align-items: center; justify-content: space-between; margin-top: 1rem; border-radius: 999px; background: rgb(255 255 255 / 0.6); padding: 0 0.5rem 0 1.25rem; font-weight: 600; }
 .hm-switch i { position: relative; width: 4rem; height: 2.25rem; border-radius: 999px; background: rgb(16 20 28 / 0.25); transition: background-color 0.3s; }
 .hm-switch i::after { content: ""; position: absolute; inset: 0.25rem auto 0.25rem 0.25rem; width: 1.75rem; border-radius: 999px; background: #fff; transition: translate 0.5s var(--site-spring), width 0.2s; }
 .hm-switch:active i::after { width: 2.1rem; }
 .hm-switch[aria-checked="true"] i { background: #10141c; }
 .hm-switch[aria-checked="true"] i::after { translate: 1.75rem 0; }
-.hm-card-shot { width: 100%; overflow: hidden; margin-bottom: 2rem; border-radius: 1.25rem; background: #fff; transition: rotate 0.7s var(--site-spring), translate 0.7s var(--site-spring); }
-.hm-card-shot img { width: 100%; height: 9rem; object-fit: cover; object-position: top left; }
+.hm-card-shot { width: 100%; overflow: hidden; margin-bottom: 1.5rem; border-radius: 1.25rem; background: #fff; transition: rotate 0.7s var(--site-spring), translate 0.7s var(--site-spring); }
+.hm-card-shot img { width: 100%; height: 6.5rem; object-fit: cover; object-position: top left; }
 .hm-card-shot span { display: block; padding: 0.75rem 1.125rem 0.875rem; font-size: 0.9375rem; }
 .hm-card-shot b { display: block; font-size: 1.0625rem; }
-.hm-bars { display: flex; width: 100%; height: 11rem; align-items: flex-end; gap: 0.5rem; margin-bottom: 2rem; }
+.hm-bars { display: flex; width: 100%; height: 7rem; align-items: flex-end; gap: 0.5rem; margin-bottom: 1.5rem; }
 .hm-bars i { flex: 1; border-radius: 999px; background: #fff; transform-origin: bottom; }
 .hm-bars i:last-child { background: #ffb7da; }
 @media (hover: hover) {
-  .hm-tile-pdf:hover > img { translate: 0 -2rem; rotate: -1.5deg; }
+  .hm-tile-pdf:hover > img { translate: -0.5rem 0.5rem; rotate: 2deg; }
+  .hm-tile:hover .hm-letter { rotate: 0deg; }
   .hm-tile:hover .hm-card-shot { rotate: -2.5deg; translate: 0 0.25rem; }
 }
 
@@ -173,11 +179,6 @@
 @media (min-width: 1024px) {
   .hm-hero { max-height: 64rem; }
   .hm-kit { grid-template-columns: repeat(3, 1fr); }
-  .hm-tile-pdf { grid-column: span 3; min-height: 30rem; flex-direction: row; gap: 3rem; padding: clamp(2rem, 4vw, 3.5rem); }
-  .hm-tile-pdf > div { flex: 1; align-self: flex-end; }
-  .hm-tile-pdf h3 { font-size: clamp(2.5rem, 5vw, 4.5rem); }
-  .hm-tile-pdf p { font-size: 1.25rem; }
-  .hm-tile-pdf > img { width: 26rem; margin: 0 2rem -14rem 0; align-self: flex-start; }
   .hm-hero-grid { grid-template-columns: minmax(0, 11fr) minmax(0, 13fr); align-items: center; gap: 1rem; }
   .hm-hero-copy { padding-block: 0 2.5rem; }
   .hm-dock { margin-inline: 0; padding-inline: 0.25rem; margin-top: 2.25rem; overflow: visible; gap: clamp(0.25rem, 0.5vw, 0.5rem); }

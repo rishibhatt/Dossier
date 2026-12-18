@@ -1,6 +1,10 @@
+import { readFile } from "node:fs/promises"
+import { join } from "node:path"
+
 import { ImageResponse } from "next/og"
 
 import { LOOKS } from "@/components/marketing/looks"
+import { DOSSIER_LANES } from "@/lib/brand/mark"
 
 export const OG_SIZE = { width: 1200, height: 630 }
 
@@ -24,38 +28,78 @@ export async function loadFont(family: string, weight: number, text?: string): P
   }
 }
 
-export function Glyph() {
+/** The Dossier logo for share cards: the lane mark and "dossier" in the display face (needs the "Display" font). */
+export function Lockup({ size, color }: { size: number; color: string }) {
   return (
-    <svg width="52" height="52" viewBox="0 0 40 40">
-      <rect width="40" height="40" rx="10" fill="#0b0c11" />
-      <g stroke="#f5f3ff" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M20 8.2 31.6 13.1 20 18 8.4 13.1 20 8.2Z" fill="#f5f3ff" strokeWidth="1.6" />
-        <path d="M8.4 20.1 20 25l11.6-4.9" fill="none" strokeWidth="2.75" />
-        <path d="M8.4 27.3 20 32.2l11.6-4.9" fill="none" strokeWidth="2.75" />
-      </g>
-    </svg>
+    <div style={{ display: "flex", alignItems: "center", gap: size * 0.26, color, fontSize: size, fontWeight: 600, letterSpacing: -size * 0.055, lineHeight: 1 }}>
+      <svg width={size * 0.92} height={size * 0.92} viewBox="0 0 32 32">
+        <g fill="none" stroke={color} strokeWidth="4.2" strokeLinecap="round">
+          {DOSSIER_LANES.map((d) => (
+            <path key={d} d={d} />
+          ))}
+        </g>
+      </svg>
+      <div style={{ display: "flex" }}>dossier</div>
+    </div>
+  )
+}
+
+/** A look's phone shot as a data URL (ImageResponse cannot read webp; `public/og/looks` holds JPEG copies). Null if missing. */
+async function phoneShot(id: string): Promise<string | null> {
+  const jpg = await readFile(join(process.cwd(), "public", "og", "looks", `${id}.jpg`)).catch(() => null)
+  return jpg ? `data:image/jpeg;base64,${jpg.toString("base64")}` : null
+}
+
+/** A phone in a black frame, its screen the shot. Positioned and turned by the caller. */
+function Phone({ src, style }: { src: string; style: React.CSSProperties }) {
+  return (
+    <div style={{ position: "absolute", display: "flex", width: 330, height: 714, borderRadius: 56, background: "#0b0b0c", padding: 11, boxShadow: "0 40px 80px rgba(11,11,12,0.35)", ...style }}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- ImageResponse needs a plain img */}
+      <img src={src} width={308} height={667} alt="" style={{ borderRadius: 46, objectFit: "cover", objectPosition: "top" }} />
+    </div>
   )
 }
 
 /**
- * Share card: one look's colour edge to edge, the headline very large, the script wordmark. The colour follows the
- * title, so a page always gets the same one. Used by the site card, blog posts, tools, link pages and user sites.
+ * Share card: one look's colour edge to edge with a soft light across it, the headline very large on the left, and
+ * the product on the right: two real sites on phones, cropped by the bottom edge, with the live link as a chip.
+ * The look follows the title, so a page always gets the same one. Used by the home page, blog posts, tools and link pages.
  */
 export async function specimenCard({ title, running, footnote }: { title: string; running: string; footnote: string }) {
-  const [display, script] = await Promise.all([loadFont("Funnel Display", 600), loadFont("Mr Dafoe", 400, "Dossier")])
-  const { stage, ink } = LOOKS[[...title].reduce((n, ch) => n + ch.charCodeAt(0), 0) % LOOKS.length]!
+  const n = [...title].reduce((sum, ch) => sum + ch.charCodeAt(0), 0)
+  const look = LOOKS[n % LOOKS.length]!
+  const back = LOOKS[(n + 7) % LOOKS.length]!
+  const [display, front, behind] = await Promise.all([
+    loadFont("Funnel Display", 600),
+    phoneShot(look.id),
+    phoneShot(back.id),
+  ])
+  const { stage, ink } = look
+  const size = title.length > 60 ? 64 : title.length > 34 ? 80 : 100
+  const slug = look.person.toLowerCase().replace(/[^a-z]+/g, "-")
 
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: stage, color: ink, padding: "56px 64px", fontFamily: display ? "Display" : undefined }}>
-        <div style={{ display: "flex", fontSize: 30 }}>{running}</div>
-        <div style={{ display: "flex", fontSize: title.length > 60 ? 78 : title.length > 34 ? 94 : 124, fontWeight: 600, letterSpacing: -4.5, lineHeight: 0.96, maxWidth: 1060 }}>{title}</div>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-            <Glyph />
-            <div style={{ display: "flex", fontSize: 54, lineHeight: 1, fontFamily: script ? "Script" : undefined }}>Dossier</div>
+      <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", overflow: "hidden", background: stage, color: ink, fontFamily: display ? "Display" : undefined }}>
+        <div style={{ position: "absolute", inset: 0, display: "flex", backgroundImage: "linear-gradient(125deg, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0) 45%, rgba(11,11,12,0.12) 100%)" }} />
+        {behind ? <Phone src={behind} style={{ left: 930, top: 150, transform: "rotate(9deg)" }} /> : null}
+        {front ? <Phone src={front} style={{ left: 720, top: 96, transform: "rotate(-5deg)" }} /> : null}
+        {front ? (
+          <div style={{ position: "absolute", left: 640, top: 470, display: "flex", alignItems: "center", gap: 12, borderRadius: 999, background: "#ffffff", color: "#0b0b0c", padding: "14px 24px", fontSize: 24, boxShadow: "0 18px 40px rgba(11,11,12,0.25)" }}>
+            <div style={{ width: 14, height: 14, borderRadius: 999, background: "#1f9d55", display: "flex" }} />
+            dossier-cv.com/p/{slug}
           </div>
-          <div style={{ display: "flex", fontSize: 30 }}>{footnote}</div>
+        ) : null}
+
+        <div style={{ position: "relative", display: "flex", flexDirection: "column", justifyContent: "space-between", width: front ? 640 : 1080, padding: "52px 0 52px 60px" }}>
+          <div style={{ display: "flex" }}>
+            <div style={{ display: "flex", borderRadius: 999, background: "rgba(255,255,255,0.22)", border: `2px solid ${ink}`, padding: "8px 22px", fontSize: 26 }}>{running}</div>
+          </div>
+          <div style={{ display: "flex", fontSize: size, fontWeight: 600, letterSpacing: -size * 0.04, lineHeight: 0.98 }}>{title}</div>
+          <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
+            <Lockup size={46} color={ink} />
+            <div style={{ display: "flex", fontSize: 26, opacity: 0.8, marginLeft: 10 }}>{footnote}</div>
+          </div>
         </div>
       </div>
     ),
@@ -63,7 +107,6 @@ export async function specimenCard({ title, running, footnote }: { title: string
       ...OG_SIZE,
       fonts: [
         ...(display ? [{ name: "Display", data: display, weight: 600 as const, style: "normal" as const }] : []),
-        ...(script ? [{ name: "Script", data: script, weight: 400 as const, style: "normal" as const }] : []),
       ],
     }
   )
