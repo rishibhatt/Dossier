@@ -84,7 +84,7 @@ export const PLAN_CARDS: readonly PlanCard[] = [
       { text: "3 design shuffles a day" },
       { text: "Edit every line of text" },
       { text: "Small Dossier badge on your page" },
-      { text: "Link-in-bio page: up to 100 links, every look" },
+      { text: "Link-in-bio page: unlimited links, six looks" },
       { text: "Resume builder: free PDF, 2 saved resumes" },
     ],
     cta: "Start free",
@@ -116,6 +116,7 @@ export const PLAN_CARDS: readonly PlanCard[] = [
     features: [
       { text: "Everything in Starter" },
       { text: "Up to 5 portfolios" },
+      { text: "Every Pro look on your link page" },
       { text: "Visit counts for each page" },
       { text: "Your own domain", soon: true },
       { text: "Pay per month or year. Nothing renews by itself" },

@@ -14,9 +14,9 @@ import { THEMES } from "@/features/tools/linkPage"
 import { formatPrice, PRODUCTS } from "@/lib/billing/pricing"
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Links by Dossier: a free link in bio page with up to 100 links",
+  title: "Links by Dossier: a free link in bio page with unlimited links",
   description:
-    "Make a free link-in-bio page for Instagram, TikTok or LinkedIn: up to 100 links, ten free looks, visit and click counts. Remove the badge with a one-time $9 plan.",
+    "Make a free link-in-bio page for Instagram, TikTok or LinkedIn: unlimited links, six free looks, visit and click counts. Remove the badge with a one-time $9 plan.",
   path: LINKS_HOME,
   siteName: LINKS_SITE,
   image: `${LINKS_HOME}/opengraph-image`,
@@ -27,20 +27,20 @@ const starter = `${formatPrice(PRODUCTS.starter.price.USD, "USD")} once`
 /** Made-up links for the hero river, each a button in one of the looks. */
 const RIVER: [string, string | null, keyof typeof THEMES][][] = [
   [
-    ["New single, out Friday", "spotify", "nova"],
-    ["Book a 20-minute call", null, "atelier"],
+    ["New single, out Friday", "spotify", "aurora"],
+    ["Book a 20-minute call", null, "paper"],
     ["Shop the summer prints", "instagram", "jaipur"],
     ["Case study: checkout for 2M riders", null, "badge"],
-    ["Latest video", "youtube", "signal"],
+    ["Latest video", "youtube", "field"],
     ["Commissions open", null, "carpet"],
   ],
   [
-    ["Read the newsletter", "substack", "jade"],
-    ["My portfolio", null, "cobalt"],
-    ["Code on GitHub", "github", "noir"],
+    ["Read the newsletter", "substack", "ink"],
+    ["My portfolio", null, "bento"],
+    ["Code on GitHub", "github", "ink"],
     ["Tickets for the Pune show", null, "blush"],
     ["Hire me on Behance", "behance", "jaipur"],
-    ["Say hi by email", null, "nova"],
+    ["Say hi by email", null, "aurora"],
   ],
 ]
 
@@ -102,7 +102,7 @@ export default function LinksHome() {
             <h1 id="lk-hero-title" className="lk-h1">
               All your <RotatingWord words={["work", "shop", "music", "writing", "videos"]} /> behind one link.
             </h1>
-            <p className="lk-lead">A free link-in-bio page at dossier-cv.com/l/you. Paste your links, choose a look, and use one short address in every bio.</p>
+            <p className="lk-lead">A free link-in-bio page at dossier-cv.com/@you. Paste your links, choose a look, and use one short address in every bio.</p>
             <ClaimForm />
             <p className="lk-fine">Free. No card. Live in a minute.</p>
           </div>
@@ -132,9 +132,9 @@ export default function LinksHome() {
 
           <article className="lk-tile lk-tile-count" data-tone="ink">
             <p className="lk-tile-big" aria-hidden>
-              100
+              ∞
             </p>
-            <h3>Up to 100 links, free.</h3>
+            <h3>Unlimited links, free.</h3>
             <p>More than any bio needs. Profiles count too, and nothing is held back for a paid plan.</p>
           </article>
 
@@ -178,9 +178,9 @@ export default function LinksHome() {
               ))}
             </div>
             <h3>Looks with some taste.</h3>
-            <p>An ID card, a woven carpet, a Jaipur block print, and quieter ones. All free.</p>
-            <Link href={LINKS_EDITOR} className="lk-link">
-              Try them in the Studio
+            <p>A magazine cover, a departures board, stickers you can drag, and quieter ones. Six are free; try every one before you pay.</p>
+            <Link href={`${LINKS_HOME}/templates`} className="lk-link">
+              See all 13 templates
             </Link>
           </article>
 
@@ -227,14 +227,14 @@ export default function LinksHome() {
               name: "Free",
               price: "$0",
               note: "for as long as you like",
-              items: ["Up to 100 links", "All ten looks", "Visits and clicks, last 28 days", "A small Dossier badge"],
+              items: ["Unlimited links", "Six free looks", "Visits and clicks, last 28 days", "A small Dossier badge"],
               cta: ["Start free", LINKS_EDITOR],
             },
             {
               name: "Any paid plan",
               price: starter.replace(" once", ""),
               note: "one payment, from Starter",
-              items: ["Everything in Free", "No badge", "Clicks for each link, last 365 days", "Your portfolio site without the badge too"],
+              items: ["Everything in Free", "No badge", "Clicks for each link, last 365 days", "Your portfolio site without the badge too", "The seven Pro looks, on Pro"],
               cta: ["See plans", "/pricing"],
               dark: true,
             },

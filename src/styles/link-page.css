@@ -366,30 +366,266 @@
   }
 
   /* ---- Per look: one quiet signature each */
-  .lp[data-theme="atelier"] .lp-col {
+  /* Every button knows where the pointer came in (--mx, --my, set by LinkPageMotion), for fills that grow from there. */
+  .lp-btn {
+    isolation: isolate;
+  }
+
+  /* ---- Paper: an editorial list. A big serif name ending in a red full stop; rows fill with ink from the left. */
+  .lp[data-theme="paper"] .lp-col {
     max-width: 34rem;
   }
-  .lp[data-theme="noir"] {
-    background:
-      radial-gradient(120% 60% at 50% -12%, color-mix(in srgb, var(--lp-accent) 16%, transparent), transparent 62%),
-      var(--lp-bg);
+  .lp[data-theme="paper"] .lp-name {
+    font-size: clamp(3rem, 17cqi, 5rem);
+    font-weight: 340;
+    letter-spacing: -0.045em;
   }
-  .lp[data-theme="jade"] .lp-btn {
+  .lp[data-theme="paper"] .lp-name > span::after {
+    content: ".";
+    color: var(--lp-accent);
+  }
+  .lp[data-theme="paper"] .lp-bio {
     font-family: var(--font-lk-serif), Georgia, serif;
+    font-size: 1.125rem;
+    line-height: 1.45;
   }
-  .lp[data-theme="jade"] .lp-t {
+  .lp[data-theme="paper"] .lp-photo {
+    width: 4.5rem;
+    height: 4.5rem;
+  }
+  .lp[data-theme="paper"] .lp-btn {
+    margin-inline: -0.75rem;
+    padding-inline: 0.75rem;
+    transition:
+      color 320ms var(--lp-ease),
+      padding 420ms var(--lp-ease),
+      transform 320ms var(--lp-ease);
+  }
+  .lp[data-theme="paper"] .lp-btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--lp-ink);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 480ms var(--lp-ease);
+  }
+  .lp[data-theme="paper"] .lp-ico {
+    background: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .lp[data-theme="paper"] .lp-btn[href]:hover {
+      padding-left: 1.25rem;
+      color: var(--lp-bg);
+    }
+    .lp[data-theme="paper"] .lp-btn[href]:hover::before {
+      transform: scaleX(1);
+    }
+    .lp[data-theme="paper"] .lp-btn[href]:hover .lp-t > span {
+      background-size: 0 1px;
+    }
+  }
+  .lp[data-theme="paper"] .lp-btn[href]:active::before {
+    transform: scaleX(1);
+    transition-duration: 160ms;
+  }
+  .lp[data-theme="paper"] .lp-btn[href]:active {
+    color: var(--lp-bg);
+  }
+  .lp[data-theme="paper"] .lp-links > [data-featured] .lp-t {
+    color: var(--lp-accent);
+  }
+  .lp[data-theme="paper"] .lp-links > [data-featured] .lp-btn[href]:hover .lp-t {
+    color: inherit;
+  }
+
+  /* ---- Ink: black and quiet. A light, wide name centred like a title card; ruled pills fill white from where the pointer enters. */
+  .lp[data-theme="ink"] .lp-name {
+    font-size: clamp(2.875rem, 15cqi, 4.5rem);
+    font-weight: 250;
+    font-variation-settings: "opsz" 96, "wdth" 100;
+    line-height: 0.95;
+    letter-spacing: -0.05em;
+  }
+  .lp[data-theme="ink"] .lp-photo {
+    box-shadow: 0 0 0 1px var(--lp-line), 0 0 0 6px var(--lp-bg), 0 0 0 7px var(--lp-line);
+  }
+  .lp[data-theme="ink"] .lp-btn {
+    overflow: hidden;
+    transition:
+      color 260ms var(--lp-ease) 60ms,
+      border-color 260ms,
+      transform 320ms var(--lp-ease);
+  }
+  .lp[data-theme="ink"] .lp-btn::before {
+    content: "";
+    position: absolute;
+    top: var(--my, 50%);
+    left: var(--mx, 50%);
+    z-index: -1;
+    width: 250%;
+    aspect-ratio: 1;
+    border-radius: 999px;
+    background: var(--lp-ink);
+    transform: translate(-50%, -50%) scale(0);
+    transition: transform 560ms var(--lp-ease);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .lp[data-theme="ink"] .lp-btn[href]:hover {
+      border-color: var(--lp-ink);
+      background: transparent;
+      color: var(--lp-bg);
+    }
+    .lp[data-theme="ink"] .lp-btn[href]:hover::before {
+      transform: translate(-50%, -50%) scale(1);
+    }
+  }
+  .lp[data-theme="ink"] .lp-btn[href]:active {
+    color: var(--lp-bg);
+  }
+  .lp[data-theme="ink"] .lp-btn[href]:active::before {
+    transform: translate(-50%, -50%) scale(1);
+    transition-duration: 200ms;
+  }
+
+  /* ---- Field: one colour fills the screen, the name set like a poster, white pills that squash when pressed. */
+  .lp[data-theme="field"] .lp-id {
+    align-items: flex-start;
+    text-align: left;
+  }
+  .lp[data-theme="field"] .lp-name {
+    font-size: clamp(3.25rem, 19cqi, 6rem);
+    font-weight: 850;
+    font-variation-settings: "opsz" 96, "wdth" 75;
+    line-height: 0.86;
+    letter-spacing: -0.04em;
+  }
+  .lp[data-theme="field"] .lp-bio {
+    color: var(--lp-mute);
     font-size: 1.0625rem;
-    font-weight: 500;
   }
-  .lp[data-theme="cobalt"] .lp-name,
-  .lp[data-theme="signal"] .lp-name {
-    font-size: clamp(2.75rem, 15cqi, 4.5rem);
-    line-height: 0.9;
+  .lp[data-theme="field"] .lp-icons {
+    justify-content: flex-start;
   }
-  .lp[data-theme="signal"] .lp-initials,
-  .lp[data-theme="cobalt"] .lp-initials {
+  .lp[data-theme="field"] .lp-initials {
     background: var(--lp-btn);
-    color: var(--lp-btn-ink);
+    color: var(--lp-bg);
+  }
+  .lp[data-theme="field"] .lp-btn {
+    transition:
+      transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      box-shadow 320ms var(--lp-ease);
+  }
+  .lp[data-theme="field"] .lp-ico {
+    transition:
+      background-color 260ms var(--lp-ease),
+      color 260ms var(--lp-ease),
+      transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .lp[data-theme="field"] .lp-btn[href]:hover .lp-ico {
+      background: var(--lp-bg);
+      color: var(--lp-ink);
+      transform: rotate(-8deg) scale(1.06);
+    }
+  }
+  .lp[data-theme="field"] .lp-btn[href]:active {
+    transform: scale(0.97, 0.94);
+    transition-duration: 120ms;
+  }
+
+  /* ---- Bento (style "tiles"): a header on the left, then a grid of tiles; the featured link runs wide. */
+  .lp[data-style="tiles"] .lp-col {
+    max-width: 34rem;
+  }
+  .lp[data-style="tiles"] .lp-id {
+    align-items: flex-start;
+    text-align: left;
+  }
+  .lp[data-style="tiles"] .lp-photo {
+    width: 4.75rem;
+    height: 4.75rem;
+    border-radius: 1.375rem;
+  }
+  .lp[data-style="tiles"] .lp-name {
+    font-size: clamp(2.375rem, 12cqi, 3.25rem);
+    font-weight: 800;
+  }
+  .lp[data-style="tiles"] .lp-icons {
+    justify-content: flex-start;
+  }
+  .lp[data-style="tiles"] .lp-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  /* An odd tile at the end runs wide, so the grid never ends with a hole. */
+  .lp[data-style="tiles"] .lp-links:not(:has(> [data-featured])) > li:last-child:nth-child(odd),
+  .lp[data-style="tiles"] .lp-links:has(> [data-featured]) > li:last-child:nth-child(even),
+  .lp[data-style="tiles"] .lp-links > [data-featured] {
+    grid-column: span 2;
+  }
+  .lp[data-style="tiles"] .lp-btn {
+    height: 100%;
+    min-height: 9.5rem;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem;
+    border-radius: 1.5rem;
+    box-shadow:
+      0 1px 0 rgba(20, 20, 24, 0.04),
+      0 12px 28px -22px rgba(20, 20, 24, 0.5);
+  }
+  .lp[data-style="tiles"] .lp-ico {
+    width: 3rem;
+    height: 3rem;
+    border-radius: 0.875rem;
+    background: var(--lp-bg);
+    transition: transform 460ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .lp[data-style="tiles"] .lp-ico svg,
+  .lp[data-style="tiles"] .lp-favicon {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+  .lp[data-style="tiles"] .lp-txt {
+    flex: none;
+    width: 100%;
+  }
+  .lp[data-style="tiles"] .lp-t {
+    font-family: var(--font-lk), system-ui, sans-serif;
+    font-size: 1rem;
+    font-weight: 650;
+    line-height: 1.2;
+  }
+  .lp[data-style="tiles"] .lp-btn-arrow {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+  }
+  .lp[data-style="tiles"] .lp-links > [data-featured] .lp-btn {
+    min-height: 9.5rem;
+  }
+  .lp[data-style="tiles"] .lp-links > [data-featured] .lp-t {
+    font-size: 1.375rem;
+    letter-spacing: -0.02em;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .lp[data-style="tiles"] .lp-btn[href]:hover {
+      transform: translateY(-3px);
+      box-shadow:
+        0 1px 0 rgba(20, 20, 24, 0.04),
+        0 22px 36px -24px rgba(20, 20, 24, 0.6);
+    }
+    .lp[data-style="tiles"] .lp-btn[href]:hover .lp-ico {
+      transform: rotate(-8deg) scale(1.08);
+    }
+  }
+  .lp[data-style="tiles"] .lp-btn[href]:active {
+    transform: scale(0.97);
+    transition-duration: 120ms;
   }
 
   /* Badge: an ID card on a lanyard. The card is the page; a red band with a slot, a square photo, a barcode. */
@@ -541,26 +777,463 @@
     opacity: 0.8;
   }
 
-  /* Nova: night, with a slow aurora of red and cobalt behind glass buttons. */
-  .lp[data-theme="nova"] {
+  /* ---- Aurora: night, a slow red and cobalt aurora, glass buttons lit from inside by a glow that follows the pointer. */
+  .lp[data-theme="aurora"] {
     background:
       radial-gradient(60% 45% at var(--lp-ax, 20%) 8%, rgba(232, 52, 74, 0.55), transparent 70%),
       radial-gradient(55% 40% at var(--lp-bx, 85%) 22%, rgba(33, 72, 217, 0.5), transparent 70%),
       var(--lp-bg);
   }
-  .lp[data-theme="nova"] .lp-btn {
-    background: rgba(255, 255, 255, 0.07);
-    backdrop-filter: blur(12px);
+  .lp[data-theme="aurora"] .lp-name {
+    text-shadow: 0 0 2.5rem rgba(232, 52, 74, 0.45);
   }
-  .lp[data-theme="nova"] .lp-initials {
+  .lp[data-theme="aurora"] .lp-btn {
+    overflow: hidden;
+    border-color: rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(14px) saturate(1.4);
+    transition:
+      border-color 260ms var(--lp-ease),
+      transform 320ms var(--lp-ease);
+  }
+  .lp[data-theme="aurora"] .lp-btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(12rem circle at var(--mx, 50%) var(--my, 50%), rgba(255, 183, 218, 0.24), transparent 65%);
+    opacity: 0;
+    transition: opacity 320ms var(--lp-ease);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .lp[data-theme="aurora"] .lp-btn[href]:hover {
+      border-color: rgba(255, 255, 255, 0.34);
+    }
+    .lp[data-theme="aurora"] .lp-btn[href]:hover::before {
+      opacity: 1;
+    }
+  }
+  .lp[data-theme="aurora"] .lp-btn[href]:active {
+    transform: scale(0.98);
+  }
+  .lp[data-theme="aurora"] .lp-btn[href]:active::before {
+    opacity: 1;
+  }
+  .lp[data-theme="aurora"] .lp-initials {
     background: linear-gradient(135deg, #e8344a, #2148d9);
     color: #fff;
   }
   @media (prefers-reduced-motion: no-preference) {
-    .lp[data-theme="nova"] {
+    .lp[data-theme="aurora"] {
       animation: lp-aurora 14s ease-in-out infinite alternate;
     }
   }
+
+  /* ---- Cover: a magazine cover. The photo bleeds across the top with the name as masthead; the links are cover lines. */
+  .lp[data-style="cover"] .lp-id {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    aspect-ratio: 4 / 5;
+    max-height: 78svh;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin: 0.25rem calc(-1 * clamp(1.125rem, 6cqi, 1.75rem)) 0;
+    padding: 1.25rem clamp(1.125rem, 6cqi, 1.75rem) 1.5rem;
+    background: var(--lp-accent);
+    color: #fff;
+    text-align: left;
+  }
+  .lp[data-style="cover"] .lp-id::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(rgba(0, 0, 0, 0.42), transparent 34%, transparent 58%, rgba(0, 0, 0, 0.55));
+  }
+  .lp[data-style="cover"] .lp-photo {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+  }
+  /* No photo: the initials, set huge and faint in the corner, carry the cover. */
+  .lp[data-style="cover"] .lp-initials {
+    place-items: end start;
+    padding: 0 0 4.5rem 0.75rem;
+    background: var(--lp-accent);
+    color: rgba(255, 255, 255, 0.16);
+    font-size: 45cqi;
+    line-height: 0.8;
+  }
+  .lp[data-style="cover"] .lp-name {
+    margin-top: 0;
+    font-size: clamp(3.75rem, 24cqi, 7.5rem);
+    font-weight: 900;
+    font-variation-settings: "opsz" 96, "wdth" 75;
+    line-height: 0.82;
+    letter-spacing: -0.045em;
+  }
+  .lp[data-style="cover"] .lp-bio {
+    max-width: 24ch;
+    color: rgba(255, 255, 255, 0.92);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .lp[data-style="cover"] .lp-links {
+    gap: 0;
+    margin-top: 1rem;
+  }
+  .lp[data-style="cover"] .lp-btn {
+    min-height: 4rem;
+    padding: 0.75rem 0.25rem 0.75rem 0;
+    border-width: 0 0 1px;
+    border-color: var(--lp-line);
+    border-radius: 0;
+    transition:
+      padding 420ms var(--lp-ease),
+      transform 320ms var(--lp-ease);
+  }
+  .lp[data-style="cover"] .lp-btn::before {
+    content: "";
+    position: absolute;
+    top: 0.875rem;
+    bottom: 0.875rem;
+    left: 0;
+    width: 4px;
+    background: var(--lp-accent);
+    transform: scaleY(0);
+    transition: transform 360ms var(--lp-ease);
+  }
+  .lp[data-style="cover"] .lp-ico {
+    display: none;
+  }
+  .lp[data-style="cover"] .lp-t {
+    font-family: var(--font-lk), system-ui, sans-serif;
+    font-size: 1.375rem;
+    font-weight: 800;
+    font-variation-settings: "wdth" 85;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+  }
+  .lp[data-style="cover"] .lp-links > [data-featured] .lp-t {
+    color: var(--lp-accent);
+    font-size: 1.75rem;
+  }
+  .lp[data-style="cover"] .lp-links > [data-featured] .lp-btn {
+    border: 0;
+    border-bottom: 1px solid var(--lp-line);
+    background: none;
+    animation: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .lp[data-style="cover"] .lp-btn[href]:hover {
+      padding-left: 1rem;
+    }
+    .lp[data-style="cover"] .lp-btn[href]:hover::before {
+      transform: scaleY(1);
+    }
+  }
+  .lp[data-style="cover"] .lp-btn[href]:active {
+    padding-left: 1rem;
+  }
+  .lp[data-style="cover"] .lp-btn[href]:active::before {
+    transform: scaleY(1);
+  }
+  .lp[data-style="cover"] .lp-icons {
+    justify-content: flex-start;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* The photo settles in once, slowly, like a camera finding focus. */
+    .lp[data-style="cover"] .lp-photo {
+      animation: lp-cover-in 2.4s var(--lp-ease) both;
+    }
+  }
+  @keyframes lp-cover-in {
+    from {
+      scale: 1.12;
+    }
+  }
+
+  /* ---- Jaipur: the frame around each button breathes out on hover and tightens when pressed. */
+  .lp[data-theme="jaipur"] .lp-btn {
+    transition:
+      outline-offset 420ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      outline-color 240ms,
+      transform 320ms var(--lp-ease);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .lp[data-theme="jaipur"] .lp-btn[href]:hover {
+      outline-color: var(--lp-accent);
+      outline-offset: 6px;
+    }
+  }
+  .lp[data-theme="jaipur"] .lp-btn[href]:active {
+    outline-offset: 1px;
+    transform: scale(0.98);
+  }
+
+  /* ---- Badge: a lanyard strap runs down to the card, and the card swings once on its slot when the page opens. */
+  .lp[data-theme="badge"] {
+    background:
+      linear-gradient(#141418, #141418) 50% 0 / 1.5rem 7rem no-repeat,
+      var(--lp-bg);
+  }
+  .lp[data-theme="badge"] .lp-card {
+    transform-origin: 50% 1.5rem;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .lp[data-theme="badge"] .lp-card {
+      animation: lp-swing 1.8s cubic-bezier(0.3, 0.7, 0.4, 1) 0.15s both;
+    }
+  }
+  @keyframes lp-swing {
+    0% {
+      transform: translateY(-1.5rem) rotate(-6deg);
+    }
+    30% {
+      transform: translateY(0) rotate(3.5deg);
+    }
+    55% {
+      transform: rotate(-1.6deg);
+    }
+    78% {
+      transform: rotate(0.6deg);
+    }
+    100% {
+      transform: none;
+    }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .lp[data-theme="badge"] .lp-btn[href]:hover {
+      background: color-mix(in srgb, var(--lp-accent) 6%, transparent);
+    }
+  }
+  /* Text drawn from data-scramble over the real text while a split-flap runs (LinkPageMotion), so React's text is untouched. */
+  .lp [data-scramble] {
+    position: relative;
+  }
+  .lp [data-scramble] > span {
+    visibility: hidden;
+  }
+  .lp [data-scramble]::after {
+    content: attr(data-scramble);
+    position: absolute;
+    inset: 0;
+  }
+
+  /* ---- Split-flap (style "board"): a departures board. Dark tiles split across the middle, titles in signal yellow. */
+  .lp[data-style="board"] .lp-name {
+    font-weight: 800;
+    font-variation-settings: "opsz" 96, "wdth" 75;
+    letter-spacing: -0.02em;
+  }
+  .lp[data-style="board"] .lp-links {
+    gap: 0.375rem;
+    perspective: 50rem;
+  }
+  .lp[data-style="board"] .lp-btn {
+    min-height: 4rem;
+    border-radius: 0.5rem;
+    background:
+      linear-gradient(transparent calc(50% - 0.5px), rgba(0, 0, 0, 0.6) calc(50% - 0.5px) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+      var(--lp-btn);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    transition:
+      background-color 200ms,
+      transform 200ms var(--lp-ease);
+  }
+  .lp[data-style="board"] .lp-ico {
+    border-radius: 0.375rem;
+    background: rgba(255, 255, 255, 0.06);
+  }
+  .lp[data-style="board"] .lp-t {
+    color: var(--lp-accent);
+    font-family: var(--font-lk), system-ui, sans-serif;
+    font-weight: 700;
+    font-variation-settings: "wdth" 85;
+    letter-spacing: 0.01em;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .lp[data-style="board"] .lp-btn[href]:hover {
+      background-color: #26262b;
+    }
+  }
+  .lp[data-style="board"] .lp-btn[href]:active {
+    transform: scale(0.99);
+  }
+
+  /* ---- Stickers: links slapped on at angles in five colours with a white die-cut edge. They straighten under the pointer. */
+  .lp[data-style="stickers"] {
+    background:
+      radial-gradient(circle, rgba(20, 20, 24, 0.1) 1px, transparent 1.5px) 0 0 / 1.125rem 1.125rem,
+      var(--lp-bg);
+  }
+  .lp[data-style="stickers"] .lp-photo {
+    border: 5px solid #fff;
+    border-radius: 1.5rem;
+    rotate: -4deg;
+    box-shadow: 0 14px 28px -16px rgba(20, 20, 24, 0.6);
+  }
+  .lp[data-style="stickers"] .lp-name {
+    font-weight: 800;
+  }
+  .lp[data-style="stickers"] .lp-links {
+    gap: 1rem;
+    padding-inline: 0.5rem;
+  }
+  .lp[data-style="stickers"] .lp-links > li:nth-child(odd) {
+    --r: -2.5deg;
+  }
+  .lp[data-style="stickers"] .lp-links > li:nth-child(even) {
+    --r: 2deg;
+  }
+  .lp[data-style="stickers"] .lp-links > li:nth-child(3n) {
+    --r: -1deg;
+  }
+  .lp[data-style="stickers"] .lp-links > li:nth-child(5n + 2) .lp-btn {
+    --lp-btn: #2148d9;
+  }
+  .lp[data-style="stickers"] .lp-links > li:nth-child(5n + 3) .lp-btn {
+    --lp-btn: #ffd84a;
+    --lp-btn-ink: #141418;
+  }
+  .lp[data-style="stickers"] .lp-links > li:nth-child(5n + 4) .lp-btn {
+    --lp-btn: #ffb7da;
+    --lp-btn-ink: #2b1219;
+  }
+  .lp[data-style="stickers"] .lp-links > li:nth-child(5n) .lp-btn {
+    --lp-btn: #12382d;
+  }
+  .lp[data-style="stickers"] .lp-btn {
+    border: 4px solid #fff;
+    border-radius: 1.25rem;
+    background: var(--lp-btn);
+    color: var(--lp-btn-ink);
+    rotate: var(--r, 0deg);
+    box-shadow:
+      0 3px 0 rgba(20, 20, 24, 0.08),
+      0 14px 24px -14px rgba(20, 20, 24, 0.55);
+    transition:
+      rotate 420ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      scale 420ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      box-shadow 320ms var(--lp-ease);
+  }
+  .lp[data-style="stickers"] .lp-ico {
+    background: rgba(255, 255, 255, 0.22);
+  }
+  .lp[data-style="stickers"] .lp-u {
+    color: color-mix(in srgb, currentColor 72%, transparent);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .lp[data-style="stickers"] .lp-btn {
+      cursor: grab;
+    }
+    .lp[data-style="stickers"] .lp-btn:hover {
+      rotate: 0deg;
+      scale: 1.03;
+      box-shadow:
+        0 3px 0 rgba(20, 20, 24, 0.08),
+        0 22px 32px -16px rgba(20, 20, 24, 0.6);
+    }
+  }
+  .lp[data-style="stickers"] .lp-btn[href]:active {
+    scale: 0.96;
+  }
+
+  /* ---- Marquee (style "posters"): the bio runs as a red ticker ribbon; links hang as tilted posters. */
+  .lp[data-style="posters"] .lp-name {
+    font-size: clamp(3.25rem, 19cqi, 6rem);
+    font-weight: 850;
+    font-variation-settings: "opsz" 96, "wdth" 75;
+    line-height: 0.86;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .lp[data-style="posters"] .lp-bio {
+      align-self: stretch;
+      overflow: hidden;
+      max-width: none;
+      margin: 1.75rem calc(-1 * clamp(1.125rem, 6cqi, 1.75rem)) 0;
+      padding-block: 0.75rem;
+      background: var(--lp-accent);
+      color: #fff;
+      font-size: 0;
+      white-space: nowrap;
+      rotate: -2deg;
+    }
+    .lp[data-style="posters"] .lp-bio::before,
+    .lp[data-style="posters"] .lp-bio::after {
+      content: attr(data-text) "  ✶  " attr(data-text) "  ✶  " attr(data-text) "  ✶  ";
+      display: inline-block;
+      padding-right: 0.25rem;
+      font-family: var(--font-lk), system-ui, sans-serif;
+      font-size: 1.0625rem;
+      font-weight: 700;
+      white-space: pre;
+      animation: lp-tick 22s linear infinite;
+    }
+  }
+  @keyframes lp-tick {
+    to {
+      transform: translateX(-100%);
+    }
+  }
+  .lp[data-style="posters"] .lp-links {
+    gap: 0.875rem;
+  }
+  .lp[data-style="posters"] .lp-links > li:nth-child(odd) {
+    --r: -1.5deg;
+  }
+  .lp[data-style="posters"] .lp-links > li:nth-child(even) {
+    --r: 1.25deg;
+  }
+  .lp[data-style="posters"] .lp-btn {
+    min-height: 4.5rem;
+    border-radius: 1rem;
+    rotate: var(--r, 0deg);
+    transition:
+      rotate 460ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      scale 320ms var(--lp-ease);
+  }
+  .lp[data-style="posters"] .lp-t {
+    font-family: var(--font-lk), system-ui, sans-serif;
+    font-size: 1.125rem;
+    font-weight: 700;
+  }
+  .lp[data-style="posters"] .lp-links > [data-featured] .lp-btn {
+    --lp-fill: var(--lp-accent);
+    background: var(--lp-accent);
+    color: #fff;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .lp[data-style="posters"] .lp-btn[href]:hover {
+      rotate: 0deg;
+      scale: 1.02;
+    }
+  }
+  .lp[data-style="posters"] .lp-btn[href]:active {
+    scale: 0.97;
+  }
+  /* Scrolling in, each poster swings from a steeper tilt to its resting one. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .lp[data-style="posters"] .lp-links > li {
+        animation: lp-hang linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 90%;
+      }
+    }
+  }
+  @keyframes lp-hang {
+    from {
+      rotate: calc(var(--r, 0deg) * 4);
+      translate: 0 1.5rem;
+    }
+  }
+
   @keyframes lp-aurora {
     to {
       --lp-ax: 75%;
@@ -864,90 +1537,53 @@
     background: var(--site-paper-deep);
   }
 
-  /* "How do I get an image link?": a tooltip that opens on click or tap (works on touch), closes on Esc or outside. */
-  .lb-tip {
-    position: relative;
-    justify-self: start;
+  /* Photo finder: always visible, nothing hidden behind a "?". */
+  .lb-finder {
+    display: grid;
+    gap: 0.625rem;
+    padding: 0.875rem;
+    border-radius: calc(var(--site-radius) - 0.25rem);
+    background: var(--site-paper-deep);
   }
 
-  .lb-tip summary {
-    display: inline-flex;
-    min-height: 2.75rem;
-    align-items: center;
-    gap: 0.375rem;
-    color: var(--site-accent-ink);
+  .lb-finder-title {
     font-size: 0.8125rem;
     font-weight: 600;
-    cursor: pointer;
-    list-style: none;
   }
 
-  .lb-tip summary::-webkit-details-marker {
-    display: none;
+  .lb-finder-src {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
   }
 
-  .lb-tip summary:hover {
+  .lb-finder-src [aria-checked="true"] {
+    border-color: var(--site-ink);
+    background: var(--site-ink);
+    color: var(--site-paper);
+  }
+
+  .lb-finder-row {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .lb-finder-row .sp-field {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .lb-finder-note {
+    font-size: 0.75rem;
+    line-height: 1.55;
+    color: var(--site-ink-2);
+  }
+
+  .lb-finder-note a {
+    color: var(--site-accent-ink);
+    font-weight: 600;
     text-decoration: underline;
     text-underline-offset: 0.2em;
-  }
-
-  .lb-tip-pop {
-    position: absolute;
-    top: calc(100% + 0.375rem);
-    left: 0;
-    z-index: 30;
-    width: min(22rem, calc(100vw - 3rem));
-    padding: 0.875rem 1rem;
-    border: 1px solid var(--site-rule-strong);
-    border-radius: var(--site-radius);
-    background: var(--site-card);
-    box-shadow: var(--site-lift);
-  }
-
-  /* The pointer on the top edge, aimed at the question. */
-  .lb-tip-pop::before {
-    content: "";
-    position: absolute;
-    top: -6px;
-    left: 1.25rem;
-    width: 10px;
-    height: 10px;
-    border-top: 1px solid var(--site-rule-strong);
-    border-left: 1px solid var(--site-rule-strong);
-    background: var(--site-card);
-    transform: rotate(45deg);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .lb-tip[open] .lb-tip-pop {
-      animation: lb-tip-in 220ms var(--site-ease);
-    }
-  }
-
-  @keyframes lb-tip-in {
-    from {
-      opacity: 0;
-      transform: translateY(-4px);
-    }
-  }
-
-  .lb-tip ol {
-    display: grid;
-    gap: 0.375rem;
-    padding-left: 1.125rem;
-    list-style: decimal outside;
-    font-size: 0.8125rem;
-    line-height: 1.5;
-    color: var(--site-ink);
-  }
-
-  .lb-tip-pop p {
-    margin-top: 0.625rem;
-    padding-top: 0.625rem;
-    border-top: 1px solid var(--site-rule);
-    font-size: 0.75rem;
-    line-height: 1.5;
-    color: var(--site-ink-2);
   }
 
   .lb-text {

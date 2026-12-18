@@ -56,7 +56,7 @@ export function GET() {
     `- [Portfolio examples](${u(ROUTES.portfolioExamples)}): real portfolio sites people built from their resume and asked to show (each reviewed before listing)`,
     "",
     "## Dossier Links (link in bio)",
-    `- [Dossier Links](${u(LINKS_HOME)}): a link-in-bio page at dossier-cv.com/l/<username>, same account and username as the portfolio. Free: up to 100 links, all ten looks, visits and clicks for 28 days, a small badge. Any paid plan (from Starter, one time): no badge, clicks per link for 365 days. No selling, email capture or scheduling on the page.`,
+    `- [Dossier Links](${u(LINKS_HOME)}): a link-in-bio page at dossier-cv.com/@<username>, same account and username as the portfolio. Free: unlimited links (fair use), six free looks, visits and clicks for 28 days, a small badge. Any paid plan (from Starter, one time): no badge, clicks per link for 365 days. Pro: the seven Pro looks (Cover, Jaipur, Carpet, Aurora, Split-flap, Stickers, Marquee). Every template has its own page with a live demo: ${u(`${LINKS_HOME}/templates`)}. Free tools: Linktree import (${u(`${LINKS_HOME}/import/linktree`)}) and a QR code maker (${u(`${LINKS_HOME}/qr-code`)}), no sign-up. No selling, email capture or scheduling on the page.`,
     ...RIVALS.map((r) => `- [Dossier Links vs ${r.name}](${u(`${LINKS_HOME}/vs/${r.slug}`)})`),
     "",
     "## Free tools",

@@ -56,7 +56,7 @@ const HOW: Record<FreeToolSlug, string[]> = {
   "link-in-bio": [
     "Most bios allow one link. This page gives that link your name, a short bio and as many places to go as you need. Paste a link and the title fills itself in. Switch a link off to hide it without deleting it.",
     "Put the link you most want opened first. People rarely scroll a link page. Profiles such as LinkedIn and GitHub can sit as small icons under the buttons, so they do not crowd out your work.",
-    "Your draft is kept in this browser. Publishing needs a free account: the page goes live at dossier-cv.com/l/yourname, the same name as your portfolio link. Links must be web addresses or email, so nothing else can run on your page. More looks, the Bento grid and stats are on Dossier Links (dossier-cv.com/links).",
+    "Your draft is kept in this browser. Publishing needs a free account: the page goes live at dossier-cv.com/@yourname, the same name as your portfolio link. Links must be web addresses or email, so nothing else can run on your page. More looks, the Bento grid and stats are on Dossier Links (dossier-cv.com/links).",
   ],
   "resume-to-website": [
     "Upload a PDF up to 4 MB. Dossier reads it into sections and suggests a look from your profession.",
