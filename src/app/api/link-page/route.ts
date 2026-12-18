@@ -1,5 +1,6 @@
 import { apiError, resolveCaller } from "@/lib/api/guard"
-import { cleanPage, linkPageBodySchema, readPage } from "@/features/tools/linkPage"
+import { cleanPage, isProLook, linkPageBodySchema, readPage } from "@/features/tools/linkPage"
+import { linksPro } from "@/lib/profile/linkPage"
 import { shouldShowCredit } from "@/lib/portfolio/published"
 import { PRIVATE_HEADERS, isJsonRequest } from "@/lib/resume/server"
 import { createAdminSupabaseClient } from "@/lib/supabase/admin"
@@ -37,10 +38,11 @@ async function stats(admin: NonNullable<ReturnType<typeof createAdminSupabaseCli
 export async function GET() {
   const r = await signedIn()
   if (r.error) return r.error.status === 401 ? Response.json({ signedIn: false }, { headers: PRIVATE_HEADERS }) : r.error
-  const [{ data: me }, { data: row, error }, free] = await Promise.all([
+  const [{ data: me }, { data: row, error }, free, pro] = await Promise.all([
     r.admin.from("users").select("username, avatar_url").eq("id", r.user.id).maybeSingle(),
     r.admin.from("link_pages").select("page, published").eq("user_id", r.user.id).maybeSingle(),
     shouldShowCredit(r.user.id),
+    linksPro(r.user.id),
   ])
   if (error) return apiError("load_failed", 503, { message: "Your saved page did not load. Your draft on this device is still here." })
   return Response.json(
@@ -51,6 +53,7 @@ export async function GET() {
       page: row ? readPage(row.page) : null,
       published: row?.published ?? false,
       paid: !free,
+      pro,
       stats: row ? await stats(r.admin, r.user.id, !free) : null,
     },
     { headers: PRIVATE_HEADERS }
@@ -76,6 +79,10 @@ export async function PUT(request: Request) {
   const clean = cleanPage(parsed.data.page)
   if (!clean.ok) return apiError("invalid_link", 400, { index: clean.badLink, message: "One link is not a web address or email. Fix it or remove it." })
 
+  // Pro looks preview free; going live in one needs Links Pro. A draft (published: false) always saves.
+  if (parsed.data.published && isProLook(clean.page.theme) && !(await linksPro(r.user.id)))
+    return apiError("pro_required", 402, { message: "This look is part of Links Pro. Pick a free look or upgrade to publish." })
+
   const { data: me } = await r.admin.from("users").select("username").eq("id", r.user.id).maybeSingle()
   if (!me?.username) return apiError("username_required", 409, { message: "Pick a username first. It becomes your link." })
 
@@ -86,5 +93,5 @@ export async function PUT(request: Request) {
     console.error("[link-page] save failed:", error.message)
     return apiError("save_failed", 503, { message: "Your page did not save. Try again." })
   }
-  return Response.json({ path: `/l/${me.username}`, published: parsed.data.published, page: clean.page }, { headers: PRIVATE_HEADERS })
+  return Response.json({ path: `/@${me.username}`, published: parsed.data.published, page: clean.page }, { headers: PRIVATE_HEADERS })
 }

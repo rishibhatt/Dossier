@@ -6,7 +6,7 @@ import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, v
 import { CSS } from "@dnd-kit/utilities"
 import gsap from "gsap"
 import { useGSAP } from "@gsap/react"
-import { CircleHelp, GripVertical, Plus, Trash2 } from "lucide-react"
+import { ArrowUpRight, GripVertical, Plus, Trash2 } from "lucide-react"
 import { nanoid } from "nanoid"
 
 import { siteConfig } from "@/config/site"
@@ -22,7 +22,11 @@ import {
   normalizeUrl,
   platformOf,
   safeImageUrl,
-  THEME_IDS,
+  TINT_IDS,
+  FIELD_TINTS,
+  isProLook,
+  LOOK_TIERS,
+  PRO_LOOKS,
   THEMES,
   upgradeDraft,
   visibleLinks,
@@ -33,12 +37,15 @@ import { LinkPageMotion, RemoteImage } from "@/features/tools/LinkPageClient"
 import { LinkPageView } from "@/features/tools/LinkPageView"
 import { ToolHandoff } from "@/features/tools/ToolHandoff"
 import { useSaved } from "@/features/tools/useSaved"
+import { PLAN_CARDS } from "@/lib/billing/pricing"
 import { ROUTES } from "@/lib/constants/routes"
 import { USERNAME_PATTERN } from "@/lib/profile/username"
 
 gsap.registerPlugin(useGSAP)
 
 const SELF = "/links/studio"
+/** Where sign-in and checkout send people back to: the Studio, scrolled to the publish card. */
+const BACK = `${SELF}#lb-publish`
 const HOST = siteConfig.url.replace(/^https?:\/\//, "")
 
 type Account =
@@ -50,6 +57,8 @@ type Account =
       saved: LinkPage | null
       published: boolean
       paid: boolean
+      /** Links Pro: may publish a Pro look. */
+      pro: boolean
       stats: LinkStatsSummary | null
     }
 
@@ -100,6 +109,7 @@ export function LinkInBio() {
           saved: j.page,
           published: j.published,
           paid: Boolean(j.paid),
+          pro: Boolean(j.pro),
           stats: j.stats ?? null,
         })
         // A new device: start from the saved page instead of an empty draft.
@@ -153,7 +163,7 @@ export function LinkInBio() {
             <div className="lb-plate-cap">
               <span className="sp-data">Preview</span>
               <span className="sp-data truncate">
-                {HOST}/l/{handle ?? "yourname"}
+                {HOST}/@{handle ?? "yourname"}
               </span>
             </div>
           </div>
@@ -176,15 +186,6 @@ export function LinkInBio() {
 function Profile({ page, edit, avatarUrl }: { page: LinkPage; edit: (p: Partial<LinkPage>) => void; avatarUrl: string | null }) {
   const gh = githubPhoto(page)
   const photo = safeImageUrl(page.photoUrl) ?? safeImageUrl(avatarUrl)
-  // The image-link tip closes on a tap or click anywhere else, like a tooltip.
-  const tipRef = useRef<HTMLDetailsElement>(null)
-  useEffect(() => {
-    const close = (e: PointerEvent) => {
-      if (tipRef.current?.open && !tipRef.current.contains(e.target as Node)) tipRef.current.removeAttribute("open")
-    }
-    document.addEventListener("pointerdown", close)
-    return () => document.removeEventListener("pointerdown", close)
-  }, [])
   return (
     <details className="lb-block" name="lb-steps" aria-labelledby="lb-profile" open>
       <summary className="lb-head">
@@ -269,31 +270,7 @@ function Profile({ page, edit, avatarUrl }: { page: LinkPage; edit: (p: Partial<
                   ) : null}
                 </div>
               ) : null}
-              <p id="lb-photo-help" className="text-xs text-[var(--site-ink-2)]">
-                Paste the address of a photo that is already online. Nothing is uploaded or stored by Dossier.
-              </p>
-              <details className="lb-tip" ref={tipRef} onKeyDown={(e) => e.key === "Escape" && tipRef.current?.removeAttribute("open")}>
-                <summary>
-                  <CircleHelp className="size-4" aria-hidden />
-                  How do I get an image link?
-                </summary>
-                <div className="lb-tip-pop" role="note">
-                  <ol>
-                    <li>Open a page that shows your photo: GitHub, X, your own website or a photo you posted online.</li>
-                    <li>
-                      On a computer, right-click the photo and choose <b>Copy image address</b> (Safari: <b>Copy Image Address</b>).
-                    </li>
-                    <li>
-                      On a phone, press and hold the photo, tap <b>Open image in new tab</b>, then copy the address at the top.
-                    </li>
-                    <li>Paste it in the box above. It should start with https:// and the photo appears in the preview.</li>
-                  </ol>
-                  <p>
-                    Have a GitHub link in your list? Use the GitHub photo button: it always stays up to date. LinkedIn photo addresses stop working after a few
-                    weeks, so they are best avoided.
-                  </p>
-                </div>
-              </details>
+              <PhotoFinder onPick={(url) => edit({ photoUrl: url })} />
             </div>
           </div>
         ) : null}
@@ -395,7 +372,7 @@ function Links({
       <summary className="lb-head">
         <h2 id="lb-links">Links</h2>
         <span className="sp-data">
-          {page.links.length}/{MAX_LINKS}
+          {page.links.length}
         </span>
       </summary>
       <form className="lb-add" onSubmit={add} noValidate>
@@ -567,8 +544,14 @@ function Themes({ page, edit }: { page: LinkPage; edit: (p: Partial<LinkPage>) =
       <summary className="lb-head">
         <h2 id="lb-theme">Look</h2>
       </summary>
-      <div className="lb-themes" role="radiogroup" aria-labelledby="lb-theme">
-        {THEME_IDS.map((id) => {
+      <div role="radiogroup" aria-labelledby="lb-theme" className="grid gap-5">
+        {LOOK_TIERS.map((tier) => (
+          <div key={tier.name} role="group" aria-labelledby={`lb-tier-${tier.name}`} className="grid gap-2.5">
+            <h3 id={`lb-tier-${tier.name}`} className="lb-tier">
+              {tier.name}
+            </h3>
+            <div className="lb-themes">
+        {tier.ids.map((id) => {
           const t = THEMES[id]
           return (
             <button key={id} type="button" role="radio" aria-checked={page.theme === id} className="lb-theme" onClick={() => edit({ theme: id })}>
@@ -586,11 +569,34 @@ function Themes({ page, edit }: { page: LinkPage; edit: (p: Partial<LinkPage>) =
                 <i className="lb-mini-btn" />
                 <i className="lb-mini-btn" />
               </span>
-              <span>{t.label}</span>
+              <span>
+                {t.label}
+                {isProLook(id) ? <em className="lb-pro">Pro</em> : null}
+              </span>
             </button>
           )
         })}
+            </div>
+          </div>
+        ))}
       </div>
+      {page.theme === "field" ? (
+        <div className="lb-tints" role="radiogroup" aria-label="Field colour">
+          {TINT_IDS.map((id) => (
+            <button
+              key={id}
+              type="button"
+              role="radio"
+              aria-checked={(page.tint ?? "red") === id}
+              aria-label={FIELD_TINTS[id].label}
+              title={FIELD_TINTS[id].label}
+              className="lb-tint"
+              style={{ "--t": FIELD_TINTS[id].bg } as CSSProperties}
+              onClick={() => edit({ tint: id })}
+            />
+          ))}
+        </div>
+      ) : null}
     </details>
   )
 }
@@ -618,16 +624,20 @@ function Publish({
   const [name, setName] = useState(() => (typeof window === "undefined" ? "" : (new URLSearchParams(window.location.search).get("name") ?? "").slice(0, 30)))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
+  const [upsell, setUpsell] = useState(false)
 
   if (account.status !== "ready") {
     if (account.status === "loading") return <div className="lb-publish h-12" aria-hidden />
     return (
       <div className="lb-publish grid gap-2">
-        <a href={`${ROUTES.signup}?next=${encodeURIComponent(SELF)}`} className="site-btn site-btn-primary w-full">
+        <a href={`${ROUTES.signup}?next=${encodeURIComponent(BACK)}`} className="site-btn site-btn-primary w-full">
           <span className="site-btn-label">Publish with a free account</span>
         </a>
         <p className="text-xs text-[var(--site-ink-2)]">
-          Your page goes live at {HOST}/l/yourname. This draft stays in this browser while you sign up. No card.
+          Your page goes live at {HOST}/@yourname. This draft stays in this browser while you sign up. No card.{" "}
+          <a href={`${ROUTES.login}?next=${encodeURIComponent(BACK)}`} className="underline underline-offset-2">
+            Have an account? Log in
+          </a>
         </p>
       </div>
     )
@@ -660,8 +670,10 @@ function Publish({
     }
   }
 
-  async function save(published: boolean) {
-    if (!page.name.trim()) return setError("Add your name first.")
+  async function save(published: boolean, draft: LinkPage = page) {
+    if (!draft.name.trim()) return setError("Add your name first.")
+    // A Pro look previews free; publishing it opens the upgrade sheet, which always offers a free look too.
+    if (published && isProLook(draft.theme) && !ready.pro) return setUpsell(true)
     setBusy(true)
     setError("")
     onBadLink(null)
@@ -669,11 +681,12 @@ function Publish({
       const res = await fetch("/api/link-page", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ page, published }),
+        body: JSON.stringify({ page: draft, published }),
       })
       const j = await res.json().catch(() => ({}))
       if (!res.ok) {
-        if (j.error === "invalid_link" && typeof j.index === "number") onBadLink(page.links[j.index]?.id ?? null)
+        if (j.error === "pro_required") return setUpsell(true)
+        if (j.error === "invalid_link" && typeof j.index === "number") onBadLink(draft.links[j.index]?.id ?? null)
         return setError(j.message ?? "Your page did not save. Try again.")
       }
       setPage(j.page)
@@ -685,7 +698,7 @@ function Publish({
     }
   }
 
-  const url = account.username ? `${siteConfig.url}/l/${account.username}` : ""
+  const url = account.username ? `${siteConfig.url}/@${account.username}` : ""
 
   return (
     <div className="lb-publish grid gap-2">
@@ -696,7 +709,7 @@ function Publish({
           </label>
           <div className="lb-add">
             <div className="lb-live flex-1 !border-[var(--site-rule-strong)] focus-within:!border-[var(--site-accent-ink)]">
-              <span className="sp-data shrink-0">{HOST}/l/</span>
+              <span className="sp-data shrink-0">{HOST}/@</span>
               <input
                 id="lb-handle"
                 className="lb-bare !min-h-0 !py-2"
@@ -755,6 +768,129 @@ function Publish({
           {error}
         </p>
       ) : null}
+      {upsell ? (
+        <ProSheet
+          page={page}
+          onClose={() => setUpsell(false)}
+          onFree={() => {
+            const fall = PRO_LOOKS[page.theme]!
+            const next = { ...page, theme: fall.theme, tint: fall.tint ?? page.tint }
+            setUpsell(false)
+            setPage(next)
+            save(true, next)
+          }}
+        />
+      ) : null}
+    </div>
+  )
+}
+
+const PRO_CARD = PLAN_CARDS.find((c) => c.id === "pro")!
+
+/**
+ * The upgrade sheet: their own page in the Pro look, what Pro adds, the price, and a way out that still publishes
+ * (the look's free sibling). Never a dead end. A native dialog traps focus and closes on Escape.
+ */
+function ProSheet({ page, onClose, onFree }: { page: LinkPage; onClose: () => void; onFree: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => ref.current?.showModal(), [])
+  const look = THEMES[page.theme].label
+  const fallback = THEMES[PRO_LOOKS[page.theme]!.theme].label
+  return (
+    <dialog ref={ref} className="lb-pro-sheet" aria-labelledby="lb-pro-title" onClose={onClose} onClick={(e) => e.target === ref.current && ref.current.close()}>
+      <div className="lb-pro-shot" aria-hidden>
+        <div className="lb-pro-shot-in">
+          <LinkPageView preview page={page} handle="yourname" credit={false} />
+        </div>
+      </div>
+      <div className="grid content-start gap-4">
+        <h2 id="lb-pro-title" className="lb-pro-title">
+          Publish in {look} with Links Pro
+        </h2>
+        <ul className="lb-pro-list">
+          <li>Every Pro look: Cover, Jaipur, Carpet, Aurora, Split-flap, Stickers and Marquee</li>
+          <li>No Dossier badge on your page</li>
+          <li>Clicks for each link, kept for 365 days</li>
+          <li>Up to 5 portfolio sites on the same account</li>
+        </ul>
+        <p className="text-sm text-[var(--site-ink-2)]">
+          {PRO_CARD.price} {PRO_CARD.cadence}, {PRO_CARD.inr}.
+        </p>
+        <div className="grid gap-2">
+          <a href={`${ROUTES.billing}?buy=pro_year&next=${encodeURIComponent(BACK)}`} className="site-btn site-btn-primary w-full">
+            <span className="site-btn-label">Get Links Pro</span>
+          </a>
+          <button type="button" className="site-btn site-btn-quiet w-full" onClick={onFree}>
+            <span className="site-btn-label">Publish in {fallback} instead, free</span>
+          </button>
+        </div>
+        <p className="text-xs text-[var(--site-ink-2)]">
+          Checkout opens next. After paying you come back here to publish; your draft stays in this browser. Monthly is on the{" "}
+          <a href={ROUTES.pricing} className="underline underline-offset-2">
+            plans page
+          </a>
+          .
+        </p>
+      </div>
+    </dialog>
+  )
+}
+
+// Photos are never stored by Dossier (free Supabase tier): people point at a photo that is already online.
+// shortcut: unavatar.io is a free open-source avatar proxy with a per-visitor rate limit; self-host it if pages get heavy traffic.
+const PHOTO_SOURCES = [
+  { id: "github", label: "GitHub", url: (u: string) => `https://github.com/${u}.png` },
+  { id: "x", label: "X", url: (u: string) => `https://unavatar.io/x/${u}` },
+  { id: "youtube", label: "YouTube", url: (u: string) => `https://unavatar.io/youtube/${u}` },
+  { id: "instagram", label: "Instagram", url: (u: string) => `https://unavatar.io/instagram/${u}` },
+] as const
+
+function PhotoFinder({ onPick }: { onPick: (url: string) => void }) {
+  const [source, setSource] = useState<(typeof PHOTO_SOURCES)[number]["id"]>("github")
+  const [user, setUser] = useState("")
+  const handle = user.trim().replace(/^@/, "").replace(/[^\w.-]/g, "")
+  const pick = PHOTO_SOURCES.find((s) => s.id === source)!
+  return (
+    <div className="lb-finder" id="lb-photo-help">
+      <p className="lb-finder-title">Use the photo from a profile</p>
+      <div className="lb-finder-src" role="radiogroup" aria-label="Profile site">
+        {PHOTO_SOURCES.map((s) => (
+          <button key={s.id} type="button" role="radio" aria-checked={source === s.id} className="lb-mark !h-8" onClick={() => setSource(s.id)}>
+            {s.label}
+          </button>
+        ))}
+      </div>
+      <form
+        className="lb-finder-row"
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (handle) onPick(pick.url(handle))
+        }}
+      >
+        <input
+          className="sp-field"
+          value={user}
+          onChange={(e) => setUser(e.target.value.slice(0, 40))}
+          placeholder={`Your ${pick.label} username`}
+          aria-label={`Your ${pick.label} username`}
+          autoCapitalize="none"
+          spellCheck={false}
+        />
+        <button type="submit" className="lb-mark !h-10" disabled={!handle}>
+          Use photo
+        </button>
+      </form>
+      <p className="lb-finder-note">
+        Photo not online yet? Upload it free at{" "}
+        <a href="https://postimages.org" target="_blank" rel="noopener noreferrer">
+          postimages.org <ArrowUpRight className="inline size-3" aria-hidden />
+        </a>{" "}
+        or{" "}
+        <a href="https://imgbb.com" target="_blank" rel="noopener noreferrer">
+          imgbb.com <ArrowUpRight className="inline size-3" aria-hidden />
+        </a>
+        , copy the <b>Direct link</b> and paste it above. Already online? Right-click or long-press the photo and copy the image address.
+      </p>
     </div>
   )
 }

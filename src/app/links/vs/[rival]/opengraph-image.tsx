@@ -8,5 +8,5 @@ export const contentType = "image/png"
 
 export default async function Image({ params }: { params: Promise<{ rival: string }> }) {
   const r = getRival((await params).rival)
-  return linksCard({ kicker: "Compare link-in-bio tools", title: r ? `Links vs ${r.name}` : "Links by Dossier", buttons: ["Pay once", "Ten free looks", "Portfolio first"] })
+  return linksCard({ kicker: "Compare link-in-bio tools", title: r ? `Links vs ${r.name}` : "Links by Dossier", buttons: ["Pay once", "Six free looks", "Portfolio first"] })
 }

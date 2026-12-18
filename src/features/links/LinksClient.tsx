@@ -24,7 +24,7 @@ export function ClaimForm({ look, id = "lk-claim" }: { look?: ThemeId; id?: stri
   return (
     <form onSubmit={claim} className="lk-claim">
       <label htmlFor={id} className="lk-claim-host">
-        dossier-cv.com/l/
+        dossier-cv.com/@
       </label>
       <input
         id={id}
@@ -69,7 +69,7 @@ export function RotatingWord({ words }: { words: string[] }) {
  * Slide to unlock, from the iPhone lock screen: drag the knob to the end to go. It is a plain link underneath, so a
  * click, a tap or Enter also works; a drag that falls short springs back. The label shimmers like the original.
  */
-export function SlideButton({ href, label }: { href: string; label: string }) {
+export function SlideButton({ href, label, doneLabel }: { href: string; label: string; doneLabel?: string }) {
   const router = useRouter()
   const track = useRef<HTMLAnchorElement>(null)
   const knob = useRef<HTMLSpanElement>(null)
@@ -126,6 +126,35 @@ export function SlideButton({ href, label }: { href: string; label: string }) {
         <ArrowRight />
       </span>
       <span className="lk-slide-label">{label}</span>
+      {doneLabel ? (
+        <span className="lk-slide-done" aria-hidden>
+          {doneLabel}
+        </span>
+      ) : null}
     </Link>
+  )
+}
+
+/** The closing claim: type a name, slide, and the knob uncovers the real address before the Studio opens with it. */
+export function SlideClaim() {
+  const [name, setName] = useState("")
+  const clean = name.trim().toLowerCase().replace(/[^a-z0-9-]/g, "")
+  const shown = clean || "yourname"
+  return (
+    <div className="lk-slide-claim">
+      <label className="lk-slide-name">
+        <span aria-hidden>@</span>
+        <input
+          value={name}
+          onChange={(e) => setName(e.target.value.slice(0, 30))}
+          placeholder="yourname"
+          aria-label="Your username"
+          autoCapitalize="none"
+          autoComplete="off"
+          spellCheck={false}
+        />
+      </label>
+      <SlideButton href={`${LINKS_EDITOR}${clean ? `?name=${clean}` : ""}`} label={`Slide to claim @${shown}`} doneLabel={`dossier-cv.com/@${shown}`} />
+    </div>
   )
 }

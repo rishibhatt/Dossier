@@ -3,7 +3,7 @@ import type { ReactNode } from "react"
 
 import { Wordmark } from "@/components/marketing/primitives"
 import { LINKS_EDITOR, LINKS_HOME, PROFESSIONS, RIVALS } from "@/features/links/content"
-import { ClaimForm, SlideButton } from "@/features/links/LinksClient"
+import { ClaimForm, SlideClaim } from "@/features/links/LinksClient"
 
 /**
  * Dossier Links' own identity, apart from Dossier's black-and-white site: Links red, Bricolage Grotesque, and a
@@ -58,8 +58,8 @@ export function LinksHeader() {
     <header className="lk-header">
       <div className="lk-bar">
         <nav aria-label="Links" className="lk-head-pill lk-head-l">
-          <Link href={`${LINKS_HOME}#how`}>
-            <Swap text="Features" />
+          <Link href={`${LINKS_HOME}/templates`}>
+            <Swap text="Templates" />
           </Link>
           <Link href={LINKS_EDITOR}>
             <Swap text="Studio" />
@@ -121,6 +121,9 @@ export function LinksFooter() {
           <div className="lk-foot-cols">
             {col("Links", [
               ["Start your page", LINKS_EDITOR],
+              ["Templates", `${LINKS_HOME}/templates`],
+              ["Import from Linktree", `${LINKS_HOME}/import/linktree`],
+              ["QR code", `${LINKS_HOME}/qr-code`],
               ["Pricing", "/pricing"],
               ["Log in", "/login"],
             ])}
@@ -166,7 +169,7 @@ export function LinksClose({ title = "Your page is a slide away." }: { title?: s
   return (
     <Stage tone="red" className="lk-close lk-sky">
       <h2 className="lk-h2 lk-close-title">{title}</h2>
-      <SlideButton href={LINKS_EDITOR} label="Slide to open the Studio" />
+      <SlideClaim />
       <p className="lk-fine">Free. No card. Your draft saves as you type.</p>
     </Stage>
   )

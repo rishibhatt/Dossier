@@ -27,7 +27,12 @@ export default async function LoginPage({ searchParams }: PageProps) {
   const safeNext = next ? safeNextPath(next) : undefined
 
   return (
-    <AuthShell title={messages.auth.loginTitle} subtitle={messages.auth.loginSubtitle} notice={error ? NOTICES[error] : undefined}>
+    <AuthShell
+      title={messages.auth.loginTitle}
+      subtitle={messages.auth.loginSubtitle}
+      notice={error ? NOTICES[error] : undefined}
+      info={safeNext?.startsWith("/links/studio") ? "Log in to publish your link page. Your draft is saved in this browser, and the Studio opens again at the publish step." : undefined}
+    >
       <OAuthSection next={safeNext} />
       <LoginForm next={safeNext} />
     </AuthShell>

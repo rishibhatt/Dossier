@@ -6,7 +6,7 @@ import { LinkInBio } from "@/features/tools/LinkInBio"
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Links Studio: build your free link in bio page",
-  description: "Make your link-in-bio page in the Links Studio: your name, a short bio, up to 100 links and ten looks, with a live preview. Free to publish at dossier-cv.com/l/yourname.",
+  description: "Make your link-in-bio page in the Links Studio: your name, a short bio, unlimited links and thirteen looks, with a live preview. Free to publish at dossier-cv.com/@yourname.",
   path: LINKS_EDITOR,
   siteName: LINKS_SITE,
   image: `${LINKS_EDITOR}/opengraph-image`,

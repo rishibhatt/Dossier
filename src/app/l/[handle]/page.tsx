@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     ...buildPageMetadata({
       title: `${name} (@${row.handle}) | Links`,
       description: bio.trim() || `${name}'s links, in one place.`,
-      path: `/l/${row.handle}`,
+      path: `/@${row.handle}`,
       image: `/og/l/${row.handle}`,
     }),
     // Owner content: kept out of search results so thin pages never weigh on the site, but followed, so the
@@ -37,16 +37,16 @@ export default async function LinkPage({ params, searchParams }: PageProps) {
     // A link shared before the owner changed their username: send it on to the new name.
     const admin = createAdminSupabaseClient()
     const current = admin ? await renamedTo(admin, handle.toLowerCase()) : null
-    if (current) permanentRedirect(`/l/${current}`)
+    if (current) permanentRedirect(`/@${current}`)
     notFound()
   }
-  if (handle !== row.handle) permanentRedirect(`/l/${row.handle}`)
+  if (handle !== row.handle) permanentRedirect(`/@${row.handle}`)
 
   // Development only: /l/sample?look=marquee shows the sample in any look.
   const { look } = await searchParams
   const page = process.env.NODE_ENV !== "production" && look && look in THEMES ? { ...row.page, theme: look as ThemeId } : row.page
 
-  const url = `${siteConfig.url}/l/${row.handle}`
+  const url = `${siteConfig.url}/@${row.handle}`
   const { buttons, icons } = visibleLinks(page)
   const ld = {
     "@context": "https://schema.org",

@@ -4,6 +4,7 @@ import { Check } from "lucide-react"
 
 import { buildPageMetadata } from "@/config/seo"
 import { PlanBuy } from "@/features/billing/BuyButton"
+import { safeNextPath } from "@/lib/auth/safeNext"
 import { OfferBar } from "@/features/billing/OfferBar"
 import { PlanPrice } from "@/features/billing/PlanPrice"
 import { messages } from "@/config/messages"
@@ -23,12 +24,14 @@ export const metadata: Metadata = buildPageMetadata({
 const display = { fontFamily: "var(--site-display)" } as const
 const RANK: Record<PlanId, number> = { free: 0, starter: 1, pro: 2 }
 
-type PageProps = { searchParams: Promise<{ buy?: string }> }
+type PageProps = { searchParams: Promise<{ buy?: string; next?: string }> }
 
 export default async function BillingPage({ searchParams }: PageProps) {
   const ctx = await getDashboardContext()
   // `?buy=<product>`: sent here from a pricing button after signing up. That product's checkout opens on arrival.
-  const { buy } = await searchParams
+  // `?next=`: a page to return to once the payment is verified (the Links Studio's publish step).
+  const { buy, next } = await searchParams
+  const then = next ? safeNextPath(next) : undefined
   const autoBuy = isProductId(buy) ? buy : undefined
   const autoPlan = autoBuy ? PRODUCTS[autoBuy].plan : undefined
 
@@ -84,13 +87,13 @@ export default async function BillingPage({ searchParams }: PageProps) {
               </ul>
               <div className="mt-6">
                 {current && p.id === "pro" ? (
-                  <PlanBuy plan="pro" autoBuy={autoPlan === "pro" ? autoBuy : undefined} />
+                  <PlanBuy plan="pro" autoBuy={autoPlan === "pro" ? autoBuy : undefined} then={then} />
                 ) : current ? (
                   <p className="text-center text-sm font-medium text-[var(--site-ink-2)]">You are on this plan</p>
                 ) : included || p.id === "free" ? (
                   <p className="text-center text-sm font-medium text-[var(--site-ink-2)]">Included in your plan</p>
                 ) : (
-                  <PlanBuy plan={p.id} autoBuy={autoPlan === p.id ? autoBuy : undefined} />
+                  <PlanBuy plan={p.id} autoBuy={autoPlan === p.id ? autoBuy : undefined} then={then} />
                 )}
               </div>
             </li>

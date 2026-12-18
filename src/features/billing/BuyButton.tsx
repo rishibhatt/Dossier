@@ -48,9 +48,11 @@ type BuyButtonProps = {
   onStart?: () => void
   /** Open checkout as soon as the page is ready, once. Used when someone arrives from a pricing button after signing up. */
   autoStart?: boolean
+  /** Where to go once the payment is verified (a safe same-site path), e.g. back to the Links Studio to publish. */
+  then?: string
 }
 
-export function BuyButton({ product, currency, className, label, onStart, autoStart = false }: BuyButtonProps) {
+export function BuyButton({ product, currency, className, label, onStart, autoStart = false, then }: BuyButtonProps) {
   const router = useRouter()
   const [busy, setBusy] = useState(false)
   const started = useRef(false)
@@ -112,7 +114,8 @@ export function BuyButton({ product, currency, className, label, onStart, autoSt
               : (body.message ?? "Payment received. Your plan switches on within a minute.")
           )
           setBusy(false)
-          router.refresh()
+          if (then) router.push(then)
+          else router.refresh()
         },
       })
       rzp.on("payment.failed", (r) => {
@@ -164,6 +167,8 @@ type PlanBuyProps = {
   autoBuy?: ProductId
   /** Called with the product when a button is clicked. */
   onStart?: (product: ProductId) => void
+  /** Passed to each BuyButton: where to go after a verified payment. */
+  then?: string
   /** Button classes: the main one, the second Pro button, and the currency switch link. Default: the dashboard look. */
   primaryClass?: string
   secondaryClass?: string
@@ -175,6 +180,7 @@ export function PlanBuy({
   plan,
   autoBuy,
   onStart,
+  then,
   primaryClass = "dx-btn dx-btn-primary w-full",
   secondaryClass = "dx-btn dx-btn-outline w-full",
   switchClass = "text-[var(--site-ink-2)]",
@@ -185,7 +191,7 @@ export function PlanBuy({
   const currency = picked ?? guessed
   const other: Currency = currency === "INR" ? "USD" : "INR"
   const button = (product: ProductId, label: string, className: string) => (
-    <BuyButton product={product} currency={currency} label={label} className={className} onStart={() => onStart?.(product)} autoStart={autoBuy === product} />
+    <BuyButton product={product} currency={currency} label={label} className={className} onStart={() => onStart?.(product)} autoStart={autoBuy === product} then={then} />
   )
   return (
     <div className="grid gap-2">

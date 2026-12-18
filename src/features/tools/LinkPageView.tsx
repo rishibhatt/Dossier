@@ -6,7 +6,7 @@ import { siteConfig } from "@/config/site"
 import { linksFonts } from "@/features/links/fonts"
 import { BrandIcon } from "@/features/tools/BrandIcon"
 import { RemoteImage } from "@/features/tools/LinkPageClient"
-import { displayUrl, safeImageUrl, THEMES, visibleLinks, type LinkPage } from "@/features/tools/linkPage"
+import { displayUrl, FIELD_TINTS, safeImageUrl, THEMES, visibleLinks, type LinkPage } from "@/features/tools/linkPage"
 
 /** Backlinks from a published page, tagged so first-touch attribution (dx_src) records the page it came from. */
 export function linkCreditHref(handle?: string | null, path = "/links") {
@@ -47,7 +47,12 @@ const initialsOf = (name: string) =>
  * (link-page.css), and LinkPageMotion adds the one entrance all looks share.
  */
 export function LinkPageView({ page, handle, avatarUrl, action, preview, full, credit = true }: Props) {
-  const t = THEMES[page.theme] ?? THEMES.atelier
+  const base = THEMES[page.theme] ?? THEMES.paper
+  // Field takes its ground from the chosen tint; every other look ignores it.
+  const tint = page.theme === "field" && page.tint ? FIELD_TINTS[page.tint] : null
+  const t = tint
+    ? { ...base, bg: tint.bg, ink: tint.ink, btnInk: tint.btnInk, mute: `color-mix(in srgb, ${tint.ink} 82%, transparent)`, line: `color-mix(in srgb, ${tint.ink} 28%, transparent)`, accent: tint.btnInk }
+    : base
   const { buttons, icons } = visibleLinks(page)
   const vars = {
     "--lp-bg": t.bg,
@@ -65,7 +70,7 @@ export function LinkPageView({ page, handle, avatarUrl, action, preview, full, c
   const photo = page.photo ? (safeImageUrl(page.photoUrl) ?? safeImageUrl(avatarUrl)) : null
 
   return (
-    <div className={`${full ? "lp lp-full" : "lp"} ${linksFonts}`} style={vars} data-theme={page.theme} data-face={t.face} data-style={t.style}>
+    <div className={`${full ? "lp lp-full" : "lp"} ${linksFonts}`} style={vars} data-theme={page.theme} data-face={t.face} data-style={t.style} data-tint={tint ? page.tint : undefined}>
       <div className="lp-col">
         {handle || action ? (
           <div className="lp-head">
@@ -76,7 +81,7 @@ export function LinkPageView({ page, handle, avatarUrl, action, preview, full, c
 
         <div className="lp-card">
           <div className="lp-id" data-lp-rise>
-            {photo ? <RemoteImage key={photo} src={photo} size={96} className="lp-photo" fallback={initials} /> : initials}
+            {photo ? <RemoteImage key={photo} src={photo} size={96} className="lp-photo" fallback={initials} eager /> : initials}
             {/* The editor preview sits inside a page that has its own h1. */}
             <Name className="lp-name">
               {/* Keyed: the entrance's SplitText rewrites this span's nodes, so a new name gets a fresh span from React. */}
@@ -84,7 +89,7 @@ export function LinkPageView({ page, handle, avatarUrl, action, preview, full, c
                 {name}
               </span>
             </Name>
-            {page.bio.trim() ? <p className="lp-bio">{page.bio}</p> : null}
+            {page.bio.trim() ? <p className="lp-bio" data-text={page.bio}>{page.bio}</p> : null}
           </div>
 
           {buttons.length ? (
