@@ -2574,3 +2574,46 @@
     border-radius: 999px;
   }
 }
+
+/* ---- Guides (/links/blog): Dossier's Prose re-tokened into Links. */
+@layer components {
+  .lk-prose {
+    --site-ink: var(--lk-ink);
+    --site-ink-2: var(--lk-mute);
+    --site-accent: var(--lk-red);
+    --site-accent-ink: var(--lk-red-deep);
+    --site-rule: var(--lk-line);
+    --site-rule-strong: rgba(22, 12, 16, 0.24);
+  }
+  .lk-prose h2 {
+    font-family: var(--lk-display);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .lk-guides {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  }
+  .lk-guide {
+    display: grid;
+    gap: 0.75rem;
+    overflow: hidden;
+    border-radius: 1.5rem;
+    background: var(--lk-mist);
+    padding-bottom: 1.25rem;
+    transition: transform 360ms var(--lk-ease), background-color 300ms var(--lk-ease);
+  }
+  .lk-guide:hover {
+    transform: translateY(-4px);
+    background: var(--lk-blush);
+  }
+  .lk-guide img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .lk-guide > span {
+    padding-inline: 1.25rem;
+  }
+}

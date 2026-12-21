@@ -6,6 +6,7 @@ import { exampleEntries, EXAMPLES_UPDATED } from "@/content/resume/examples"
 import { TEMPLATE_PAGES, TEMPLATES_UPDATED } from "@/content/resume/templates"
 import { ROLES } from "@/content/roles"
 import { LINKS_HOME, PROFESSIONS, RIVALS, TEMPLATES as LINK_TEMPLATES } from "@/features/links/content"
+import { LINKS_POSTS } from "@/features/links/blog"
 import { FREE_TOOLS } from "@/features/tools/catalog"
 import { ROUTES } from "@/lib/constants/routes"
 import { createAdminSupabaseClient } from "@/lib/supabase/admin"
@@ -51,6 +52,8 @@ function buildEntries(): Entry[] {
     { path: `${LINKS_HOME}/templates`, priority: 0.8, updated: "2026-12-19" },
     { path: `${LINKS_HOME}/import/linktree`, priority: 0.7, updated: "2026-12-19" },
     { path: `${LINKS_HOME}/qr-code`, priority: 0.7, updated: "2026-12-19" },
+    { path: `${LINKS_HOME}/blog`, priority: 0.7, updated: "2026-12-21" },
+    ...LINKS_POSTS.map((p) => ({ path: `${LINKS_HOME}/blog/${p.slug}`, priority: 0.7, updated: p.updated ?? p.published })),
     ...LINK_TEMPLATES.map((t) => ({ path: `${LINKS_HOME}/templates/${t.slug}`, priority: 0.6, updated: "2026-12-19" })),
 
   ]

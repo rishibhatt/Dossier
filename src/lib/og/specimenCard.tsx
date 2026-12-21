@@ -112,27 +112,119 @@ export async function specimenCard({ title, running, footnote }: { title: string
   )
 }
 
+/** Cuts at a word, not mid-word, and marks the cut. */
+export const clip = (s: string, n: number) => (s.length <= n ? s : `${s.slice(0, Math.max(s.lastIndexOf(" ", n), n * 0.6)).replace(/[\s,.;:–-]+$/, "")}…`)
+
+/** Relative luminance of a #rrggbb colour, 0 (black) to 1 (white). */
+const lum = (hex: string) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!
+}
+/** Text colour that reads on `bg`: black or white. */
+export const onColour = (bg: string) => (lum(bg) > 0.4 ? "#0b0b0c" : "#ffffff")
+/** `#rrggbb` plus alpha as a hex pair, for gradients. */
+const alpha = (hex: string, a: number) => `${hex}${Math.round(a * 255).toString(16).padStart(2, "0")}`
+
+type SiteCardInput = {
+  style: "name" | "line" | "photo"
+  name: string
+  role: string
+  line: string
+  /** The site's own colours (#rrggbb). */
+  bg: string
+  ink: string
+  muted: string
+  surface: string
+  accent: string
+  font: string
+  photo: string | null
+  /** Public address without the protocol, such as dossier-cv.com/u/asha. */
+  address: string
+}
+
 /**
- * A person's share card in their own site's colours and display face. `name` sets the name large, `line` their
- * tagline, `photo` puts their picture beside the name (falls back to `name` without one).
+ * A person's share card in their own site's colours and display face, made to stand out in a feed: a soft glow of
+ * their accent across the page, the name (or tagline) very large on the left, and their site itself on the right as
+ * a browser window cropped by the card's edge, the way product launches show an app. `photo` puts their picture in
+ * that window. The live address sits in a pill at the bottom, so the card says where it leads.
  */
-export async function siteCard({ style, name, role, line, bg, ink, font, photo }: { style: "name" | "line" | "photo"; name: string; role: string; line: string; bg: string; ink: string; font: string; photo: string | null }) {
-  const big = style === "line" && line ? line : name
-  const [display, body] = await Promise.all([loadFont(font || "Funnel Display", 700, `${big}${name}`).then((f) => f ?? loadFont("Funnel Display", 600)), loadFont("Funnel Sans", 500)])
-  const withPhoto = style === "photo" && photo
-  const size = big.length > 70 ? 62 : big.length > 40 ? 78 : big.length > 18 ? 104 : 136
+export async function siteCard({ style, name, role, line, bg, ink, muted, surface, accent, font, photo, address }: SiteCardInput) {
+  const big = style === "line" && line ? clip(line, 90) : name
+  const tag = clip(line, big.length > 14 ? 84 : 120)
+  const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("") || "·"
+  const [display, body] = await Promise.all([
+    loadFont(font || "Funnel Display", 700, `${big}${name}${initials}`).then((f) => f ?? loadFont("Funnel Display", 600)),
+    loadFont("Funnel Sans", 500),
+  ])
+  const size = big.length > 64 ? 58 : big.length > 40 ? 72 : big.length > 22 ? 88 : big.length > 14 ? 108 : 124
+  const onAccent = onColour(accent)
+  const dark = lum(bg) < 0.25
+  const shot = style === "photo" ? photo : null
+
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", background: bg, color: ink, fontFamily: body ? "Body" : undefined }}>
-        <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "60px 64px" }}>
-          <div style={{ display: "flex", fontSize: 32, opacity: 0.85 }}>{style === "line" ? name : role}</div>
-          <div style={{ display: "flex", fontFamily: display ? "Display" : undefined, fontSize: withPhoto ? Math.min(size, 104) : size, fontWeight: 700, letterSpacing: -3, lineHeight: 1 }}>{big}</div>
-          <div style={{ display: "flex", fontSize: 28, opacity: 0.85 }}>{style === "line" ? role : line.slice(0, 80)}</div>
+      <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", overflow: "hidden", background: bg, color: ink, fontFamily: body ? "Body" : undefined }}>
+        {/* The glow: the accent as two soft lights, the way launch cards light a dark stage. */}
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            display: "flex",
+            backgroundImage: [
+              `radial-gradient(circle at 88% 18%, ${alpha(accent, dark ? 0.55 : 0.4)} 0%, ${alpha(accent, 0)} 46%)`,
+              `radial-gradient(circle at 62% 112%, ${alpha(accent, dark ? 0.35 : 0.22)} 0%, ${alpha(accent, 0)} 42%)`,
+            ].join(", "),
+          }}
+        />
+        {/* A faint grid, like a sheet the site was laid out on. */}
+        <div style={{ position: "absolute", inset: 0, display: "flex", opacity: dark ? 0.08 : 0.06, backgroundImage: `linear-gradient(${ink} 1px, transparent 1px), linear-gradient(90deg, ${ink} 1px, transparent 1px)`, backgroundSize: "60px 60px" }} />
+
+        {/* The site, in a browser window that runs off the right and bottom edges. */}
+        <div style={{ position: "absolute", left: 700, top: 112, width: 620, height: 600, display: "flex", flexDirection: "column", borderRadius: 26, background: surface, border: `2px solid ${alpha(ink, 0.12)}`, boxShadow: `0 50px 100px ${alpha("#000000", dark ? 0.55 : 0.22)}`, transform: "rotate(-4deg)", overflow: "hidden" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "18px 22px", borderBottom: `2px solid ${alpha(ink, 0.08)}` }}>
+            {[0, 1, 2].map((i) => (
+              <div key={i} style={{ width: 14, height: 14, borderRadius: 999, background: alpha(ink, 0.18), display: "flex" }} />
+            ))}
+            <div style={{ display: "flex", marginLeft: 16, padding: "6px 16px", borderRadius: 999, background: alpha(ink, 0.06), color: muted, fontSize: 17 }}>{address}</div>
+          </div>
+          {shot ? (
+            // eslint-disable-next-line @next/next/no-img-element -- ImageResponse needs a plain img
+            <img src={shot} width={620} height={540} alt="" style={{ objectFit: "cover", objectPosition: "top" }} />
+          ) : (
+            <div style={{ display: "flex", flexDirection: "column", padding: "38px 40px", gap: 18 }}>
+              <div style={{ display: "flex", width: 84, height: 84, borderRadius: 999, background: accent, color: onAccent, alignItems: "center", justifyContent: "center", fontSize: 34, fontFamily: display ? "Display" : undefined, fontWeight: 700 }}>{initials}</div>
+              <div style={{ display: "flex", fontFamily: display ? "Display" : undefined, fontWeight: 700, fontSize: 52, letterSpacing: -1.5, lineHeight: 1, color: ink }}>{clip(name, 26)}</div>
+              <div style={{ display: "flex", fontSize: 24, color: muted }}>{clip(role || "Portfolio", 40)}</div>
+              <div style={{ display: "flex", gap: 12, marginTop: 6 }}>
+                <div style={{ display: "flex", padding: "12px 24px", borderRadius: 999, background: accent, color: onAccent, fontSize: 20 }}>Get in touch</div>
+                <div style={{ display: "flex", padding: "12px 24px", borderRadius: 999, border: `2px solid ${alpha(ink, 0.2)}`, fontSize: 20 }}>See work</div>
+              </div>
+              <div style={{ display: "flex", gap: 14, marginTop: 18 }}>
+                {[0, 1].map((i) => (
+                  <div key={i} style={{ display: "flex", flex: 1, height: 150, borderRadius: 18, background: alpha(i ? ink : accent, i ? 0.07 : 0.22) }} />
+                ))}
+              </div>
+            </div>
+          )}
         </div>
-        {withPhoto ? (
-          // eslint-disable-next-line @next/next/no-img-element -- ImageResponse needs a plain img
-          <img src={photo} width={440} height={630} alt="" style={{ objectFit: "cover" }} />
-        ) : null}
+
+        <div style={{ position: "relative", display: "flex", flexDirection: "column", justifyContent: "space-between", width: 660, padding: "56px 0 52px 64px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+            <div style={{ display: "flex", width: 52, height: 52, borderRadius: 999, background: accent, color: onAccent, alignItems: "center", justifyContent: "center", fontSize: 22, fontWeight: 700 }}>{initials}</div>
+            <div style={{ display: "flex", fontSize: 28, color: muted }}>{clip(style === "line" ? name : role || "Portfolio", 34)}</div>
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
+            <div style={{ display: "flex", fontFamily: display ? "Display" : undefined, fontSize: size, fontWeight: 700, letterSpacing: -size * 0.035, lineHeight: 0.98 }}>{big}</div>
+            {style !== "line" && tag ? <div style={{ display: "flex", fontSize: 27, lineHeight: 1.35, color: muted, maxWidth: 580 }}>{tag}</div> : null}
+            {style === "line" && role ? <div style={{ display: "flex", fontSize: 27, color: muted }}>{clip(role, 50)}</div> : null}
+          </div>
+          <div style={{ display: "flex" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 22px", borderRadius: 999, background: dark ? alpha("#ffffff", 0.1) : "#ffffff", border: `2px solid ${alpha(ink, 0.1)}`, fontSize: 23, color: ink }}>
+              <div style={{ width: 12, height: 12, borderRadius: 999, background: "#1f9d55", display: "flex" }} />
+              {address}
+            </div>
+          </div>
+        </div>
       </div>
     ),
     {

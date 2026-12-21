@@ -92,7 +92,33 @@ export const canonicalPathFor = cache(async (row: PublishedRow): Promise<string>
   }
 })
 
-type Doc = { meta?: { title?: string; description?: string }; sections?: { type?: string; data?: { title?: string } }[] }
+type Doc = { meta?: { title?: string; description?: string }; sections?: { type?: string; data?: { title?: string; tagline?: string; imageUrl?: string | null } }[] }
+
+/**
+ * ProfilePage + Person JSON-LD for a published site, so search engines and AI answers know whose page it is.
+ * Null for sites the owner keeps out of search: those should not describe a person to crawlers either.
+ */
+export async function publishedLd(row: PublishedRow | null): Promise<string | null> {
+  const doc = (row?.payload as { document?: Doc } | undefined)?.document
+  if (!row?.indexable || !doc) return null
+  const url = `${siteConfig.url}${await canonicalPathFor(row)}`
+  const hero = doc.sections?.find((s) => s.type === "hero")?.data
+  const photo = typeof hero?.imageUrl === "string" && /^https:\/\//.test(hero.imageUrl) ? hero.imageUrl : undefined
+  const ld = {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    url,
+    mainEntity: {
+      "@type": "Person",
+      name: doc.meta?.title?.trim() || "Portfolio",
+      url,
+      ...(hero?.title?.trim() ? { jobTitle: hero.title.trim() } : {}),
+      ...(hero?.tagline?.trim() || doc.meta?.description?.trim() ? { description: hero?.tagline?.trim() || doc.meta?.description?.trim() } : {}),
+      ...(photo ? { image: photo } : {}),
+    },
+  }
+  return JSON.stringify(ld).replace(/</g, "\\u003c")
+}
 
 /**
  * Title, description, canonical and share card for a published site. Without its own `openGraph`, a page inherits

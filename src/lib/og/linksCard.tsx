@@ -46,7 +46,7 @@ export async function linksCard({ title, kicker, buttons }: { title: string; kic
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
             <div style={{ display: "flex", fontSize: 28, opacity: 0.9 }}>{kicker}</div>
-            <div style={{ display: "flex", fontSize: title.length > 44 ? 70 : 86, fontWeight: 800, letterSpacing: -3.5, lineHeight: 0.98, fontFamily: display ? "Display" : undefined }}>{title}</div>
+            <div style={{ display: "flex", fontSize: title.length > 44 ? 64 : 86, fontWeight: 800, letterSpacing: -3.5, lineHeight: 0.98, fontFamily: display ? "Display" : undefined }}>{title}</div>
           </div>
           <div style={{ display: "flex", fontSize: 26, color: INK }}>dossier-cv.com/links</div>
         </div>

@@ -124,6 +124,7 @@ export function LinksFooter() {
               ["Templates", `${LINKS_HOME}/templates`],
               ["Import from Linktree", `${LINKS_HOME}/import/linktree`],
               ["QR code", `${LINKS_HOME}/qr-code`],
+              ["Guides", `${LINKS_HOME}/blog`],
               ["Pricing", "/pricing"],
               ["Log in", "/login"],
             ])}

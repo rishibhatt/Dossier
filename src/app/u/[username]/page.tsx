@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { notFound, permanentRedirect } from "next/navigation"
 
-import { loadPublishedByUsername, publishedMetadata, shouldShowCredit } from "@/lib/portfolio/published"
+import { loadPublishedByUsername, publishedLd, publishedMetadata, shouldShowCredit } from "@/lib/portfolio/published"
 import { renamedTo } from "@/lib/profile/usernameServer"
 import { createAdminSupabaseClient } from "@/lib/supabase/admin"
 
@@ -26,6 +26,12 @@ export default async function UserPortfolioPage({ params }: PageProps) {
   const payload = row?.payload as PublishedPayload | undefined
   if (!row || !payload?.document || !payload.designConfig) notFound()
 
+  const ld = await publishedLd(row)
   const showCredit = await shouldShowCredit(row.user_id)
-  return <PublishedPortfolioClient payload={payload} showBadge={showCredit} slug={row.slug} />
+  return (
+    <>
+      {ld ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld }} /> : null}
+      <PublishedPortfolioClient payload={payload} showBadge={showCredit} slug={row.slug} />
+    </>
+  )
 }

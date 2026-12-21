@@ -3,6 +3,7 @@ import { siteConfig } from "@/config/site"
 import { FORMAT_FACETS, templateEntries } from "@/content/resume/templates"
 import { exampleEntries } from "@/content/resume/examples"
 import { LINKS_HOME, RIVALS } from "@/features/links/content"
+import { LINKS_POSTS } from "@/features/links/blog"
 import { FREE_TOOLS } from "@/features/tools/catalog"
 import { formatPrice, PLAN_CARDS, PRODUCTS } from "@/lib/billing/pricing"
 import { POSTS } from "@/content/blog/posts"
@@ -58,6 +59,10 @@ export function GET() {
     "## Dossier Links (link in bio)",
     `- [Dossier Links](${u(LINKS_HOME)}): a link-in-bio page at dossier-cv.com/@<username>, same account and username as the portfolio. Free: unlimited links (fair use), six free looks, visits and clicks for 28 days, a small badge. Any paid plan (from Starter, one time): no badge, clicks per link for 365 days. Pro: the seven Pro looks (Cover, Jaipur, Carpet, Aurora, Split-flap, Stickers, Marquee). Every template has its own page with a live demo: ${u(`${LINKS_HOME}/templates`)}. Free tools: Linktree import (${u(`${LINKS_HOME}/import/linktree`)}) and a QR code maker (${u(`${LINKS_HOME}/qr-code`)}), no sign-up. No selling, email capture or scheduling on the page.`,
     ...RIVALS.map((r) => `- [Dossier Links vs ${r.name}](${u(`${LINKS_HOME}/vs/${r.slug}`)})`),
+    ...LINKS_POSTS.map((p) => `- [${p.title}](${u(`${LINKS_HOME}/blog/${p.slug}`)}): ${p.description}`),
+    "",
+    "## Guides people ask AI about",
+    ...POSTS.filter((p) => ["how-to-write-a-cover-letter", "best-free-resume-builder", "best-portfolio-website-builders"].includes(p.slug)).map((p) => `- [${p.title}](${u(`${ROUTES.blog}/${p.slug}`)}): ${p.description}`),
     "",
     "## Free tools",
     ...FREE_TOOLS.map((t) => `- [${t.name}](${u(`${ROUTES.tools}/${t.slug}`)}): ${t.h1}`),

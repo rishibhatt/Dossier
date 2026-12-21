@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
-import { loadPublishedBySlug, publishedMetadata, shouldShowCredit } from "@/lib/portfolio/published"
+import { loadPublishedBySlug, publishedLd, publishedMetadata, shouldShowCredit } from "@/lib/portfolio/published"
 
 import { PublishedPortfolioClient, type PublishedPayload } from "./published-client"
 
@@ -18,6 +18,12 @@ export default async function PublishedPortfolioPage({ params }: PageProps) {
   const payload = row?.payload as PublishedPayload | undefined
   if (!payload?.document || !payload.designConfig) notFound()
 
+  const ld = await publishedLd(row)
   const showCredit = await shouldShowCredit(row?.user_id ?? null)
-  return <PublishedPortfolioClient payload={payload} showBadge={showCredit} slug={slug} />
+  return (
+    <>
+      {ld ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld }} /> : null}
+      <PublishedPortfolioClient payload={payload} showBadge={showCredit} slug={slug} />
+    </>
+  )
 }
