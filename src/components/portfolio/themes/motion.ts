@@ -2,8 +2,10 @@
 
 import gsap from "gsap"
 import { Draggable } from "gsap/Draggable"
+import { InertiaPlugin } from "gsap/InertiaPlugin"
+import { SplitText } from "gsap/SplitText"
 
-gsap.registerPlugin(Draggable)
+gsap.registerPlugin(Draggable, InertiaPlugin, SplitText)
 
 /** What a theme adds to the shared motion (usePortfolioMotion). Runs inside its matchMedia context, so tweens revert there. */
 type ThemeMotion = (root: HTMLElement, scroller: Element | Window, onceVisible: (els: Element[], run: (el: Element) => void) => () => void) => () => void
@@ -53,6 +55,79 @@ function tilt(root: HTMLElement) {
   })
   return () => stops.forEach((s) => s())
 }
+
+/** Pointing at a link runs its letters through once, one after another. */
+function talkingLinks(root: HTMLElement) {
+  const busy = new WeakSet<Element>()
+  const over = (e: Event) => {
+    const host = (e.target as Element).closest<HTMLElement>("a, summary, [data-st-word]")
+    const el = host?.querySelector<HTMLElement>(".pf-link__text, .pf-item__title, .pf-roll > span") ?? (host?.matches("[data-st-word]") ? host : null)
+    if (!host || !el || host.contains((e as PointerEvent).relatedTarget as Node | null) || busy.has(el)) return
+    busy.add(el)
+    const s = SplitText.create(el, { type: "words,chars" })
+    gsap.fromTo(
+      s.chars,
+      { yPercent: 0, autoAlpha: 1 },
+      { keyframes: [{ yPercent: -28, autoAlpha: 0.25, duration: 0.12, ease: "power2.out" }, { yPercent: 0, autoAlpha: 1, duration: 0.4, ease: "back.out(2.6)" }], stagger: { amount: Math.min(0.32, s.chars.length * 0.022) }, onComplete: done, onInterrupt: done }
+    )
+    function done() {
+      s.revert()
+      busy.delete(el!)
+    }
+  }
+  root.addEventListener("pointerover", over)
+  return () => root.removeEventListener("pointerover", over)
+}
+
+/** A dot that trails the pointer, widens over links, thins over text and opens into a project's own picture. The real pointer stays. */
+function dot(root: HTMLElement) {
+  const layer = root.querySelector<HTMLElement>("[data-st-layer]")
+  if (!layer || !window.matchMedia("(pointer: fine)").matches) return () => {}
+  const el = document.createElement("div")
+  el.className = "st-dot"
+  layer.append(el)
+  const x = gsap.quickTo(el, "x", { duration: 0.35, ease: "power3" })
+  const y = gsap.quickTo(el, "y", { duration: 0.35, ease: "power3" })
+  const move = (e: PointerEvent) => {
+    const r = layer.getBoundingClientRect()
+    // the studio draws the page scaled down
+    const k = r.width / layer.offsetWidth || 1
+    const at = [(e.clientX - r.left) / k, (e.clientY - r.top) / k] as const
+    if (!el.classList.contains("is-on")) gsap.set(el, { x: at[0], y: at[1] })
+    x(at[0])
+    y(at[1])
+    const t = e.target as Element
+    const row = t.closest<HTMLElement>("[data-st-pic]")
+    const pic = row && !row.querySelector("details[open]") ? row.dataset.stPic : undefined
+    const link = t.closest("a, button, summary")
+    if (pic && el.dataset.pic !== pic) {
+      const img = new Image()
+      img.alt = ""
+      img.referrerPolicy = "no-referrer"
+      img.src = pic
+      el.replaceChildren(img)
+      el.dataset.pic = pic
+    }
+    el.className = `st-dot is-on${pic ? " is-pic" : link ? " is-link" : t.closest("p, li, h1, h2") ? " is-text" : ""}`
+  }
+  const leave = () => el.classList.remove("is-on")
+  const press = () => el.classList.add("is-down")
+  const free = () => el.classList.remove("is-down")
+  root.addEventListener("pointermove", move)
+  root.addEventListener("pointerleave", leave)
+  root.addEventListener("pointerdown", press)
+  window.addEventListener("pointerup", free)
+  return () => {
+    root.removeEventListener("pointermove", move)
+    root.removeEventListener("pointerleave", leave)
+    root.removeEventListener("pointerdown", press)
+    window.removeEventListener("pointerup", free)
+    el.remove()
+  }
+}
+
+/** Seconds until an opening drawn in CSS has cleared the page. */
+const untilClear = (el: Element | null) => Math.max(0, ...(el?.getAnimations() ?? []).map((a) => (Number(a.effect?.getComputedTiming().endTime ?? 0) - Number(a.currentTime ?? 0)) / 1000))
 
 /** Turns the row of project cards into a pile: throw the top one aside, or use the arrows. */
 function deck(root: HTMLElement) {
@@ -470,5 +545,124 @@ export const THEME_MOTION: Record<string, ThemeMotion | undefined> = {
     }
     all(root, "[data-lc-flap]").forEach(flip)
     return onceVisible(all(root, "[data-lc-stamp]"), (el) => gsap.from(el, { scale: 2, autoAlpha: 0, duration: 0.35, ease: "power4.in", delay: Math.random() * 0.4 }))
+  },
+  /** The visitors' eyes follow the pointer; choosing one brings the name in; the backdrop leans away from the pointer. */
+  "box-set"(root) {
+    const eyes = all<HTMLElement>(root, ".bx-guest")
+    const scene = root.querySelector("[data-bx-scene]")
+    const look = (e: PointerEvent) => {
+      for (const g of eyes) {
+        const r = g.getBoundingClientRect()
+        if (!r.width) continue
+        const dx = e.clientX - r.left - r.width / 2
+        const dy = e.clientY - r.top - r.height / 2
+        const d = Math.max(60, Math.hypot(dx, dy))
+        g.style.setProperty("--ex", String(dx / d))
+        g.style.setProperty("--ey", String(dy / d))
+      }
+      if (scene) gsap.to(scene, { x: (0.5 - e.clientX / window.innerWidth) * 36, duration: 1.2, ease: "power3.out", overwrite: "auto" })
+    }
+    const enter = (e: Event) => {
+      if (!(e.target as Element).matches("[name=bx-who]")) return
+      gsap.from(all(root, "[data-pf-line] > span"), { yPercent: 115, duration: 1.1, ease: "expo.out", stagger: 0.08, delay: 0.2 })
+      gsap.from(all(root, ".bx-words > :not(h1), .bx-now"), { y: 24, autoAlpha: 0, duration: 0.8, ease: "expo.out", stagger: 0.07, delay: 0.45 })
+      const still = root.querySelector(".bx-still img, .bx-poster")
+      if (still) gsap.from(still, { scale: 1.14, duration: 2, ease: "expo.out", delay: 0.1 })
+    }
+    root.addEventListener("pointermove", look)
+    root.addEventListener("change", enter)
+    return () => {
+      root.removeEventListener("pointermove", look)
+      root.removeEventListener("change", enter)
+    }
+  },
+
+  /** The hello is spoken letter by letter; the flower turns with the page and spins when pressed. */
+  "small-talk"(root, scroller) {
+    const stops = [talkingLinks(root), dot(root)]
+    const said = all<HTMLElement>(root, ".pf-hero__role, .pf-hero__tagline").map((el) => SplitText.create(el, { type: "words,chars" }))
+    const chars = said.flatMap((s) => s.chars)
+    const back = () => said.forEach((s) => s.revert())
+    gsap.from(chars, { autoAlpha: 0, filter: "blur(6px)", y: 5, duration: 0.5, ease: "power2.out", delay: 0.35, stagger: { amount: Math.min(1.1, chars.length * 0.012) }, onComplete: back, onInterrupt: back })
+    const bloom = root.querySelector<HTMLElement>("[data-st-bloom]")
+    if (bloom) {
+      const state = { scroll: 0, spin: 0 }
+      const draw = () => bloom.style.setProperty("--st-turn", String(state.scroll + state.spin))
+      gsap.to(state, { scroll: 46, ease: "none", onUpdate: draw, scrollTrigger: { trigger: root, scroller, start: "top top", end: "bottom bottom", scrub: 0.8 } })
+      const spin = () => gsap.to(state, { spin: "+=40", duration: 1.8, ease: "elastic.out(1,.55)", overwrite: true, onUpdate: draw })
+      bloom.addEventListener("click", spin)
+      stops.push(() => bloom.removeEventListener("click", spin))
+    }
+    return () => stops.forEach((s) => s())
+  },
+
+  /** Everything lands on the desk once the counter has gone. Loose cards can be thrown, by finger too; the postcard leans to the pointer. */
+  "loose-ends"(root) {
+    const wait = untilClear(root.querySelector("[data-le-load]"))
+    // GSAP takes over the CSS `rotate`, so every tween has to end on the card's own angle
+    const angle = (el: HTMLElement) => parseFloat(el.style.getPropertyValue("--le-turn")) || 0
+    // the landing point is spelled out: a card made draggable mid-fall would otherwise keep its offset
+    const land = gsap.timeline({ delay: Math.max(0, wait - 0.35) })
+    all<HTMLElement>(root, "[data-le-drop]").forEach((el, i) => {
+      const way = i % 2 ? 1 : -1
+      land.fromTo(el, { y: -140, x: way * 40, scale: 1.35, rotation: way * 16 }, { y: 0, x: 0, scale: 1, rotation: angle(el), duration: 0.6, ease: "power2.in" }, i * 0.08)
+      land.fromTo(el, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.25, ease: "none" }, i * 0.08)
+    })
+    // a throttled tab must not leave the desk empty
+    const landed = window.setTimeout(() => land.progress(1), (wait + 2) * 1000)
+    const mark = root.querySelector(".le-mark")
+    if (mark) gsap.from(mark, { scale: 1.7, autoAlpha: 0, duration: 0.3, ease: "power4.in", delay: wait + 0.75 })
+
+    const mouse = window.matchMedia("(pointer: fine)").matches
+    let top = 5
+    const drags = all<HTMLElement>(root, "[data-le-loose]")
+      .filter((el) => mouse || el.dataset.leLoose !== "mouse")
+      .map((el) => {
+        el.classList.add("le-can-drag")
+        let lean: gsap.core.Tween | undefined
+        const settle = () => gsap.to(el, { rotation: angle(el), scale: 1, duration: 0.6, ease: "back.out(2)", overwrite: "auto" })
+        return Draggable.create(el, {
+          type: "x,y",
+          bounds: el.closest(".pf-sec"),
+          edgeResistance: 0.7,
+          inertia: true,
+          zIndexBoost: false,
+          minimumMovement: 4,
+          onPress() {
+            el.style.position = "relative"
+            el.style.zIndex = String(++top)
+            el.classList.add("is-held")
+            gsap.to(el, { scale: 1.06, duration: 0.25, ease: "back.out(3)", overwrite: "auto" })
+          },
+          onDrag() {
+            lean?.kill()
+            lean = gsap.to(el, { rotation: angle(el) + gsap.utils.clamp(-14, 14, this.deltaX * 1.6), duration: 0.3 })
+          },
+          onRelease() {
+            el.classList.remove("is-held")
+            settle()
+          },
+        })[0]!
+      })
+    const card = root.querySelector<HTMLElement>("[data-le-tilt]")
+    const area = card?.closest<HTMLElement>(".pf-sec")
+    const lean = (e: PointerEvent) => {
+      const r = area!.getBoundingClientRect()
+      gsap.to(card, { rotationY: ((e.clientX - r.left) / r.width - 0.5) * 9, rotationX: (0.5 - (e.clientY - r.top) / r.height) * 7, duration: 0.9, ease: "power3.out", overwrite: "auto" })
+    }
+    const rest = () => gsap.to(card, { rotationY: 0, rotationX: 0, duration: 0.9, ease: "power3.out", overwrite: "auto" })
+    const timer = window.setTimeout(() => {
+      if (!mouse || !area) return
+      area.addEventListener("pointermove", lean)
+      area.addEventListener("pointerleave", rest)
+    }, (wait + 1) * 1000)
+    return () => {
+      window.clearTimeout(timer)
+      window.clearTimeout(landed)
+      drags.forEach((d) => d.kill())
+      all(root, ".le-can-drag").forEach((el) => el.classList.remove("le-can-drag", "is-held"))
+      area?.removeEventListener("pointermove", lean)
+      area?.removeEventListener("pointerleave", rest)
+    }
   },
 }

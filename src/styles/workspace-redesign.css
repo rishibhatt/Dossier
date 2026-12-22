@@ -464,6 +464,24 @@
     padding: 0.5rem 0.125rem 0;
   }
 
+  /* Marks a look that needs the Pro plan, in the studio and on the build page. */
+  .pro-tag {
+    flex: none;
+    padding: 0.0625rem 0.4375rem;
+    border-radius: 999px;
+    background: var(--site-ink);
+    color: var(--site-paper);
+    font-size: 0.6875rem;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 1.5;
+  }
+
+  [aria-checked="true"] > .pro-tag {
+    background: var(--site-paper);
+    color: var(--site-ink);
+  }
+
   .ws-swatch {
     position: relative;
     display: grid;

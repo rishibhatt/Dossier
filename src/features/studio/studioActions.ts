@@ -2,12 +2,13 @@
 
 import { toast } from "sonner"
 
+import { useAccountSummaryStore } from "@/features/billing/useAccountSummary"
 import { openUpgrade } from "@/features/billing/useUpgrade"
 import { useStudioStatus } from "@/features/studio/studioStatus"
 import { describeApiError } from "@/lib/api/clientErrors"
 import type { PlanId } from "@/lib/billing/plans"
 import { ROUTES } from "@/lib/constants/routes"
-import { getTemplate } from "@/lib/design/templates"
+import { getTemplate, needsPro } from "@/lib/design/templates"
 import { saveEditorDraft } from "@/lib/portfolio/editorPersistence"
 import { ensurePortfolioMeta } from "@/lib/portfolio/ensurePortfolioMeta"
 import { currentSession } from "@/features/studio/siteSession"
@@ -83,9 +84,19 @@ const upgradeAction = (nav: Nav) => ({
   },
 })
 
+/** A Pro look can be worn here by anyone, but not taken out. True when it stopped the action, with the upgrade sheet open. */
+export function lookIsLocked(): boolean {
+  const id = usePortfolioStore.getState().designConfig?.meta.templateId
+  const { status, summary } = useAccountSummaryStore.getState()
+  if (!needsPro(id, summary.plan)) return false
+  if (status === "idle" || status === "loading") toast("Checking your plan", { description: "Try again in a second." })
+  else openUpgrade("pro_look", { plan: summary.plan, feature: getTemplate(id!)?.name, beforeLeave: persistNow })
+  return true
+}
+
 export function openPreview() {
   const p = pagePayload()
-  if (!p) return
+  if (!p || lookIsLocked()) return
   // TODO(renderer): the preview session type accepts only document + designConfig today; the extra fields ride along
   // and are used once the preview page reads hiddenSectionIds and sectionSurfaceOverrides.
   const ok = openPortfolioPreviewInNewTab({ document: p.portfolioData, designConfig: p.designConfig, ...{ hiddenSectionIds: p.hiddenSectionIds, sectionSurfaceOverrides: p.sectionSurfaceOverrides } })
@@ -120,7 +131,7 @@ export async function copyText(text: string, label = "Link copied") {
 export async function publish(nav: Nav) {
   const ui = useStudioUiStore.getState()
   const payload = pagePayload()
-  if (!payload || ui.busy.publish) return
+  if (!payload || ui.busy.publish || lookIsLocked()) return
   ui.setBusy("publish", true)
   try {
     // The site this editor is linked to: updating it keeps its link and visit count.
@@ -128,6 +139,10 @@ export async function publish(nav: Nav) {
     const { res, body } = await postJson("/api/publish-portfolio", { ...payload, slug })
     if (res.status === 401) {
       toast.error("Sign up to publish", { description: "It takes a minute and your work comes with you. It goes live as soon as you are back.", action: signInAction(nav, "publish") })
+      return
+    }
+    if (body?.error === "pro_look") {
+      openUpgrade("pro_look", { plan: planFrom(body), feature: getTemplate(payload.designConfig.meta.templateId ?? "")?.name, beforeLeave: persistNow })
       return
     }
     if (body?.error === "portfolio_limit") {
@@ -186,7 +201,7 @@ export async function setSearchVisibility(indexable: boolean): Promise<boolean> 
 export async function exportZip(nav: Nav) {
   const ui = useStudioUiStore.getState()
   const payload = pagePayload()
-  if (!payload || ui.busy.export) return
+  if (!payload || ui.busy.export || lookIsLocked()) return
   ui.setBusy("export", true)
   const id = toast.loading("Building your ZIP")
   try {
@@ -199,7 +214,7 @@ export async function exportZip(nav: Nav) {
       const body = (await res.json().catch(() => null)) as ApiBody | null
       if (res.status === 402) {
         toast.dismiss(id)
-        openUpgrade("zip_export", { plan: planFrom(body), beforeLeave: persistNow })
+        openUpgrade(body?.error === "pro_look" ? "pro_look" : "zip_export", { plan: planFrom(body), beforeLeave: persistNow })
         return
       }
       toast.error(describeApiError(res.status, body, "The ZIP did not build. Try again."), { id, action: res.status === 401 ? signInAction(nav) : undefined })

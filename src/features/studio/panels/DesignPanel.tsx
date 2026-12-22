@@ -161,6 +161,7 @@ function TemplateCard({ t, active, pending, locked, onPick }: { t: DesignTemplat
         <span className="flex items-center gap-1.5">
           {active ? <Check className="size-3.5 shrink-0" strokeWidth={3} aria-hidden /> : null}
           <span className="truncate font-semibold">{t.name}</span>
+          {t.pro ? <em className="pro-tag">Pro</em> : null}
         </span>
       </span>
     </button>
@@ -180,10 +181,10 @@ export function DesignPanel() {
   const currentId = designConfig?.meta.templateId ?? null
   const spec = currentId ? getTemplateSpec(currentId) : undefined
   const profession = usePortfolioStore((s) => getProfession(s.document?.portfolioMeta?.profession))
-  // The current look first, then the ones that suit this person, then the rest.
+  // The current look first, then the ones that suit this person, then the Pro looks, then the rest.
   const looks = useMemo(() => {
     const suited = parsedResume ? recommendTemplates(parsedResume, profession ? { category: profession.category, profession: profession.id, group: profession.group } : undefined, 4).map((r) => r.template) : []
-    return [...new Set([...TEMPLATES.filter((t) => t.id === currentId), ...suited, ...TEMPLATES])]
+    return [...new Set([...TEMPLATES.filter((t) => t.id === currentId), ...suited, ...TEMPLATES.filter((t) => t.pro), ...TEMPLATES])]
   }, [parsedResume, profession, currentId])
 
   const pick = (t: DesignTemplate) => {

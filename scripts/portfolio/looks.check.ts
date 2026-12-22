@@ -5,13 +5,15 @@ import { VARIANT_IDS } from "@/components/portfolio/sections/registry"
 import { themeFor, themedVariantIds } from "@/components/portfolio/themes"
 import { yearsOf } from "@/components/portfolio/themes/softSignal"
 import { NEW_TEMPLATE_IDS } from "@/config/newTemplates"
+import { SAMPLE_RICH } from "@/app/dev/templates/sampleDocument"
+import { portfolioDocumentToParsedResume } from "@/lib/parseResume"
 import { buildSample } from "@/app/dev/templates/buildSample"
 import { portfolioCssVars, portfolioDataAttrs } from "@/lib/design/buildDesignTokens"
 import { knownGoogleFont } from "@/lib/design/googleFonts"
 import { cropArea } from "@/features/studio/pictures"
 import { inlinePictures, mapPictures } from "@/lib/portfolio/media"
 import { portfolioDocumentSchema } from "@/lib/validations/portfolioDocument"
-import { DEFAULT_TEMPLATE_ID, STYLE_PRESET_TEMPLATE_BIAS, TEMPLATE_SPECS } from "@/lib/design/templates"
+import { DEFAULT_TEMPLATE_ID, needsPro, recommendTemplates, templatesForDirection, STYLE_PRESET_TEMPLATE_BIAS, TEMPLATE_SPECS } from "@/lib/design/templates"
 
 assert.deepEqual(yearsOf("Mar 2021 to now", 2026), [2021, 2026])
 assert.deepEqual(yearsOf("2014 – 2017", 2026), [2014, 2017])
@@ -44,6 +46,17 @@ assert.equal(new Set(inlinePictures(page(PNG))).size, 1)
 assert.deepEqual(inlinePictures(mapPictures(page(PNG), () => "https://x.test/a.png")), [])
 for (const [src, ok] of [[PNG, true], ["https://x.test/a.png", true], [`data:image/svg+xml;base64,${BIG}`, false], [`data:text/html;base64,${BIG}`, false]] as const)
   assert.equal(portfolioDocumentSchema.safeParse(page(src)).success, ok, src.slice(0, 30))
+
+// Pro looks: locked below Pro, and never given to someone who did not pick them
+{
+  const pro = TEMPLATE_SPECS.filter((s) => s.pro)
+  assert.equal(pro.length, 3)
+  for (const s of pro) assert.deepEqual([needsPro(s.id, "free"), needsPro(s.id, "starter"), needsPro(s.id, "pro")], [true, true, false])
+  assert.ok(!needsPro(DEFAULT_TEMPLATE_ID, "free") && !needsPro(undefined, "free") && !needsPro("retired-look", "free"))
+  const resume = portfolioDocumentToParsedResume(SAMPLE_RICH, "general")
+  const given = [...recommendTemplates(resume, { profession: "musician" }, 99).map((r) => r.template), ...TEMPLATE_SPECS.flatMap((s) => templatesForDirection(s.direction))]
+  assert.ok(given.length && given.every((t) => !t.pro))
+}
 
 console.log("all looks checks passed")
 

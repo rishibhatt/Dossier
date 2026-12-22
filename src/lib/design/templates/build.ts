@@ -213,10 +213,11 @@ export function buildConfigFromTemplate(
   }
 }
 
-/** Templates in a design direction, catalogue order (falls back to the whole catalogue). */
+/** Templates in a design direction, catalogue order (falls back to the whole catalogue). Pro looks are only ever picked by hand. */
 export function templatesForDirection(direction: DesignConfig["meta"]["direction"]): TemplateSpec[] {
-  const hit = TEMPLATE_SPECS.filter((s) => s.direction === direction)
-  return hit.length ? hit : [...TEMPLATE_SPECS]
+  const free = TEMPLATE_SPECS.filter((s) => !s.pro)
+  const hit = free.filter((s) => s.direction === direction)
+  return hit.length ? hit : free
 }
 
 /**

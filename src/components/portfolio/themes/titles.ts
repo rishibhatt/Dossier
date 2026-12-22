@@ -52,5 +52,8 @@ export const TITLES: Record<string, Effect | undefined> = {
   "pixel-dust": scramble("░▒▓█"),
   "lava-lounge": letters({ scaleY: 2.4, yPercent: 60, autoAlpha: 0, transformOrigin: "50% 100%", ease: "elastic.out(1,.6)", duration: 1.2 }),
   "side-b": letters({ rotate: -50, yPercent: 60, autoAlpha: 0, transformOrigin: "0% 100%", ease: "back.out(1.7)" }),
+  "box-set": letters({ xPercent: 40, autoAlpha: 0, duration: 0.6 }),
+  "small-talk": letters({ autoAlpha: 0, filter: "blur(6px)", y: 5, ease: "power2.out", duration: 0.5 }),
+  "loose-ends": letters({ yPercent: -70, rotate: 18, autoAlpha: 0, ease: "back.out(2)" }),
   "last-call": scramble("ABCDEFGHIJKLMNOPQRSTUVWXYZ"),
 }

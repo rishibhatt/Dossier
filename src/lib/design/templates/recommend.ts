@@ -1,3 +1,4 @@
+import type { PlanId } from "@/lib/billing/plans"
 import type { ParsedResume, PersonalityTone } from "@/lib/parseResume"
 
 import { TEMPLATE_SPECS } from "./specs"
@@ -20,6 +21,7 @@ function toPublic(s: TemplateSpec): DesignTemplate {
     direction: s.direction,
     order: s.order,
     group: s.group,
+    pro: s.pro === true,
   }
 }
 
@@ -30,6 +32,9 @@ const BY_ID = new Map(TEMPLATES.map((t) => [t.id, t]))
 export function getTemplate(id: string): DesignTemplate | undefined {
   return BY_ID.get(id)
 }
+
+/** True when this look needs a plan the person does not have. */
+export const needsPro = (templateId: string | undefined, plan: PlanId) => plan !== "pro" && getTemplate(templateId ?? "")?.pro === true
 
 const CATEGORY_ALIASES: [RegExp, string][] = [
   [/^(software|dev|developer|programmer|swe|frontend|backend|fullstack|full-stack|data|ml)\b/, "software"],
@@ -148,14 +153,15 @@ function reasonFrom(spec: TemplateSpec, factors: Factor[]): string {
 
 /**
  * Pure and deterministic, zero tokens. Always returns `limit` templates (generic ones rank for
- * unknown/sparse resumes). Highest score first; ties fall back to catalogue order.
+ * unknown/sparse resumes). Highest score first; ties fall back to catalogue order. Pro looks are left out:
+ * nobody should be given a page they cannot publish.
  */
 export function recommendTemplates(
   parsed: ParsedResume,
   brief?: DesignBrief,
   limit = 6
 ): { template: DesignTemplate; score: number; reason: string }[] {
-  const scored = TEMPLATE_SPECS.map((spec, idx) => {
+  const scored = TEMPLATE_SPECS.filter((s) => !s.pro).map((spec, idx) => {
     const { score, factors } = scoreTemplate(spec, parsed, brief)
     return { spec, idx, score, reason: reasonFrom(spec, factors) }
   })

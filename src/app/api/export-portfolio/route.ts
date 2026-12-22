@@ -1,6 +1,7 @@
 import { z } from "zod"
 
 import { apiError, consumeQuota, resolveCaller } from "@/lib/api/guard"
+import { needsPro } from "@/lib/design/templates"
 import { buildPortfolioExportZip } from "@/lib/export/buildPortfolioExportZip"
 import { portfolioDocumentSchema, portfolioViewSchema } from "@/lib/validations/portfolioDocument"
 import { designConfigSchema } from "@/lib/validations/designConfig"
@@ -44,6 +45,9 @@ export async function POST(request: Request) {
 
   const document = docParsed.data as PortfolioDocument
   const designConfig = cfgParsed.data as DesignConfig
+  if (needsPro(designConfig.meta.templateId, caller.plan)) {
+    return apiError("pro_look", 402, { message: "This look needs the Pro plan. Upgrade, or pick another look.", plan: caller.plan })
+  }
   const variationSeed = parsed.data.variationSeed ?? 0
 
   const blocked = await consumeQuota(request, caller, "export")

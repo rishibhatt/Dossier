@@ -1,10 +1,12 @@
 import type { PortfolioSectionType } from "@/types/dossier"
 
 import { bigNoise } from "./bigNoise"
+import { boxSet } from "./boxSet"
 import { driftglass } from "./driftglass"
 import { freefall } from "./freefall"
 import { lastCall } from "./lastCall"
 import { lavaLounge } from "./lavaLounge"
+import { looseEnds } from "./looseEnds"
 import { nightShift } from "./nightShift"
 import { paperTrail } from "./paperTrail"
 import { pixelDust } from "./pixelDust"
@@ -12,6 +14,7 @@ import { redThread } from "./redThread"
 import { sideB } from "./sideB"
 import { silverHour } from "./silverHour"
 import { slowSunday } from "./slowSunday"
+import { smallTalk } from "./smallTalk"
 import { softSignal } from "./softSignal"
 import { sugarRush } from "./sugarRush"
 import { trueNorth } from "./trueNorth"
@@ -36,6 +39,9 @@ const THEMES: Record<string, PortfolioTheme | undefined> = {
   "pixel-dust": pixelDust,
   "red-thread": redThread,
   "side-b": sideB,
+  "box-set": boxSet,
+  "small-talk": smallTalk,
+  "loose-ends": looseEnds,
 }
 
 export const themeFor = (templateId: string | undefined): PortfolioTheme | undefined => (templateId ? THEMES[templateId] : undefined)

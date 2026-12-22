@@ -9,6 +9,8 @@ export function describeApiError(
       return body.message ?? "Sign in to continue."
     case "plan_required":
       return body.message ?? "This feature needs a paid plan."
+    case "pro_look":
+      return body.message ?? "This look needs the Pro plan."
     case "quota_exceeded":
       return "Daily limit reached. Try again tomorrow or upgrade your plan."
     case "portfolio_limit":

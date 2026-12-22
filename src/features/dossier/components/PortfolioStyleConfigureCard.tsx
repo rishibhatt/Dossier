@@ -8,6 +8,7 @@ import { LookShot } from "@/components/marketing/LookShot"
 import { MotionIcon } from "@/components/marketing/MotionIcon"
 import { ProblemNote } from "@/features/dossier/components/UploadZone"
 import { checkPdfReadable, formatFileSize, problemFromRejection, type ResumeFileProblem } from "@/features/dossier/lib/resumeFile"
+import { getTemplate } from "@/lib/design/templates"
 import { PDF_UPLOAD_MAX_BYTES } from "@/lib/constants/upload"
 import { messages } from "@/config/messages"
 import { DEFAULT_GENERATION_CONTEXT, type PortfolioGenerationContext } from "@/lib/design/generationContext"
@@ -32,6 +33,7 @@ export function PortfolioStyleConfigureCard({ file, onGenerate, onPickDifferent,
   const [problem, setProblem] = useState<ResumeFileProblem | null>(null)
   const picker = useRef<HTMLInputElement>(null)
   const look = LOOKS.find((l) => l.id === id)
+  const pro = look && getTemplate(look.id)?.pro
 
   useEffect(() => {
     grid.current?.querySelector('[aria-checked="true"]')?.scrollIntoView({ inline: "center", block: "nearest" })
@@ -52,7 +54,7 @@ export function PortfolioStyleConfigureCard({ file, onGenerate, onPickDifferent,
           <div className="bf-stage-name" aria-live="polite">
             <span key={look?.id ?? "auto"}>{look ? look.name : "Dossier picks"}</span>
           </div>
-          <p className="bf-stage-line">{look ? `Sample worn by ${look.person}, ${look.role.toLowerCase()}. Yours uses your resume.` : "Dossier reads your resume and picks the look that suits your work. You can switch any time."}</p>
+          <p className="bf-stage-line">{look ? `Sample worn by ${look.person}, ${look.role.toLowerCase()}. Yours uses your resume.${pro ? " This is a Pro look: see your page in it for free, publish and share it with Pro." : ""}` : "Dossier reads your resume and picks the look that suits your work. You can switch any time."}</p>
 
           <div className="bf-file">
             <MotionIcon name="file" className="size-[1.125rem] shrink-0" />
@@ -125,6 +127,7 @@ export function PortfolioStyleConfigureCard({ file, onGenerate, onPickDifferent,
               <LookShot id={l.id} device="phone" alt="" sizes="48px" />
             </span>
             {l.name}
+            {getTemplate(l.id)?.pro ? <em className="pro-tag">Pro</em> : null}
           </button>
         ))}
       </div>

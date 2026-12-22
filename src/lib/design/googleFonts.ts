@@ -67,6 +67,8 @@ const WEIGHTS: Record<string, string> = {
   Unbounded: "400;500;600;700;800",
   Geist: "400;500;600;700;800",
   // signature templates (lib/design/templates/specs.ts)
+  "Alfa Slab One": "400",
+  Caveat: "400;500;600;700",
   "Zilla Slab": "400;500;600;700",
   Anton: "400",
   "Bagel Fat One": "400",

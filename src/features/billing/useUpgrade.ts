@@ -9,12 +9,12 @@ import type { PlanId } from "@/lib/billing/plans"
  * Where an upgrade prompt can come from. Each one is a moment the person asked for something the plan
  * does not include, after they have already seen their own site (see docs/growth/paywalls.md).
  */
-export type UpgradeTrigger = "zip_export" | "shuffle_limit" | "remove_badge" | "portfolio_limit" | "pro_feature" | "award_motion"
+export type UpgradeTrigger = "zip_export" | "shuffle_limit" | "remove_badge" | "portfolio_limit" | "pro_feature" | "award_motion" | "pro_look"
 
 export type UpgradeOptions = {
   /** Plan reported by the API error, when known. The sheet also fetches it. */
   plan?: PlanId
-  /** For `pro_feature`: which planned feature was tapped. */
+  /** For `pro_feature`: which planned feature was tapped. For `pro_look`: the look's name. */
   feature?: string
   /** Extra way out, e.g. "Replace my current one" on the portfolio limit. */
   secondary?: { label: string; href: string }

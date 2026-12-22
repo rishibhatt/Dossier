@@ -18,6 +18,9 @@ export const LOOKS: readonly [Person, Person, ...Person[]] = [
   { id: "lava-lounge", name: "Lava Lounge", person: "Marco Bellini", role: "Music Producer", line: "Warm records, late nights.", stage: "#2b0f24", ink: "#ffffff", skills: ["Ableton Live", "Mixing", "Vocal production", "Analog synths", "Sound design", "Mastering"] },
   { id: "side-b", name: "Side B", person: "Tessa Grant", role: "Podcast Producer", line: "Interviews people finish.", stage: "#f5c443", ink: "#1b1503", skills: ["Story editing", "Pro Tools", "Booking", "Field recording", "Scripts", "Show launches"] },
   { id: "last-call", name: "Last Call", person: "Omar Haddad", role: "Airline Captain", line: "Eleven thousand hours, all of them on time or explained.", stage: "#cfd9e2", ink: "#0f1a24", skills: ["A320 type rating", "Crew training", "Flight planning", "Safety audits", "Simulator checks", "First aid"] },
+  { id: "box-set", name: "Box Set", person: "Idris Vale", role: "Musician", line: "Songs for the drive home.", stage: "#1a0b0f", ink: "#ffffff", skills: ["Songwriting", "Guitar", "Live looping", "Ableton Live", "Arranging", "Vocals", "Film scoring", "Piano"] },
+  { id: "small-talk", name: "Small Talk", person: "Noor Rahimi", role: "Design Engineer", line: "Interfaces that say less and do more.", stage: "#d9e4ff", ink: "#101a33", skills: ["Prototyping", "React", "Type", "Motion", "Accessibility", "Design systems"] },
+  { id: "loose-ends", name: "Loose Ends", person: "Marta Quill", role: "Illustrator", line: "Posters, maps and the odd mural.", stage: "#cfe3d8", ink: "#10281f", skills: ["Screen print", "Lettering", "Murals", "Procreate", "Book covers", "Maps"] },
 ]
 
 export type Look = Person

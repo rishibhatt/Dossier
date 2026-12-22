@@ -1,5 +1,5 @@
 export type { DesignBrief, DesignTemplate, TemplateEmphasis, TemplateSpec, TemplateTone } from "./types"
-export { TEMPLATES, getTemplate, normalizeCategory, recommendTemplates } from "./recommend"
+export { TEMPLATES, getTemplate, needsPro, normalizeCategory, recommendTemplates } from "./recommend"
 export {
   DEFAULT_TEMPLATE_ID,
   buildConfigForDirection,

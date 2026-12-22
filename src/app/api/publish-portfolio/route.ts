@@ -3,6 +3,7 @@ import { after } from "next/server"
 import { z } from "zod"
 
 import { apiError, consumeQuota, resolveCaller } from "@/lib/api/guard"
+import { needsPro } from "@/lib/design/templates"
 import { notifyCreditsEarned, notifyPublished } from "@/lib/email/events"
 import { storePictures } from "@/lib/portfolio/pictureStore"
 import { SLUG_PATTERN } from "@/lib/portfolio/published"
@@ -56,6 +57,10 @@ export async function POST(request: Request) {
 
   const document = docParsed.data as PortfolioDocument
   const parsedConfig = cfgParsed.data as DesignConfig
+  // Anyone can try a Pro look in the studio; putting it online needs the plan. Sites already live stay as they are.
+  if (needsPro(parsedConfig.meta.templateId, caller.plan)) {
+    return apiError("pro_look", 402, { message: "This look needs the Pro plan. Upgrade, or pick another look.", plan: caller.plan })
+  }
   // Award-style motion is Pro. Below Pro it publishes as expressive, whatever the client sent.
   const designConfig: DesignConfig =
     parsedConfig.motion?.tier === "awwwards" && caller.plan !== "pro" ? { ...parsedConfig, motion: { ...parsedConfig.motion, tier: "expressive" } } : parsedConfig

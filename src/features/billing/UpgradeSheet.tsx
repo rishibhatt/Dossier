@@ -70,6 +70,12 @@ function copyFor(trigger: UpgradeTrigger, options: UpgradeOptions): Copy {
         value: "Pictures open as people scroll, the intro drifts away and covers move in depth. Calm and Lively stay free.",
         plan: "pro",
       }
+    case "pro_look":
+      return {
+        headline: `${options.feature ?? "This look"} is a Pro look`,
+        value: "Keep trying it on here for as long as you like. Pro lets you open it in a new tab, publish it and share the link. Every other look stays free.",
+        plan: "pro",
+      }
     case "pro_feature":
       return {
         headline: `${options.feature ?? "This"} is planned for Pro`,

@@ -116,6 +116,7 @@ export const PLAN_CARDS: readonly PlanCard[] = [
     features: [
       { text: "Everything in Starter" },
       { text: "Up to 5 portfolios" },
+      { text: "Pro portfolio looks: Box Set, Small Talk and Loose Ends" },
       { text: "Every Pro look on your link page" },
       { text: "Visit counts for each page" },
       { text: "Your own domain", soon: true },

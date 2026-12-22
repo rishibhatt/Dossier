@@ -11,8 +11,10 @@ import { GalleryOptIn } from "@/features/studio/share/GalleryOptIn"
 import { NameLink } from "@/features/studio/share/NameLink"
 import { PublishChecklist } from "@/features/studio/share/PublishChecklist"
 import { ShareSteps, useStudioShareFacts } from "@/features/studio/share/ShareSteps"
-import { copyText, exportZip, openPreview, persistNow, publish, saveDraft, setSearchVisibility } from "@/features/studio/studioActions"
+import { copyText, exportZip, lookIsLocked, openPreview, persistNow, publish, saveDraft, setSearchVisibility } from "@/features/studio/studioActions"
 import { useStudioStatus } from "@/features/studio/studioStatus"
+import { getTemplate, needsPro } from "@/lib/design/templates"
+import { usePortfolioStore } from "@/store/usePortfolioStore"
 import { useStudioUiStore } from "@/store/useStudioUiStore"
 
 function StartOver({ onStartOver }: { onStartOver: () => void }) {
@@ -51,6 +53,8 @@ export function SharePanel({ onStartOver }: { onStartOver: () => void }) {
   const { status, summary } = useAccountSummary()
   const loading = status === "idle" || status === "loading"
   const free = !loading && summary.plan === "free"
+  const lookId = usePortfolioStore((s) => s.designConfig?.meta.templateId)
+  const proLook = !loading && needsPro(lookId, summary.plan) ? getTemplate(lookId!)?.name : null
   const full = publishedPath && typeof window !== "undefined" ? `${window.location.origin}${publishedPath}` : null
 
   return (
@@ -76,6 +80,11 @@ export function SharePanel({ onStartOver }: { onStartOver: () => void }) {
             <p className="mb-3 text-sm text-[var(--site-ink-2)]">Publishing makes a link anyone can open. Publish again after edits and the link stays the same.</p>
           </>
         )}
+        {proLook ? (
+          <p className="mb-3 rounded-2xl bg-black/[0.04] p-4 text-sm">
+            <span className="font-semibold">{proLook} is a Pro look.</span> You can see your page in it here. Opening it in a new tab, publishing and downloading need Pro.
+          </p>
+        ) : null}
         <button type="button" disabled={busy.publish} onClick={() => void publish(router)} className="site-btn site-btn-primary w-full">
           {busy.publish ? <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden /> : <Globe className="size-4" aria-hidden />}
           <span className="site-btn-label">{publishedPath ? "Publish changes" : "Publish"}</span>
@@ -127,7 +136,7 @@ export function SharePanel({ onStartOver }: { onStartOver: () => void }) {
       <PanelGroup title="Download" aside={loading ? <span className="sp-data">Checking plan</span> : free ? <span className="sp-data">Starter and Pro</span> : null}>
         <p className="mb-3 text-sm text-[var(--site-ink-2)]">The whole site as a ZIP, to host anywhere.</p>
         {free ? (
-          <button type="button" onClick={() => openUpgrade("zip_export", { plan: summary.plan, beforeLeave: persistNow })} className="site-btn site-btn-ghost site-btn-sm w-full">
+          <button type="button" onClick={() => lookIsLocked() || openUpgrade("zip_export", { plan: summary.plan, beforeLeave: persistNow })} className="site-btn site-btn-ghost site-btn-sm w-full">
             <Lock className="size-4" aria-hidden />
             <span className="site-btn-label">Unlock ZIP download</span>
           </button>

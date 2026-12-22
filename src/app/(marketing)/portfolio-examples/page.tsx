@@ -4,6 +4,7 @@ import { ArrowUpRight } from "lucide-react"
 
 import { FinalCta } from "@/components/marketing/FinalCta"
 import { LOOKS } from "@/components/marketing/looks"
+import { getTemplate } from "@/lib/design/templates"
 import { LookShot } from "@/components/marketing/LookShot"
 import { PageHead } from "@/components/marketing/PageHead"
 import { buildPageMetadata } from "@/config/seo"
@@ -106,7 +107,7 @@ export default async function PortfolioExamplesPage() {
               href={`${ROUTES.build}?look=${l.id}`}
               name={l.person}
               role={`${l.role}, in ${l.name}`}
-              tag="Sample"
+              tag={getTemplate(l.id)?.pro ? "Sample, Pro look" : "Sample"}
               picture={<LookShot id={l.id} alt={`Sample portfolio site for a ${l.role.toLowerCase()}`} sizes="(min-width: 640px) 46vw, 92vw" priority={i < 2} />}
             />
           ))}

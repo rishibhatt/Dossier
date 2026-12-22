@@ -35,6 +35,8 @@ export type DesignTemplate = {
   /** Section order the template prefers (hero first). */
   order: PortfolioSectionType[]
   group: ProfessionGroup
+  /** Anyone can wear it in the studio. Opening it in a tab, publishing and downloading need the Pro plan. */
+  pro: boolean
 }
 
 export type DesignBrief = {
@@ -127,6 +129,8 @@ export type TemplateSpec = {
   match: TemplateMatch
   /** How the page shows work (lib/portfolio/professions.ts). Every template belongs to one group. */
   group: ProfessionGroup
+  /** Pro plan only outside the studio. Never picked for someone automatically. */
+  pro?: true
   /** Profession ids this template was designed for. */
   professions?: string[]
 }
