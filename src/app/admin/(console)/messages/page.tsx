@@ -1,6 +1,7 @@
-import { PageHead, Segmented } from "@/components/admin/Charts"
+import { cardClass, Empty, linkClass, PageHead, Segmented } from "@/components/admin/Charts"
 import { requireAdmin } from "@/lib/admin/auth"
 import { listMessages } from "@/lib/admin/data"
+import { when } from "@/lib/admin/format"
 
 import { setMessageStatusAction } from "../../actions"
 
@@ -8,7 +9,6 @@ export const dynamic = "force-dynamic"
 
 const VIEWS = { new: "Open", handled: "Handled", all: "All" } as const
 type View = keyof typeof VIEWS
-const when = (iso: string) => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" })
 
 export default async function AdminMessages({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
   const { admin } = await requireAdmin()
@@ -26,23 +26,20 @@ export default async function AdminMessages({ searchParams }: { searchParams: Pr
         items={(Object.keys(VIEWS) as View[]).map((v) => ({
           href: v === "new" ? "/admin/messages" : `/admin/messages?view=${v}`,
           active: v === view,
-          label: (
-            <>
-              {VIEWS[v]} <span className="sp-no ml-1.5 opacity-70">{count(v)}</span>
-            </>
-          ),
+          label: VIEWS[v],
+          count: count(v),
         }))}
       />
 
       {list.length ? (
         <ul className="grid gap-3">
           {list.map((m) => (
-            <li key={m.id} className="rounded-lg border border-[var(--site-rule-strong)] bg-[var(--site-sheet)] p-4 sm:p-5">
+            <li key={m.id} className={`${cardClass} p-4 sm:p-5`}>
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <p className="min-w-0 font-semibold">
                   {m.name} <span className="font-normal text-[var(--site-ink-2)]">{m.email}</span>
                 </p>
-                <p className="text-xs text-[var(--site-ink-2)]">
+                <p className="text-sm text-[var(--site-ink-2)]">
                   {when(m.created_at)}
                   {m.status === "handled" ? " · handled" : ""}
                 </p>
@@ -60,7 +57,7 @@ export default async function AdminMessages({ searchParams }: { searchParams: Pr
                   </button>
                 </form>
                 {m.user_id ? (
-                  <a href={`/admin/users/${m.user_id}`} className="ml-1 text-sm underline underline-offset-4">
+                  <a href={`/admin/users/${m.user_id}`} className={`ml-1 text-sm ${linkClass}`}>
                     Open user
                   </a>
                 ) : null}
@@ -69,9 +66,7 @@ export default async function AdminMessages({ searchParams }: { searchParams: Pr
           ))}
         </ul>
       ) : (
-        <p className="rounded-lg border border-dashed border-[var(--site-rule-strong)] px-4 py-10 text-center text-sm text-[var(--site-ink-2)]">
-          {view === "new" ? "Inbox zero. Nothing waiting for a reply." : "No messages here."}
-        </p>
+        <Empty>{view === "new" ? "Nothing waiting for a reply." : "No messages here."}</Empty>
       )}
     </div>
   )

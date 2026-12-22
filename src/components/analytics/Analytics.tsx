@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation"
 import { useEffect } from "react"
 
-import { AUTH_EVENT_COOKIE, HUMAN_EVENTS, isTestVisit, looksAutomated, setNoTrack, track } from "@/lib/analytics"
+import { AUTH_EVENT_COOKIE, HUMAN_EVENTS, identify, isTestVisit, looksAutomated, setNoTrack, track } from "@/lib/analytics"
 
 /**
  * Loads Google Analytics 4, Microsoft Clarity and PostHog.
@@ -67,6 +67,14 @@ export function Analytics() {
       }
       w.clarity = w.clarity || q
     }
+    // PostHog arrives by dynamic import, so calls made before that wait here and are replayed after init.
+    const early: ((ph: NonNullable<Window["posthog"]>) => void)[] = []
+    if (posthog) {
+      window.posthog = {
+        capture: (event, props) => void early.push((ph) => ph.capture(event, props)),
+        identify: (id) => void early.push((ph) => ph.identify(id)),
+      }
+    }
 
     const load = () => {
       for (const e of HUMAN_EVENTS) window.removeEventListener(e, load)
@@ -80,6 +88,7 @@ export function Analytics() {
             person_profiles: "identified_only",
           })
           ;(window as unknown as { posthog?: typeof ph }).posthog = ph
+          for (const call of early) call(ph)
         })
       }
     }
@@ -94,7 +103,7 @@ export function Analytics() {
 /**
  * Sends the `sign_up`, `login` or `email_confirmed` event the server left in a cookie, then clears it. Checked on
  * every route change, because a sign in from a server action arrives by client-side navigation. Mounted after
- * `Analytics`, so the GA and Clarity queues exist and keep the event until their scripts load.
+ * `Analytics`, so the queues exist and keep the event until their scripts load.
  */
 export function AuthEventTracker() {
   const pathname = usePathname()
@@ -103,10 +112,21 @@ export function AuthEventTracker() {
     const match = document.cookie.match(new RegExp(`(?:^|; )${AUTH_EVENT_COOKIE}=([^;]+)`))
     if (!match) return
     document.cookie = `${AUTH_EVENT_COOKIE}=; path=/; max-age=0`
-    const [event, method] = decodeURIComponent(match[1]).split(".")
+    const [event, method, userId] = decodeURIComponent(match[1]).split(".")
+    if (userId) identify(userId)
     if (event === "sign_up" || event === "login" || event === "email_confirmed") track(event, { method })
   }, [pathname])
 
+  return null
+}
+
+/** Mounted in the signed-in app: people who stay signed in for weeks never pass the login event above. */
+export function IdentifyUser({ id }: { id: string }) {
+  // A task later, because a child's effect runs before the root `Analytics` effect has made the queues.
+  useEffect(() => {
+    const t = setTimeout(() => identify(id))
+    return () => clearTimeout(t)
+  }, [id])
   return null
 }
 

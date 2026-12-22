@@ -18,7 +18,7 @@ export async function GET(request: Request) {
   try {
     const result = await runLifecycleEmails()
     // After lifecycle mail, so a user picked today is skipped by the 3-day rule.
-    const news = await runNewsEmails().catch((e) => ({ error: String(e) }))
+    const news = await runNewsEmails({ onlyIfStarted: true }).catch((e) => ({ error: String(e) }))
     console.log("[cron] lifecycle emails:", result, "news:", news)
     return Response.json({ ...result, news })
   } catch (e) {

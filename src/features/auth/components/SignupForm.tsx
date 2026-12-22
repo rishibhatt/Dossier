@@ -7,7 +7,7 @@ import { AuthField, AuthSubmit, FormBanner, useAuthToast } from "@/features/auth
 import { signUpWithCredentialsAction } from "@/features/auth/actions/auth.actions"
 import { authFormInitialState } from "@/features/auth/auth-form-state"
 import { messages } from "@/config/messages"
-import { track } from "@/lib/analytics"
+import { identify, track } from "@/lib/analytics"
 import { ROUTES } from "@/lib/constants/routes"
 
 export function SignupForm({ next }: { next?: string }) {
@@ -16,8 +16,10 @@ export function SignupForm({ next }: { next?: string }) {
 
   // With email confirmation on, the account exists but no page change follows, so the event is sent here.
   useEffect(() => {
-    if (state.success) track("sign_up", { method: "email" })
-  }, [state.success, state.nonce])
+    if (!state.success) return
+    if (state.userId) identify(state.userId)
+    track("sign_up", { method: "email" })
+  }, [state.success, state.userId, state.nonce])
 
   return (
     <form action={action} className="flex flex-col gap-5" noValidate>

@@ -1,6 +1,6 @@
 "use client"
 
-import { Images, Inbox, LayoutDashboard, ScrollText, Users } from "lucide-react"
+import { Images, Inbox, LayoutDashboard, ScrollText, Send, Users } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 
@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils"
 const LINKS = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
   { href: "/admin/users", label: "Users", icon: Users },
+  { href: "/admin/emails", label: "Emails", icon: Send },
   { href: "/admin/gallery", label: "Gallery", icon: Images, badge: "gallery" },
   { href: "/admin/messages", label: "Messages", icon: Inbox, badge: "messages" },
   { href: "/admin/audit", label: "Audit log", icon: ScrollText },
@@ -28,10 +29,10 @@ export function AdminNav({ inbox }: { inbox: { messages: number; gallery: number
             href={l.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "inline-flex min-h-11 shrink-0 items-center gap-2.5 whitespace-nowrap border-b-2 px-3 text-sm font-medium transition-colors lg:min-h-10 lg:rounded-xl lg:border-b-0 lg:px-2.5",
+              "inline-flex min-h-11 shrink-0 items-center gap-2.5 whitespace-nowrap border-b-2 px-3 text-sm font-medium transition-colors lg:min-h-10 lg:rounded-lg lg:border-b-0",
               active
-                ? "border-[var(--site-ink)] text-[var(--site-ink)] lg:bg-[var(--site-ink)] lg:text-[var(--site-paper)]"
-                : "border-transparent text-[var(--site-ink-2)] hover:text-[var(--site-ink)] lg:hover:bg-[var(--site-paper-deep)]"
+                ? "border-[var(--site-ink)] text-[var(--site-ink)] lg:bg-[var(--site-sheet)] lg:shadow-[0_1px_2px_rgba(11,11,12,0.12)]"
+                : "border-transparent text-[var(--site-ink-2)] hover:text-[var(--site-ink)]"
             )}
           >
             <Icon aria-hidden className="hidden size-4 lg:block" />
@@ -39,10 +40,7 @@ export function AdminNav({ inbox }: { inbox: { messages: number; gallery: number
             {count ? (
               <span
                 aria-label={`${count} waiting`}
-                className={cn(
-                  "sp-no min-w-5 rounded-lg px-1.5 text-center text-[0.6875rem] leading-5",
-                  active ? "bg-[var(--site-paper)] text-[var(--site-ink)]" : "bg-[var(--site-accent)] text-white"
-                )}
+                className="sp-no min-w-5 rounded-md bg-[var(--site-ink)] px-1.5 text-center text-xs leading-5 text-[var(--site-paper)]"
               >
                 {count}
               </span>

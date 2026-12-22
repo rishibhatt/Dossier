@@ -17,6 +17,9 @@ const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-s
 export const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
 const url = (path: string) => `${siteConfig.url}${path}`
 
+/** Sign-off on the founder note. */
+const FOUNDER_SIGNATURE = "Rishab, founder of Dossier"
+
 type Cta = { label: string; href: string }
 
 function layout({ preheader, heading, paragraphs, cta, note }: { preheader: string; heading: string; paragraphs: string[]; cta?: Cta; note?: string }): string {
@@ -150,6 +153,50 @@ export function purchaseEmail({ product, expiresAt }: { product: string; expires
 /** Footer for product emails: why they got it and a one-click way out. */
 const optOut = (unsubscribe: string) => `You get these because you have a Dossier account. <a href="${esc(unsubscribe)}" style="color:${ACCENT};">Stop these emails</a> (account emails like receipts still come).`
 
+export type FounderNoteInput = { name?: string | null; joinedAt: string; has: "site" | "resume" | "nothing"; unsubscribe: string }
+
+/**
+ * The new-templates announcement, written as a letter from the founder. It looks like a person's email on purpose:
+ * one picture, one link, no banner. That also helps it reach the inbox instead of Promotions or spam.
+ */
+export function founderNoteEmail({ name, joinedAt, has, unsubscribe }: FounderNoteInput, now = new Date()): Mail {
+  const joined = new Date(joinedAt)
+  const recent = now.getTime() - joined.getTime() < 30 * 86_400_000
+  const month = joined.toLocaleDateString("en-GB", { month: "long", timeZone: "UTC" })
+  const hello = recent
+    ? "I'm Rishab, the founder of Dossier. You joined recently, so you are one of our first members. Thank you for trying it this early."
+    : `I'm Rishab, the founder of Dossier. You joined in ${month}, which makes you one of our first members. Thank you for that.`
+  const [ask, label, path] = {
+    site: ["Your site is already live. Open it from your dashboard and try one of the new templates on it. Your words stay the same, only the design changes.", "Try a new template", "/dashboard"],
+    resume: ["You already made a resume with us. The same details can be a portfolio website with its own link, and one site is free.", "Create your portfolio", "/build"],
+    nothing: ["You have not made your portfolio yet. Upload the resume you already have, pick a template, and you get a website with its own link. One site is free.", "Create your portfolio", "/build"],
+  }[has]
+  const href = `${url(path)}?utm_source=email&utm_medium=founder-note&utm_campaign=2026-12-new-templates`
+  const outro = "If anything was confusing or did not work, reply to this email and tell me. Replies come to us, not to a robot."
+  const subject = name ? `${name}, we added new portfolio templates` : "We added new portfolio templates"
+  const p = (s: string) => `<p style="margin:0 0 18px;">${s}</p>`
+  const hi = name ? `Hi ${name},` : "Hi,"
+  const news = "I'm writing because we just added new portfolio templates. Here are four of them:"
+
+  return {
+    subject,
+    html: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${esc(subject)}</title></head>
+<body style="margin:0;padding:0;background:#ffffff;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">A short note from the founder, and four templates to look at.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:28px 20px;">
+<table role="presentation" width="520" cellpadding="0" cellspacing="0" style="width:100%;max-width:520px;"><tr><td style="font-family:${FONT};font-size:16px;line-height:1.6;color:#0b0b0c;">
+${p(esc(hi))}${p(esc(hello))}${p(esc(news))}
+<a href="${esc(href)}"><img src="${url("/brand/email-new-looks.jpg")}" width="520" height="328" alt="Four new Dossier portfolio templates: Lava Lounge, Last Call, Red Thread and Side B" style="display:block;width:100%;height:auto;border:0;margin:0 0 20px;"></a>
+${p(esc(ask))}
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 24px;"><tr><td style="background:#0b0b0c;border-radius:999px;"><a href="${esc(href)}" style="display:inline-block;padding:13px 24px;font-size:16px;font-weight:600;color:#ffffff;text-decoration:none;">${label}</a></td></tr></table>
+${p(esc(outro))}
+<p style="margin:0 0 32px;">Thanks,<br>${FOUNDER_SIGNATURE}</p>
+<p style="margin:0;padding-top:16px;border-top:1px solid #e3e3e6;font-size:13px;line-height:1.5;color:#5c5c62;">You get this because you have a Dossier account. <a href="${esc(unsubscribe)}" style="color:#5c5c62;">Stop these emails</a></p>
+</td></tr></table></td></tr></table></body></html>`,
+    text: [hi, "", hello, "", "I'm writing because we just added new portfolio templates.", "", ask, "", `${label}: ${href}`, "", outro, "", "Thanks,", FOUNDER_SIGNATURE, "", `You get this because you have a Dossier account. Stop these emails: ${unsubscribe}`].join("\n"),
+  }
+}
+
 export type LifecycleInput = { kind: string; name?: string | null; views?: number | null; expiresAt?: string | null; unsubscribe: string; referralUrl?: string }
 
 /** The email for one lifecycle kind (see lifecycle_candidates in the migration). Null for an unknown kind. */
@@ -176,8 +223,6 @@ export function lifecycleEmail({ kind, name, views, expiresAt, unsubscribe, refe
       return build("People are opening your site. Make it fully yours", "Remove the Dossier badge with a one-time Starter payment.", "Your site is getting visits", [hi, "Your Dossier site had visits this week. On the free plan it carries a small Dossier badge.", "Starter is a one-time payment, not a subscription: it removes the badge, gives you unlimited shuffles to try new looks, and lets you download your site as a ZIP. If you need more than one site, Pro covers up to five."], { label: "See Starter", href: url("/pricing") }, optOut(unsubscribe))
     case "life:winback":
       return build("Your Dossier site is still here", "Update it in a minute when you need it.", "Still here when you need it", [hi, "It has been a while. Your account and anything you published are still here.", "When the next application comes, update a line or shuffle to a fresh look in a minute. The free ATS scanner also checks your resume against a job post."], { label: "Open Dossier", href: url("/dashboard") }, optOut(unsubscribe))
-    case "news":
-      return build("Dossier has a new look, and new templates for your site", "Fresh portfolio looks, plus free link-in-bio pages.", "New looks are here", [hi, "Dossier has a new logo and a fresh set of templates. Open your site and switch to one of the new looks in a click, or start a new portfolio from any of them. Your content stays as it is.", "Also new: <strong>Dossier Links</strong>, a free link-in-bio page for Instagram, LinkedIn or anywhere you share one link."], { label: "See the new looks", href: url("/looks") }, `Prefer a link page? <a href="${url("/links")}" style="color:${ACCENT};">Try Dossier Links</a>.<br><br>${optOut(unsubscribe)}`)
     case "renew":
       return build(`Your Dossier Pro ends on ${day}`, "Add more time if you still need it.", "Pro ends soon", [hi, `Your Pro pass ends on <strong>${day}</strong>. Nothing renews by itself, so nothing will be charged.`, "If you still need Pro, add a month or a year and it stacks on the days you have left. If not, do nothing: your site stays online on Free (or Starter, if you own it)."], { label: "Add more time", href: url("/dashboard/billing") })
     case "expired":

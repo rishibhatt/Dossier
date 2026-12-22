@@ -7,8 +7,8 @@ import { z } from "zod"
 
 import { requireAdminAction } from "@/lib/admin/auth"
 import { sendEmail } from "@/lib/email/brevo"
-import { notifyPlanChanged, unsubscribeUrl } from "@/lib/email/events"
-import { lifecycleEmail, purchaseEmail, welcomeEmail } from "@/lib/email/templates"
+import { FOUNDER_SENDER, notifyPlanChanged, runNewsEmails, unsubscribeUrl } from "@/lib/email/events"
+import { founderNoteEmail, lifecycleEmail, purchaseEmail, welcomeEmail } from "@/lib/email/templates"
 import { createServerSupabaseClient } from "@/lib/supabase/server"
 import type { Json } from "@/types/database"
 
@@ -108,9 +108,9 @@ export async function setMessageStatusAction(formData: FormData): Promise<void> 
 }
 
 /** Sends one copy of every app email to the signed-in admin, so each template can be checked in a real inbox. */
-export async function sendTestEmailsAction(): Promise<void> {
+export async function sendTestEmailsAction(): Promise<ActionState> {
   const { user, admin } = await requireAdminAction()
-  if (!user.email) return
+  if (!user.email) return fail("Your admin account has no email address.")
   const { data: me } = await admin.from("users").select("email_token").eq("id", user.id).maybeSingle()
   const unsubscribe = unsubscribeUrl(user.id, me?.email_token ?? "00000000-0000-0000-0000-000000000000")
   const week = new Date(Date.now() + 4 * 86_400_000).toISOString()
@@ -121,8 +121,37 @@ export async function sendTestEmailsAction(): Promise<void> {
       lifecycleEmail({ kind, name: "Test", views: 12, expiresAt: week, unsubscribe })
     ),
   ]
-  for (const m of mails) if (m) await sendEmail({ to: user.email, ...m, subject: `[TEST] ${m.subject}`, tags: ["test"], unsubscribe })
-  await audit(admin, user.id, "send_test_emails", null, { count: mails.length })
+  const to = user.email
+  const results = await Promise.all(mails.map((m) => (m ? sendEmail({ to, ...m, subject: `[TEST] ${m.subject}`, tags: ["test"], unsubscribe }) : null)))
+  const ok = results.filter((r) => r?.ok).length
+  await audit(admin, user.id, "send_test_emails", null, { count: ok })
+  return ok === mails.length ? done(`${ok} test emails sent to ${to}.`) : fail(`${ok} of ${mails.length} sent. Check the Brevo key and sender.`)
+}
+
+/** Sends the founder note to the admin only, exactly as members get it (same subject, sender and headers). */
+export async function sendNewsTestAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const { user, admin } = await requireAdminAction()
+  if (!user.email) return fail("Your admin account has no email address.")
+  const has = z.enum(["site", "resume", "nothing"]).catch("nothing").parse(formData.get("has"))
+  const { data: me } = await admin.from("users").select("email_token, full_name").eq("id", user.id).maybeSingle()
+  const unsubscribe = unsubscribeUrl(user.id, me?.email_token ?? "00000000-0000-0000-0000-000000000000")
+  const mail = founderNoteEmail({ name: me?.full_name?.trim().split(" ")[0], joinedAt: new Date().toISOString(), has, unsubscribe })
+  const res = await sendEmail({ to: user.email, ...mail, tags: ["test"], unsubscribe, ...FOUNDER_SENDER })
+  return res.ok ? done(`Sent to ${user.email}. Check that it lands in the inbox, not spam.`) : fail(`Not sent: ${res.error.replace(/_/g, " ")}.`)
+}
+
+/** Sends the announcement to the next 20 members. The daily job then carries on with the rest. */
+export async function sendNewsAction(): Promise<ActionState> {
+  const { user, admin } = await requireAdminAction()
+  try {
+    const { sent, left } = await runNewsEmails()
+    await audit(admin, user.id, "send_news", null, { sent, left })
+    revalidatePath("/admin/emails")
+    if (!sent) return fail("Nothing was sent. Check the Brevo key, or everyone already has it.")
+    return done(`Sent to ${sent}. ${left ? `${left} left: the daily job sends 20 a day.` : "Everyone has it now."}`)
+  } catch {
+    return fail("The member list could not be read, so nothing was sent. Try again.")
+  }
 }
 
 /** Marks an account as test data (hidden from the console's numbers) or back as real. */

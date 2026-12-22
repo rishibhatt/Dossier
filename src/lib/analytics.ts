@@ -4,7 +4,7 @@ declare global {
   interface Window {
     gtag?: (...args: unknown[]) => void
     clarity?: (...args: unknown[]) => void
-    posthog?: { capture: (event: string, props?: Props) => void; opt_out_capturing?: () => void }
+    posthog?: { capture: (event: string, props?: Props) => void; identify: (id: string) => void; opt_out_capturing?: () => void }
   }
 }
 
@@ -21,6 +21,17 @@ export function track(event: string, props: Props = {}) {
     window.gtag?.("event", event, props)
     window.clarity?.("event", event)
     window.posthog?.capture(event, props)
+  } catch {
+    // Analytics must never break the page.
+  }
+}
+
+/** Ties this browser's sessions and recordings to an account. The account id only, never the email address. */
+export function identify(userId: string) {
+  if (typeof window === "undefined") return
+  try {
+    window.clarity?.("identify", userId)
+    window.posthog?.identify(userId)
   } catch {
     // Analytics must never break the page.
   }

@@ -6,7 +6,7 @@ import { useRef } from "react"
 
 type Values = { q: string; plan: string; who: string; joined: string; sort: string }
 
-const field = "min-h-10 rounded-xl border border-[var(--site-rule-strong)] bg-[var(--site-sheet)] px-3 text-sm text-[var(--site-ink)] focus-visible:border-[var(--site-ink)]"
+const field = "h-10 rounded-lg border border-[var(--site-rule-strong)] bg-[var(--site-sheet)] px-3 text-sm text-[var(--site-ink)] focus-visible:border-[var(--site-ink)]"
 
 /** Filters apply as soon as a choice changes (search after a short pause), and live in the URL. */
 export function UserFilters({ values, filtered }: { values: Values; filtered: boolean }) {
@@ -18,14 +18,14 @@ export function UserFilters({ values, filtered }: { values: Values; filtered: bo
     <Form ref={form} action="/admin/users" scroll={false} role="search" aria-label="Filter users" className="flex flex-wrap items-center gap-2" onChange={(e) => {
       if ((e.target as HTMLElement).tagName === "SELECT") submit()
     }}>
-      <label className="relative min-w-[14rem] flex-1">
-        <span className="sr-only">Email or username</span>
+      <label className="relative min-w-full flex-1 sm:min-w-[14rem]">
+        <span className="sr-only">Name, email or username</span>
         <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[var(--site-ink-3)]" />
         <input
           name="q"
           type="search"
           defaultValue={values.q}
-          placeholder="Search email or username"
+          placeholder="Search name, email or username"
           autoComplete="off"
           className={`${field} w-full pl-9`}
           onInput={() => {

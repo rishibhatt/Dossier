@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation"
 
+import { IdentifyUser } from "@/components/analytics/Analytics"
 import { DashboardShellTemplate } from "@/components/templates/DashboardShellTemplate"
 import { devUser } from "@/config/devUser"
 import { UpgradeSheet } from "@/features/billing/UpgradeSheet"
@@ -23,6 +24,7 @@ export default async function DashboardRootLayout({
   return (
     <DashboardShellTemplate userEmail={email} plan={ctx.plan}>
       {children}
+      {ctx.userId ? <IdentifyUser id={ctx.userId} /> : null}
       <UpgradeSheet />
     </DashboardShellTemplate>
   )

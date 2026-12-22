@@ -24,7 +24,12 @@ export type SignupSource = {
   landing: string
   /** ISO time of that first visit. */
   at: string
+  /** Device the account was made on, added at signup. */
+  device?: string
 }
+
+/** `landing` value for an account made without the first-touch cookie (blocked or cleared). */
+export const NO_LANDING = "unknown"
 
 const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"] as const
 const CLICK_IDS: Record<string, { source: string; medium: string }> = {
@@ -40,6 +45,9 @@ function clean(v: string | null | undefined, max = 100): string | undefined {
   const s = v?.replace(/[^\p{L}\p{N} ._~:/@+-]/gu, "").trim().slice(0, max)
   return s || undefined
 }
+
+/** Sign-in pages people pass through on the way back to Dossier. They never sent the visitor. */
+const AUTH_HOST = /^accounts\.google\.|\.supabase\.co$/
 
 const bareHost = (h: string) => h.toLowerCase().replace(/^(www|m|l|lm|admin)\./, "")
 
@@ -58,7 +66,7 @@ export function sourceFromRequest(url: URL, referer: string | null, now = new Da
   if (referer) {
     try {
       const host = bareHost(new URL(referer).hostname)
-      if (host && host !== bareHost(url.hostname)) src.referrer = clean(host, 100)
+      if (host && host !== bareHost(url.hostname) && !AUTH_HOST.test(host)) src.referrer = clean(host, 100)
     } catch {
       // Not a URL: ignore it.
     }
@@ -77,7 +85,7 @@ export function toSignupSource(v: unknown): SignupSource | null {
   const o = v as Record<string, unknown>
   if (typeof o.landing !== "string" || typeof o.at !== "string") return null
   const out: SignupSource = { landing: clean(o.landing, 200) ?? "/", at: clean(o.at, 40) ?? "" }
-  for (const k of [...UTM_KEYS, "ref", "referrer", "click"] as const) {
+  for (const k of [...UTM_KEYS, "ref", "referrer", "click", "device"] as const) {
     const val = typeof o[k] === "string" ? clean(o[k] as string) : undefined
     if (val) out[k] = val
   }
@@ -93,6 +101,7 @@ export function parseSignupSource(raw: string | null | undefined): SignupSource 
   }
 }
 
+const WEBMAIL = /^(mail\.|outlook\.)/
 const SEARCH = /(^|\.)(google|bing|duckduckgo|yahoo|yandex|ecosia|baidu|naver|brave)\./
 const AI = /(^|\.)(chatgpt\.com|openai\.com|perplexity\.ai|claude\.ai|gemini\.google\.com|copilot\.microsoft\.com|you\.com|phind\.com)$/
 const SOCIAL: [RegExp, string][] = [
@@ -111,13 +120,15 @@ const SOCIAL: [RegExp, string][] = [
 
 /** One readable "source / medium" line for the admin console, e.g. "google / organic" or "invite". */
 export function sourceLabel(s: SignupSource | null | undefined): string {
-  if (!s) return "unknown"
+  if (!s || s.landing === NO_LANDING) return "not recorded"
   if (s.utm_source) return s.utm_medium ? `${s.utm_source} / ${s.utm_medium}` : s.utm_source
   if (s.click && CLICK_IDS[s.click]) return `${CLICK_IDS[s.click].source} / ${CLICK_IDS[s.click].medium}`
   if (s.landing.startsWith("/r/")) return "invite"
   if (s.ref) return "portfolio / badge"
   const r = s.referrer
   if (r) {
+    // Webmail first: mail.google.com would otherwise read as Google search.
+    if (WEBMAIL.test(r)) return "email"
     // AI first: gemini.google.com would otherwise read as Google search.
     if (AI.test(r)) return `${r} / ai`
     const engine = r.match(SEARCH)?.[2]

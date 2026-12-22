@@ -7,6 +7,8 @@ export type AuthFormState = {
   fieldErrors?: Record<string, string>
   /** Echoed back so a failed submit does not wipe what the person typed. */
   email?: string
+  /** New account id after a sign up that waits for email confirmation, so analytics can name the session. */
+  userId?: string
   /** Changes on every result so the toast fires again for a repeated identical message. */
   nonce?: number
 }

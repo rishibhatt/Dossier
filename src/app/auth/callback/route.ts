@@ -3,7 +3,6 @@ import { createServerClient } from "@supabase/ssr"
 import { cookies } from "next/headers"
 
 import { AUTH_EVENT_COOKIE } from "@/lib/analytics"
-import { clientIpFromHeaders } from "@/lib/api/guard"
 import { publicOrigin } from "@/lib/auth/publicOrigin"
 import { safeNextPath } from "@/lib/auth/safeNext"
 import { notifyAfterAuth } from "@/lib/email/events"
@@ -47,7 +46,7 @@ export async function GET(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser()
   if (user) {
-    await captureReferralAfterAuth({ user, cookies: cookieStore, ip: clientIpFromHeaders(request.headers) })
+    await captureReferralAfterAuth({ user, cookies: cookieStore, headers: request.headers })
     after(() => notifyAfterAuth(user))
   }
 
@@ -57,7 +56,7 @@ export async function GET(request: NextRequest) {
     const provider = user.app_metadata?.provider ?? "email"
     const isNew = Date.now() - new Date(user.created_at).getTime() < 10 * 60 * 1000
     const event = provider === "email" ? "email_confirmed" : isNew ? "sign_up" : "login"
-    response.cookies.set(AUTH_EVENT_COOKIE, `${event}.${provider}`, {
+    response.cookies.set(AUTH_EVENT_COOKIE, `${event}.${provider}.${user.id}`, {
       path: "/",
       maxAge: 120,
       sameSite: "lax",

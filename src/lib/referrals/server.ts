@@ -5,8 +5,9 @@ import { randomInt } from "node:crypto"
 import type { SupabaseClient, User } from "@supabase/supabase-js"
 
 import { siteConfig } from "@/config/site"
-import { hashIp } from "@/lib/api/guard"
-import { parseSignupSource, SOURCE_COOKIE, type SignupSource } from "@/lib/attribution"
+import { clientIpFromHeaders, hashIp } from "@/lib/api/guard"
+import { recordSignup } from "@/lib/analytics/signup"
+import type { SignupSource } from "@/lib/attribution"
 import {
   REFERRAL_CODE_PATTERN,
   REFERRAL_COOKIE,
@@ -135,16 +136,17 @@ type CookieJar = {
 export async function captureReferralAfterAuth({
   user,
   cookies,
-  ip,
+  headers,
 }: {
   user: User
   cookies: CookieJar
-  ip: string
+  headers: Headers
 }): Promise<void> {
   try {
     const admin = createAdminSupabaseClient()
     if (!admin) return
 
+    const ip = clientIpFromHeaders(headers)
     const ipHash = ip && ip !== "unknown" ? hashIp(ip) : null
     const createdAt = new Date(user.created_at).getTime()
     const freshAccount = Number.isFinite(createdAt) && Date.now() - createdAt < DAY_MS
@@ -153,11 +155,8 @@ export async function captureReferralAfterAuth({
       await admin.from("users").update({ signup_ip_hash: ipHash }).eq("id", user.id).is("signup_ip_hash", null)
     }
 
-    // Where the person first came from (first-touch `dx_src` cookie set by the proxy). Written once.
-    const source = freshAccount ? parseSignupSource(cookies.get(SOURCE_COOKIE)?.value) : null
-    if (source) {
-      await admin.from("users").update({ signup_source: source }).eq("id", user.id).is("signup_source", null)
-    }
+    // Google sign-ups are recorded here. Email sign-ups already were, when the form was sent.
+    const source = freshAccount ? await recordSignup(user.id, user.app_metadata?.provider ?? "email", cookies, headers) : null
 
     const raw = cookies.get(REFERRAL_COOKIE)?.value
     if (raw) cookies.delete(REFERRAL_COOKIE)

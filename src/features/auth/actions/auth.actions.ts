@@ -9,6 +9,7 @@ import { after } from "next/server"
 import { messages } from "@/config/messages"
 import { siteConfig } from "@/config/site"
 import { AUTH_EVENT_COOKIE } from "@/lib/analytics"
+import { recordSignup } from "@/lib/analytics/signup"
 import { allowRate, clientIpFromHeaders, hashIp } from "@/lib/api/guard"
 import { safeNextPath } from "@/lib/auth/safeNext"
 import { notifyAfterAuth, notifyPasswordChanged } from "@/lib/email/events"
@@ -62,7 +63,7 @@ function describeAuthError(error: SupabaseLikeError, fallback: string): string {
 async function captureReferral(user: User) {
   try {
     const [cookieStore, headerList] = await Promise.all([cookies(), headers()])
-    await captureReferralAfterAuth({ user, cookies: cookieStore, ip: clientIpFromHeaders(headerList) })
+    await captureReferralAfterAuth({ user, cookies: cookieStore, headers: headerList })
   } catch {
     /* Sign in must succeed even if attribution fails. */
   }
@@ -82,9 +83,9 @@ async function overLimit(kind: "signin" | "signup" | "reset", email: string): Pr
 }
 
 /** Leaves `sign_up` or `login` for AuthEventTracker to send on the next page. */
-async function markAuthEvent(event: "sign_up" | "login") {
+async function markAuthEvent(event: "sign_up" | "login", userId: string) {
   const cookieStore = await cookies()
-  cookieStore.set(AUTH_EVENT_COOKIE, `${event}.email`, {
+  cookieStore.set(AUTH_EVENT_COOKIE, `${event}.email.${userId}`, {
     path: "/",
     maxAge: 120,
     sameSite: "lax",
@@ -132,7 +133,7 @@ export async function signInWithCredentialsAction(
     after(() => notifyAfterAuth(user))
   }
 
-  await markAuthEvent("login")
+  if (user) await markAuthEvent("login", user.id)
   revalidatePath(ROUTES.dashboard, "layout")
   redirect(next)
 }
@@ -155,28 +156,34 @@ export async function signUpWithCredentialsAction(
   const supabase = await getClientOrNull()
   if (!supabase) return { error: e.notConfigured, email, nonce: Date.now() }
 
+  let newId: string | null = null
   try {
-    const { error } = await signUpWithPassword(supabase, { email: parsed.data.email, password: parsed.data.password, next })
+    const { data, error } = await signUpWithPassword(supabase, { email: parsed.data.email, password: parsed.data.password, next })
     if (error) {
       // The form shows a friendly message; the raw one goes to the server log so it can be diagnosed.
       console.error("[auth] signUp failed", (error as SupabaseLikeError)?.code, error.message)
       return { error: describeAuthError(error as SupabaseLikeError, e.generic), email, nonce: Date.now() }
     }
+    newId = data?.userId ?? null
   } catch {
     return { error: e.network, email, nonce: Date.now() }
   }
+
+  // Recorded now, not after the confirm link: people open that on another device, late, or never. For an address
+  // that already has an account Supabase returns a made-up id, which matches no row, so nothing is written.
+  if (newId) await recordSignup(newId, "email", await cookies(), await headers())
 
   // With email confirmation on, there is no session yet: tell the person to check their inbox.
   const {
     data: { user },
   } = await supabase.auth.getUser()
   if (!user) {
-    return { error: null, success: messages.auth.successSignedUp, email, nonce: Date.now() }
+    return { error: null, success: messages.auth.successSignedUp, userId: newId ?? undefined, email, nonce: Date.now() }
   }
 
   await captureReferral(user)
   after(() => notifyAfterAuth(user))
-  await markAuthEvent("sign_up")
+  await markAuthEvent("sign_up", user.id)
   revalidatePath(ROUTES.dashboard, "layout")
   redirect(next)
 }

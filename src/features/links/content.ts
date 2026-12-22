@@ -80,7 +80,7 @@ export const PROFESSIONS: Profession[] = [
   {
     slug: "developers",
     who: "developers",
-    title: "Link in bio for developers: GitHub, projects and posts on one page",
+    title: "Link in bio for developers: projects and GitHub on one page",
     description: "A free link-in-bio page for developers: your projects, GitHub, writing and how to reach you, on one short link that works in any bio.",
     intro: "Most developer bios point at GitHub and hope. Put the one project you want opened at the top, and let GitHub sit with the other profiles.",
     put: ["The project you are proudest of, live, as the featured link", "Your writing or talks", "Your resume or portfolio site", "GitHub, Stack Overflow and LinkedIn as icons"],
@@ -103,7 +103,7 @@ export const PROFESSIONS: Profession[] = [
   {
     slug: "job-seekers",
     who: "job seekers",
-    title: "Link in bio for job seekers: one link for your resume, portfolio and LinkedIn",
+    title: "Link in bio for job seekers: resume and portfolio, one link",
     description: "A free link page for job seekers: your resume, portfolio and LinkedIn behind one short link for your email signature, CV header and LinkedIn profile.",
     intro: "Recruiters open links from a CV or an email signature on a phone. One short page with your resume on top beats three long URLs.",
     put: ["Your resume as a PDF or a web page, featured", "Your portfolio site, if you have one", "One proof of work: a project, an article, a talk", "LinkedIn and email as icons"],
@@ -145,7 +145,7 @@ export const RIVALS: Rival[] = [
   {
     slug: "linktree",
     name: "Linktree",
-    title: "Dossier Links vs Linktree: a free Linktree alternative with better looks",
+    title: "Dossier Links vs Linktree: a free Linktree alternative",
     description: "Dossier Links and Linktree side by side: free plan limits, when the logo comes off, looks and motion, and how to move your links over in a few minutes.",
     intro: "Linktree is the default for a reason: it does a lot. If you want a page that looks made rather than filled in, and you would rather pay once than monthly to lose the logo, compare the two.",
     rows: [

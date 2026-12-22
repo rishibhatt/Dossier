@@ -12,7 +12,7 @@ export const metadata: Metadata = buildPageMetadata({
   path: "/privacy",
 })
 
-const UPDATED = "31 October 2026"
+const UPDATED = "22 December 2026"
 
 const BODY: Block[] = [
   { t: "p", text: `This page explains what Dossier collects and why. Last updated ${UPDATED}. Questions: ${siteConfig.supportEmail}.` },
@@ -22,7 +22,8 @@ const BODY: Block[] = [
     "Your resume and portfolio: the PDF you upload is read to build your site. The text and the site you create are stored so you can edit and publish them.",
     "Usage: which actions you run (for example a resume read or a publish) and a salted, one-way hash of your IP address. We use these for daily limits and to stop abuse. We do not store your raw IP address.",
     "Messages you send us through the contact form.",
-    "Analytics: page views and clicks through Google Analytics, Microsoft Clarity and PostHog, to learn which pages help. Nothing loads until you interact with the page.",
+    "Analytics: page views and clicks through Google Analytics, Microsoft Clarity and PostHog, to learn which pages help. Nothing loads until you interact with the page. Clarity and PostHog can replay a visit. When you have an account, they get its id (a random code, not your email or name) so we can see where people get stuck.",
+    "How you found us: the site or campaign that sent you, the first page you opened and whether you were on a phone, saved with your account when you sign up. PostHog gets this too, with your account id.",
     "Visits to published sites: a count per site per day, shown to the site owner. We do not record who visited.",
     "Payments: Razorpay handles card and UPI details. We only store what you bought, the amount and Razorpay's payment id.",
   ] },
@@ -40,7 +41,7 @@ const BODY: Block[] = [
     "Google, Microsoft and PostHog: analytics.",
   ] },
   { t: "h2", text: "Cookies" },
-  { t: "p", text: "We use a cookie to keep you signed in and a short-lived cookie to remember an invite link. Analytics tools set their own cookies." },
+  { t: "p", text: "We use a cookie to keep you signed in and a short-lived cookie to remember an invite link, and a 90-day cookie to remember how you first found us. Analytics tools set their own cookies." },
   { t: "h2", text: "Your choices" },
   { t: "p", text: `You can ask us to export or delete your account and data at any time by writing to ${siteConfig.supportEmail}. We act within 30 days. Tips and offer emails can be turned off in Settings or with the link at the bottom of each one; offers are off until you turn them on. Receipts and security emails come while you have an account.` },
   { t: "h2", text: "Changes" },

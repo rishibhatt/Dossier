@@ -1,7 +1,7 @@
 import { ExternalLink } from "lucide-react"
 import Link from "next/link"
 
-import { PageHead, Segmented } from "@/components/admin/Charts"
+import { cardClass, Empty, linkClass, PageHead, Segmented } from "@/components/admin/Charts"
 import { siteConfig } from "@/config/site"
 import { requireAdmin } from "@/lib/admin/auth"
 
@@ -72,11 +72,8 @@ export default async function AdminGallery({ searchParams }: { searchParams: Pro
         items={STATUSES.map((s) => ({
           href: s === "pending" ? "/admin/gallery" : `/admin/gallery?status=${s}`,
           active: s === status,
-          label: (
-            <>
-              {TAB[s]} <span className="sp-no ml-1.5 opacity-70">{count(s)}</span>
-            </>
-          ),
+          label: TAB[s],
+          count: count(s),
         }))}
       />
 
@@ -85,7 +82,7 @@ export default async function AdminGallery({ searchParams }: { searchParams: Pro
           {list.map((r) => {
             const { name, role } = identity(r.payload)
             return (
-              <li key={r.id} className="flex flex-col overflow-hidden rounded-lg border border-[var(--site-rule-strong)] bg-[var(--site-sheet)]">
+              <li key={r.id} className={`${cardClass} flex flex-col overflow-hidden`}>
                 <a href={site(`/p/${r.slug}`)} target="_blank" rel="noopener noreferrer" aria-label={`Open ${name}'s site`} className="block border-b border-[var(--site-rule)]">
                   {/* eslint-disable-next-line @next/next/no-img-element -- generated share card */}
                   <img src={site(`/og/site/${encodeURIComponent(r.slug)}`)} alt="" width={1200} height={630} loading="lazy" className="block aspect-[1200/630] w-full bg-[var(--site-paper-deep)] object-cover" />
@@ -94,9 +91,9 @@ export default async function AdminGallery({ searchParams }: { searchParams: Pro
                   <div className="min-w-0">
                     <p className="truncate font-semibold">{name}</p>
                     {role ? <p className="truncate text-sm text-[var(--site-ink-2)]">{role}</p> : null}
-                    <p className="mt-2 truncate text-xs text-[var(--site-ink-2)]">
+                    <p className="mt-1 truncate text-sm text-[var(--site-ink-2)]">
                       {r.user_id ? (
-                        <Link href={`/admin/users/${r.user_id}`} className="underline underline-offset-4">
+                        <Link href={`/admin/users/${r.user_id}`} className={linkClass}>
                           {emailOf.get(r.user_id) ?? "owner"}
                         </Link>
                       ) : (
@@ -128,7 +125,7 @@ export default async function AdminGallery({ searchParams }: { searchParams: Pro
           })}
         </ul>
       ) : (
-        <p className="rounded-lg border border-dashed border-[var(--site-rule-strong)] px-4 py-10 text-center text-sm text-[var(--site-ink-2)]">{EMPTY[status]}</p>
+        <Empty>{EMPTY[status]}</Empty>
       )}
     </div>
   )

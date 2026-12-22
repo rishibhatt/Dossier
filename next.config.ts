@@ -21,7 +21,7 @@ const CSP = [
   // Showreel sections embed YouTube (no-cookie domain) and Vimeo players on published portfolios.
   "frame-src 'self' https://googleads.g.doubleclick.net https://api.razorpay.com https://checkout.razorpay.com https://www.youtube-nocookie.com https://player.vimeo.com",
   // The resume typesetter runs in a same-origin module worker.
-  "worker-src 'self'",
+  "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
