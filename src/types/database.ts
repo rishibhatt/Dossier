@@ -19,9 +19,9 @@ export type Database = {
   public: {
     Tables: {
       link_page_stats: {
-        Row: { user_id: string; day: string; link_id: string; hits: number }
-        Insert: { user_id: string; day?: string; link_id?: string; hits?: number }
-        Update: { user_id?: string; day?: string; link_id?: string; hits?: number }
+        Row: { user_id: string; page: string; day: string; link_id: string; hits: number }
+        Insert: { user_id: string; page?: string; day?: string; link_id?: string; hits?: number }
+        Update: { user_id?: string; page?: string; day?: string; link_id?: string; hits?: number }
         Relationships: []
       }
       portfolio_views: {
@@ -282,8 +282,8 @@ export type Database = {
         Relationships: []
       }
       link_pages: {
-        Row: { user_id: string; page: Json; published: boolean; created_at: string; updated_at: string }
-        Insert: { user_id: string; page: Json; published?: boolean; created_at?: string; updated_at?: string }
+        Row: { user_id: string; slug: string; page: Json; published: boolean; created_at: string; updated_at: string }
+        Insert: { user_id: string; slug?: string; page: Json; published?: boolean; created_at?: string; updated_at?: string }
         Update: { page?: Json; published?: boolean }
         Relationships: []
       }
@@ -567,7 +567,7 @@ export type Database = {
         Returns: undefined
       }
       bump_link_page: {
-        Args: { p_user: string; p_link: string }
+        Args: { p_user: string; p_link: string; p_page?: string }
         Returns: undefined
       }
       admin_overview: {

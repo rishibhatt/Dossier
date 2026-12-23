@@ -1,36 +1,8 @@
 "use client"
 
-const all = <E extends Element>(root: ParentNode, s: string) => Array.from(root.querySelectorAll<E>(s))
+import { navigation } from "./navigation"
 
-/** Marks the nav link of the section on screen, and keeps it in view when the nav itself scrolls sideways. */
-function spy(root: HTMLElement) {
-  const links = all<HTMLAnchorElement>(root, "[data-th-spy]")
-  if (!links.length) return () => {}
-  const bar = links[0]!.closest("nav")
-  const centre = () => {
-    const a = bar?.querySelector<HTMLElement>("[aria-current]")
-    if (a && bar!.scrollWidth > bar!.clientWidth) bar!.scrollTo({ left: a.offsetLeft - bar!.clientWidth / 2 + a.clientWidth / 2 })
-  }
-  // a link can widen after it becomes current, so centre again once it is open
-  bar?.addEventListener("transitionend", centre)
-  const set = (id: string) => {
-    links.forEach((a) => (a.hash.slice(1) === id ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")))
-    centre()
-  }
-  set("pf-top")
-  const io = new IntersectionObserver(
-    (entries) =>
-      entries.forEach((e) => {
-        if (e.isIntersecting) set(e.target.classList.contains("pf-sec--hero") ? "pf-top" : e.target.id)
-      }),
-    { rootMargin: "-45% 0px -50% 0px" }
-  )
-  all(root, ".pf-sec").forEach((s) => io.observe(s))
-  return () => {
-    bar?.removeEventListener("transitionend", centre)
-    io.disconnect()
-  }
-}
+const all = <E extends Element>(root: ParentNode, s: string) => Array.from(root.querySelectorAll<E>(s))
 
 /** Arrows for a carousel that is wider than its frame. */
 function rails(root: HTMLElement) {
@@ -269,12 +241,10 @@ function boxHeight(root: HTMLElement, box: HTMLElement) {
 /** Behaviour that is not motion, so it also runs with reduced motion. Returns its cleanup. */
 export function enhance(root: HTMLElement) {
   const box = root.closest<HTMLElement>("[data-canvas-scroll]")
-  const stops = [spy(root), rails(root), opening(root, Boolean(box)), clock(root)]
+  const stops = [navigation(root), rails(root), opening(root, Boolean(box)), clock(root)]
   if (box) stops.push(boxHeight(root, box))
-  const drawers = all<HTMLDetailsElement>(root, "[data-th-drawer]")
   const click = (e: MouseEvent) => {
     const t = e.target as Element
-    if (t.closest("[data-th-drawer] nav a")) drawers.forEach((d) => (d.open = false))
     const view = t.closest<HTMLAnchorElement>("[data-pf-view]")
     if (!view || e.metaKey || e.ctrlKey || e.shiftKey) return
     e.preventDefault()
@@ -286,12 +256,6 @@ export function enhance(root: HTMLElement) {
     const cover = a?.closest(".pf-item, .pf-feature")?.querySelector<HTMLImageElement>(".pf-media img")
     if (a && cover && cover.src !== a.href) cover.src = a.href
   }
-  const key = (e: KeyboardEvent) => {
-    const open = e.key === "Escape" ? drawers.find((d) => d.open) : undefined
-    if (!open) return
-    open.open = false
-    open.querySelector("summary")?.focus()
-  }
   // a cover can stop loading when the other site moves it: drop the frame, not a broken picture
   const drop = (img: HTMLImageElement) => img.closest<HTMLElement>(".pf-media")?.setAttribute("hidden", "")
   const broken = (e: Event) => e.target instanceof HTMLImageElement && drop(e.target)
@@ -299,14 +263,12 @@ export function enhance(root: HTMLElement) {
   root.addEventListener("click", click)
   root.addEventListener("pointerover", swap)
   root.addEventListener("focusin", swap)
-  root.addEventListener("keydown", key)
   root.addEventListener("error", broken, true)
   return () => {
     stops.forEach((s) => s())
     root.removeEventListener("click", click)
     root.removeEventListener("pointerover", swap)
     root.removeEventListener("focusin", swap)
-    root.removeEventListener("keydown", key)
     root.removeEventListener("error", broken, true)
   }
 }

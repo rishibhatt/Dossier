@@ -13,7 +13,7 @@ import { portfolioCssVars, portfolioDataAttrs } from "@/lib/design/buildDesignTo
 import { googleFontsHref } from "@/lib/design/googleFonts"
 import { pairSections, templateVariant } from "@/lib/portfolio/pairSections"
 import type { DesignConfig, DesignSectionPlan } from "@/types/designEngine"
-import type { PortfolioDocument, PortfolioSection } from "@/types/dossier"
+import type { PortfolioDocument, PortfolioSection, PortfolioSectionType } from "@/types/dossier"
 
 export type SectionSurfaceOverrides = Record<string, { bg?: string } | undefined>
 
@@ -57,7 +57,6 @@ export function PortfolioPage({
   wrapSection,
   wrapList,
 }: PortfolioPageProps) {
-  const ctx: RenderCtx = { config, doc, T, editing }
   const hiddenIds = toSet(hidden)
   const rows = pairSections(doc, config)
     .map((r) => ({ ...r, hidden: hiddenIds.has(r.section.id) }))
@@ -67,9 +66,18 @@ export function PortfolioPage({
   const hero = rows.find((r) => r.section.type === "hero")?.section
   const heroData = hero?.type === "hero" ? hero.data : null
 
+  const links: RenderCtx["links"] = {}
+  const seen: Partial<Record<PortfolioSectionType, number>> = {}
   const navItems: NavItem[] = rows
     .filter((r) => r.section.type !== "hero" && !r.hidden)
-    .map((r) => ({ href: `#${anchorFor(r.section, doc)}`, label: getPortfolioNavLabel(r.section.type), type: r.section.type }))
+    .map(({ section }) => {
+      const { type } = section
+      const href = `#${anchorFor(section, doc)}`
+      links[type] ??= href
+      const n = (seen[type] = (seen[type] ?? 0) + 1)
+      return { href, label: n > 1 ? `${getPortfolioNavLabel(type)} ${n}` : getPortfolioNavLabel(type), type }
+    })
+  const ctx: RenderCtx = { config, doc, links, T, editing }
   const nav = config.layout.navStyle === "none" || navItems.length < 2 ? null : navItems
 
   let tone = 0

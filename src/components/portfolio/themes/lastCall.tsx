@@ -7,7 +7,7 @@ import { Ctas, Name, Role, Socials, Tagline } from "@/components/portfolio/secti
 import { Block, Bullets, cx, has, ProjectBody } from "@/components/portfolio/sections/primitives"
 import type { VariantProps } from "@/components/portfolio/sections/types"
 
-import { Cover, Fold, isNow, PARTS_CSS, Photo, SECTION_ICON } from "./parts"
+import { Cover, Fold, isNow, PARTS_CSS, PhoneBar, Photo, SECTION_ICON } from "./parts"
 import type { PortfolioTheme } from "./types"
 
 type Hero = VariantProps<"hero">
@@ -151,22 +151,25 @@ function Stamps({ section, ctx }: VariantProps<"certifications">) {
 /** Airport signs: a pictogram and a word. */
 function Signs({ items, name }: { items: NavItem[]; name: string }) {
   return (
-    <header className="lc-signs">
-      <nav aria-label={`${name}, sections`}>
-        <ul>
-          {[{ href: "#pf-top", label: "Top", type: "hero" as const }, ...items].map((it) => (
-            <li key={it.href}>
-              <a href={it.href} data-th-spy="">
-                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                  {SECTION_ICON[it.type]}
-                </svg>
-                {it.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    </header>
+    <>
+      <PhoneBar items={items} name={name} icons={SECTION_ICON} />
+      <header className="lc-signs">
+        <nav aria-label={`${name}, sections`}>
+          <ul>
+            {[{ href: "#pf-top", label: "Top", type: "hero" as const }, ...items].map((it) => (
+              <li key={it.href}>
+                <a href={it.href} data-th-spy="">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    {SECTION_ICON[it.type]}
+                  </svg>
+                  {it.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </header>
+    </>
   )
 }
 
@@ -190,6 +193,17 @@ export const lastCall: PortfolioTheme = {
 ${R}{--de-max:74rem!important;--lc-black:#15171a;--lc-flap:#24272c;--lc-lamp:#ffc61a}
 ${R} .pf-sec{background:none}
 ${R} .pf-sec+.pf-sec{border-top:0!important}
+@container pf (max-width:47.99rem){
+  ${R} .th-bar{background:var(--lc-lamp);color:#15171a}
+  ${R} .th-drawer>summary{font-weight:700}
+  ${R} .th-drawer>nav{border:0;background:var(--lc-lamp);color:#15171a}
+  ${R} .th-drawer nav a{min-height:3.5rem;padding-inline:.75rem;margin-inline:-.75rem;font-family:var(--de-font-body);font-weight:700;font-size:1.375rem}
+  ${R} .th-drawer nav svg{width:2.5rem;height:2.5rem;padding:.4rem;border-radius:.25rem;background:#15171a;color:var(--lc-lamp);stroke-width:2}
+  ${R} .th-drawer nav a:is(:hover,[aria-current]){color:#15171a;transform:none}
+  ${R} .th-drawer nav a[aria-current]{background:#15171a;color:var(--lc-lamp)}
+  ${R} .th-drawer nav a[aria-current] svg{background:var(--lc-lamp);color:#15171a}
+  ${R} .th-drawer :focus-visible{outline-color:#15171a}
+}
 ${R} .lc-signs{position:sticky;top:0;z-index:30;background:var(--lc-lamp);color:#15171a}
 ${R} .lc-signs nav{overflow-x:auto;scrollbar-width:none;max-width:calc(var(--de-max) + 2*var(--de-pad-x));margin-inline:auto;padding-inline:calc(var(--de-pad-x) - .75rem)}
 ${R} .lc-signs ul{display:flex;width:max-content}

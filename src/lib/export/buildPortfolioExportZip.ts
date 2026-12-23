@@ -3,6 +3,7 @@ import { createElement } from "react"
 
 import { PortfolioPage } from "@/components/portfolio/page/PortfolioPage"
 import { themeFor } from "@/components/portfolio/themes"
+import { navigation } from "@/components/portfolio/themes/navigation"
 import { PORTFOLIO_CSS } from "@/components/portfolio/styles/portfolioCss"
 import { googleFontsHref } from "@/lib/design/googleFonts"
 import { mapPictures } from "@/lib/portfolio/media"
@@ -55,7 +56,7 @@ Open \`index.html\` in a browser, or upload the folder to any static host (Netli
 
 /**
  * ZIP of a real static site rendered from the same components as the live page
- * (PortfolioPage through react-dom/server). Motion is omitted; the page is complete without it.
+ * (PortfolioPage through react-dom/server). Motion is omitted; the page is complete without it. Only the menu and scrolling script goes along.
  */
 export async function buildPortfolioExportZip(input: ExportInput): Promise<Blob> {
   const { renderToStaticMarkup } = await import("react-dom/server")
@@ -90,6 +91,7 @@ export async function buildPortfolioExportZip(input: ExportInput): Promise<Blob>
 </head>
 <body>
 ${body}
+<script>(${navigation.toString()})(document.getElementById("pf-top"))</script>
 </body>
 </html>
 `

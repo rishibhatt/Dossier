@@ -5,7 +5,7 @@ import { Ctas, Name, Role, Socials, Tagline } from "@/components/portfolio/secti
 import { Block, Bullets, cx, has, Meta, ProjectBody } from "@/components/portfolio/sections/primitives"
 import type { VariantProps } from "@/components/portfolio/sections/types"
 
-import { Cover, Fold, nameVars, PARTS_CSS, Photo, SECTION_ICON } from "./parts"
+import { Cover, Fold, nameVars, PARTS_CSS, PhoneBar, Photo, SECTION_ICON } from "./parts"
 import { yearsOf } from "./softSignal"
 import type { PortfolioTheme } from "./types"
 
@@ -123,22 +123,25 @@ function Shelf({ section, ctx }: VariantProps<"certifications">) {
 
 function Keys({ items, name }: { items: NavItem[]; name: string }) {
   return (
-    <header className="px-keys">
-      <nav aria-label={`${name}, sections`}>
-        <ul>
-          {[{ href: "#pf-top", label: "Top", type: "hero" as const }, ...items].map((it) => (
-            <li key={it.href}>
-              <a href={it.href} data-th-spy="">
-                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                  {SECTION_ICON[it.type]}
-                </svg>
-                <span>{it.label}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    </header>
+    <>
+      <PhoneBar items={items} name={name} icons={SECTION_ICON} />
+      <header className="px-keys">
+        <nav aria-label={`${name}, sections`}>
+          <ul>
+            {[{ href: "#pf-top", label: "Top", type: "hero" as const }, ...items].map((it) => (
+              <li key={it.href}>
+                <a href={it.href} data-th-spy="">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    {SECTION_ICON[it.type]}
+                  </svg>
+                  <span>{it.label}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </header>
+    </>
   )
 }
 
@@ -191,6 +194,16 @@ ${R} .pf-roll>span{transition-timing-function:var(--px-step)}
 ${R} .pf-social{gap:0}
 ${R} .pf-social__link{margin:0 -1px -1px 0;border-color:var(--px-line)}
 ${R} .pf-social__link:hover{background:var(--de-primary);color:var(--de-on-primary)}
+@container pf (max-width:47.99rem){
+  ${R} .th-bar{border-bottom:1px dashed var(--px-line);padding-right:0}
+  ${R} .th-drawer>summary{min-height:3.75rem;font-family:var(--de-font-mono)}
+  ${R} .th-drawer:not([open])>summary{border-left:1px dashed var(--px-line)}
+  ${R} .th-drawer>nav{padding-inline:0;background:var(--de-bg);border-left:1px dashed var(--px-line)}
+  ${R} .th-drawer nav li{border-bottom:1px dashed var(--px-line)}
+  ${R} .th-drawer nav a{min-height:3.25rem;padding-inline:1.25rem;font-family:var(--de-font-mono);font-size:1.0625rem;font-weight:400}
+  ${R} .th-drawer nav a:is(:hover,[aria-current]){transform:none}
+  ${R} .th-drawer nav a[aria-current]{background:var(--de-primary);color:var(--de-on-primary)}
+}
 ${R} .px-keys{position:sticky;top:0;z-index:30;border-bottom:1px dashed var(--px-line);background:var(--de-bg)}
 ${R} .px-keys nav{overflow-x:auto;scrollbar-width:none}
 ${R} .px-keys ul{display:flex;width:max-content}

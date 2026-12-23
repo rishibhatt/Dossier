@@ -4,7 +4,7 @@ import { Ctas, Name, Role, Socials, Tagline } from "@/components/portfolio/secti
 import { Block, Bullets, has, Meta } from "@/components/portfolio/sections/primitives"
 import type { VariantProps } from "@/components/portfolio/sections/types"
 
-import { nameVars, Photo, SECTION_ICON } from "./parts"
+import { nameVars, PhoneBar, Photo, SECTION_ICON } from "./parts"
 import type { PortfolioTheme } from "./types"
 
 /* ---------- the sea ---------- */
@@ -174,22 +174,25 @@ function Contact(p: VariantProps<"contact">) {
 function Dock({ items, name }: { items: NavItem[]; name: string }) {
   const all: NavItem[] = [{ href: "#pf-top", label: "Top", type: "hero" }, ...items]
   return (
-    <header className="dg-dock">
-      <nav aria-label={`${name}, sections`}>
-        <ul>
-          {all.map((it) => (
-            <li key={it.href}>
-              <a href={it.href} data-th-spy="">
-                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                  {SECTION_ICON[it.type]}
-                </svg>
-                <span>{it.label}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    </header>
+    <>
+      <PhoneBar items={items} name={name} place="float" icons={SECTION_ICON} />
+      <header className="dg-dock">
+        <nav aria-label={`${name}, sections`}>
+          <ul>
+            {all.map((it) => (
+              <li key={it.href}>
+                <a href={it.href} data-th-spy="">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    {SECTION_ICON[it.type]}
+                  </svg>
+                  <span>{it.label}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </header>
+    </>
   )
 }
 
@@ -258,8 +261,8 @@ ${R} .dg-job__flat .dg-job__head{padding-bottom:0}
 }
 @supports (interpolate-size:allow-keywords){
   ${R}{interpolate-size:allow-keywords}
-  ${R} details::details-content{height:0;overflow:clip;opacity:0;transition:height .45s var(--dg-ease),opacity .3s,content-visibility .45s allow-discrete}
-  ${R} details[open]::details-content{height:auto;opacity:1}
+  ${R} details:not(.th-drawer)::details-content{height:0;overflow:clip;opacity:0;transition:height .45s var(--dg-ease),opacity .3s,content-visibility .45s allow-discrete}
+  ${R} details[open]:not(.th-drawer)::details-content{height:auto;opacity:1}
 }
 
 ${R}[data-pf-card] .pf-sec .pf-card{border:0;border-radius:1.1rem;background:var(--de-bg2);transition:transform .45s var(--dg-ease),box-shadow .45s}
@@ -281,6 +284,11 @@ ${R} .pf-contact__headline{font-size:clamp(2rem,6cqi,3rem)}
 ${R} .pf-contact__lead{font-size:clamp(1.0625rem,3.4cqi,1.5rem)}
 ${R} .dg-tide{height:clamp(9rem,24cqi,15rem);margin-top:clamp(1.5rem,5cqi,3rem);overflow:hidden}
 
+@container pf (max-width:47.99rem){
+  ${R} .th-drawer:not([open])>summary{border-radius:999px;background:color-mix(in srgb,var(--de-bg) 92%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--de-fg) 8%,transparent),0 12px 28px -14px color-mix(in srgb,var(--de-fg) 45%,transparent)}
+  ${R} .th-drawer>nav{border:0;border-radius:2.5rem 0 0 2.5rem;background:var(--de-bg)}
+  ${R} .th-drawer nav a[aria-current] svg{animation:dg-draw .6s var(--dg-ease)}
+}
 ${R} .dg-dock{position:sticky;top:.9rem;z-index:30;height:0;display:flex;justify-content:center;pointer-events:none}
 ${R} .dg-dock nav{max-width:calc(100cqi - 1.5rem);position:relative;height:max-content;overflow-x:auto;scrollbar-width:none;border-radius:999px;background:color-mix(in srgb,var(--de-bg) 86%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:0 0 0 1px color-mix(in srgb,var(--de-fg) 8%,transparent),0 12px 28px -14px color-mix(in srgb,var(--de-fg) 45%,transparent);pointer-events:auto}
 ${R} .dg-dock ul{display:flex;width:max-content;padding:.25rem}

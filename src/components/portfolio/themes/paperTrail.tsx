@@ -239,10 +239,14 @@ ${R} .pt-post .pt-mark{position:absolute;left:6.5rem;bottom:-1.5rem}
 ${R} .pt-mark__ring{font-family:var(--pt-mono);font-size:15px;font-weight:600;fill:currentColor}
 ${R} .pt-mark__mid{font-family:var(--de-font-display);font-size:54px;font-weight:700;fill:currentColor}
 
-${R} .pf-nav{position:relative;border:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+${R} .pf-nav{border:0;background:var(--de-bg);-webkit-backdrop-filter:none;backdrop-filter:none}
 ${R} .pf-nav__in{min-height:4rem;border-bottom:1px solid var(--de-border)}
 ${R} .pf-nav__link{font-family:var(--pt-mono);font-size:.8125rem!important}
-${R} .pf-nav__menu summary{border-radius:2px;font-family:var(--pt-mono)}
+@container pf (min-width:52rem){${R} .pf-nav:not([data-pf-many]){position:relative;background:none}}
+${R} .pf-nav .th-drawer>summary{border-radius:2px;font-family:var(--pt-mono)}
+${R} .th-drawer>nav{background:var(--de-bg)}
+${R} .th-drawer nav li{border-bottom:1px dashed var(--de-border)}
+${R} .th-drawer nav a{min-height:3.25rem;font-family:var(--pt-mono);font-size:1.125rem}
 
 ${R} .pt-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 ${R} .pt-wheels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:2rem 1.5rem}

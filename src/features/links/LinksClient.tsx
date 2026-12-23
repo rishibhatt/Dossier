@@ -5,10 +5,22 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { ArrowRight } from "lucide-react"
 
-import { LINKS_EDITOR } from "@/features/links/content"
+import { LINKS_EDITOR, LINKS_FOLDER, LINKS_LOGIN } from "@/features/links/content"
+import { Swap } from "@/features/links/Swap"
+import { useSessionUser } from "@/features/resume/lib/useSessionUser"
 import { type ThemeId } from "@/features/tools/linkPage"
 
 const MOTION_OK = "(prefers-reduced-motion: no-preference)"
+
+/** "Log in", or "My links" once signed in. Hidden (space kept) while the session check runs, so neither one flashes. */
+export function AccountLink() {
+  const user = useSessionUser()
+  return (
+    <Link href={user ? LINKS_FOLDER : LINKS_LOGIN} className="lk-head-login" style={user === undefined ? { visibility: "hidden" } : undefined}>
+      <Swap text={user ? "My links" : "Log in"} />
+    </Link>
+  )
+}
 
 /** The claim field: the name carries over to the editor's username step (and a look, when one is picked). */
 export function ClaimForm({ look, id = "lk-claim" }: { look?: ThemeId; id?: string }) {

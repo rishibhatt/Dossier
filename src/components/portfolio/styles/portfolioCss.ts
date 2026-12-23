@@ -18,6 +18,7 @@ export const PORTFOLIO_CSS = String.raw`
 :where(.pf a){color:inherit;text-decoration:none}
 .pf ::selection{background:color-mix(in srgb,var(--de-primary) 30%,transparent);color:var(--de-fg)}
 .pf :focus-visible{outline:2px solid var(--de-primary);outline-offset:3px;border-radius:2px}
+.pf:focus,.pf :is(.pf-sec,.pf-main):focus{outline:none}
 .pf[data-pf-bg=grid]{background-image:linear-gradient(color-mix(in srgb,var(--de-fg) 7%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--de-fg) 7%,transparent) 1px,transparent 1px);background-size:4rem 4rem}
 
 .pf-skip{position:absolute;left:1rem;top:-5rem;z-index:60;padding:.65rem 1rem;background:var(--de-fg);color:var(--de-bg);border-radius:var(--de-radius);font-weight:600}
@@ -37,7 +38,7 @@ export const PORTFOLIO_CSS = String.raw`
 .pf-wrap{width:100%;max-width:calc(var(--de-max) + 2 * var(--de-pad-x));margin-inline:auto;padding-inline:var(--de-pad-x)}
 .pf-shell{min-width:0}
 .pf-main{min-width:0}
-.pf-sec{--pf-sec-bg:var(--de-bg);position:relative;padding-block:var(--de-pad-y);scroll-margin-top:5rem}
+.pf-sec{--pf-sec-bg:var(--de-bg);position:relative;padding-block:var(--de-pad-y);scroll-margin-top:3.75rem}
 .pf-sec[data-tone=alt]{--pf-sec-bg:var(--de-bg2);background:var(--de-bg2)}
 .pf[data-pf-shell=wide] .pf-sec+.pf-sec{border-top:1px solid var(--de-border)}
 .pf-sec--hero{padding-block:clamp(3rem,11cqi,8.5rem) clamp(3rem,8cqi,6rem)}
@@ -257,34 +258,79 @@ export const PORTFOLIO_CSS = String.raw`
 .pf-nav__brand{display:block;min-width:0;padding-block:.5rem;overflow:hidden;font-family:var(--de-font-display);font-weight:var(--de-w-heading);font-size:1rem;letter-spacing:-0.01em;white-space:nowrap;text-overflow:ellipsis}
 .pf-nav__id{min-width:0}
 .pf-nav__role{display:none}
-.pf-nav__links{display:none;gap:clamp(1rem,2.4cqi,1.75rem)}
+.pf-nav__links{display:none}
+.pf-nav__links ul{display:flex;gap:clamp(1rem,2.4cqi,1.75rem)}
 .pf-nav a.pf-nav__link{display:inline-flex;align-items:center;min-height:2.75rem;font-size:.9375rem;color:var(--de-muted);white-space:nowrap;transition:color .2s}
-.pf-nav a.pf-nav__link:hover{color:var(--de-fg)}
+.pf-nav a.pf-nav__link:is(:hover,[aria-current]){color:var(--de-fg)}
 .pf-nav a.pf-nav__link:active{opacity:.7}
-.pf-nav__menu{position:relative;flex:none}
-.pf-nav__menu summary{display:inline-flex;align-items:center;min-height:2.75rem;padding-inline:1rem;border:1px solid var(--de-border);border-radius:999px;font-size:.875rem;font-weight:500;list-style:none;cursor:pointer;transition:border-color .2s}
-.pf-nav__menu summary::-webkit-details-marker{display:none}
-.pf-nav__menu summary:hover,.pf-nav__menu[open] summary{border-color:var(--de-fg)}
-.pf-nav__menu ul{position:absolute;right:0;top:calc(100% + .5rem);min-width:12rem;padding:.4rem;border:1px solid var(--de-border);border-radius:var(--de-radius);background:var(--de-bg);box-shadow:0 18px 40px -20px rgb(0 0 0 / .35)}
-.pf-nav__menu a.pf-nav__link{display:flex;padding-inline:.75rem;border-radius:calc(var(--de-radius) * .6)}
-.pf-nav__menu a.pf-nav__link:hover{background:var(--de-bg2)}
-@container pf (min-width:52rem){.pf-nav__links{display:flex}.pf-nav__menu{display:none}}
+.pf-nav .th-drawer:not([open])>summary{border:1px solid var(--de-border);border-radius:999px}
+@container pf (min-width:52rem){.pf-nav__links{display:block}.pf-nav .th-drawer{display:none}}
 .pf[data-pf-nav=floating-pill] .pf-nav{top:.75rem;padding-inline:var(--de-pad-x);border:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none}
 .pf[data-pf-nav=floating-pill] .pf-nav__in{max-width:var(--de-max);min-height:3.25rem;padding:.25rem .4rem .25rem 1.1rem;border:1px solid var(--de-border);border-radius:999px;background:color-mix(in srgb,var(--de-bg) 88%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 10px 30px -20px rgb(0 0 0 / .4);pointer-events:auto}
 .pf[data-pf-nav=floating-pill] .pf-nav__links{padding-right:.75rem}
+/* a filter would make the pill, not the bar, the frame of the open menu */
+.pf[data-pf-nav=floating-pill] .pf-nav__in:has(.th-drawer[open]){-webkit-backdrop-filter:none;backdrop-filter:none}
+.pf[data-pf-nav=floating-pill] .pf-nav{--th-top:-.75rem}
+.pf[data-pf-nav=floating-pill] .th-drawer:not([open])>nav{visibility:hidden}
 @container pf (min-width:64rem){
   .pf[data-pf-shell=rail] .pf-shell{display:grid;grid-template-columns:15.5rem minmax(0,1fr)}
   .pf[data-pf-shell=rail] .pf-nav{align-self:start;max-height:100dvh;overflow:auto;border-bottom:0;border-right:1px solid var(--de-border);background:var(--de-bg2);-webkit-backdrop-filter:none;backdrop-filter:none}
   .pf[data-pf-shell=rail] .pf-nav__in{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:2rem;max-width:none;padding:2.25rem 1.75rem}
   .pf[data-pf-shell=rail] .pf-nav__brand{padding:0;font-size:1.125rem;white-space:normal;overflow-wrap:anywhere}
   .pf[data-pf-shell=rail] .pf-nav__role{display:block;margin-top:.35rem;font-size:.875rem;color:var(--de-muted)}
-  .pf[data-pf-shell=rail] .pf-nav__links{display:flex;flex-direction:column;gap:0}
-  .pf[data-pf-shell=rail] .pf-nav a.pf-nav__link{min-height:2.5rem}
-  .pf[data-pf-shell=rail] .pf-nav__menu{display:none}
+  .pf[data-pf-shell=rail] .pf-nav__links ul{flex-direction:column;gap:0}
+  .pf[data-pf-shell=rail] .pf-nav a.pf-nav__link{min-height:2.75rem}
 }
 
 .pf:not([data-pf-shell=rail]) .pf-nav[data-pf-many] .pf-nav__links{display:none}
-.pf:not([data-pf-shell=rail]) .pf-nav[data-pf-many] .pf-nav__menu{display:block}
+.pf:not([data-pf-shell=rail]) .pf-nav[data-pf-many] .th-drawer{display:block}
+
+/* ---------- side menu, shared by every look. Measured from its sticky header: position:fixed does not work inside a container ---------- */
+.pf header:has(.th-drawer[open]){z-index:45}
+.th-drawer{flex:none}
+.th-drawer>summary{position:relative;z-index:3;display:flex;align-items:center;min-height:2.75rem;padding-inline:1rem;list-style:none;cursor:pointer;font-size:.9375rem;font-weight:500}
+.th-drawer>summary::-webkit-details-marker{display:none}
+.th-drawer__close,.th-drawer[open] .th-drawer__open{display:none}
+.th-drawer[open] .th-drawer__close{display:inline}
+.th-drawer[open]>summary{position:static}
+.th-drawer[open]>summary>span{position:relative;z-index:3}
+.th-drawer[open]>summary::before{content:"";position:absolute;z-index:1;left:0;top:var(--th-top,0);width:100%;height:var(--pf-vh,100dvh);background:color-mix(in srgb,#000 48%,transparent);cursor:default}
+.th-drawer>nav{position:absolute;z-index:2;right:0;top:var(--th-top,0);display:grid;align-content:start;width:min(25rem,calc(100% - 3.5rem));height:var(--pf-vh,100dvh);overflow-y:auto;overscroll-behavior:contain;padding:5rem max(clamp(1.5rem,5cqi,2.5rem),env(safe-area-inset-right)) calc(2.5rem + env(safe-area-inset-bottom)) clamp(1.5rem,5cqi,2.5rem);background:var(--de-bg2);color:var(--de-fg);border-left:1px solid var(--de-border)}
+.th-drawer nav a{display:flex;align-items:center;gap:.9rem;min-height:3rem;padding-block:.35rem;font-family:var(--de-font-display);font-weight:var(--de-w-heading);font-size:clamp(1.5rem,5cqi,2rem);line-height:1.2;overflow-wrap:anywhere;transition:color .2s,transform .35s cubic-bezier(.22,1,.36,1)}
+.th-drawer nav a:hover,.th-drawer nav a[aria-current]{color:var(--de-primary);transform:translateX(.4rem)}
+.th-drawer nav svg{flex:none;width:1.5rem;height:1.5rem;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 0}
+@media (max-height:30rem){.th-drawer>nav{padding-block:3.75rem 1.5rem}.th-drawer nav a{min-height:2.75rem;font-size:1.25rem}}
+@media (prefers-reduced-motion:no-preference){
+  .th-drawer:not([open])::details-content{transition:content-visibility .3s allow-discrete}
+  .th-drawer:not([open])>nav{translate:100% 0;pointer-events:none;transition:translate .3s cubic-bezier(.4,0,1,1)}
+  .th-drawer[open]>nav{animation:th-slide .5s cubic-bezier(.22,1,.36,1)}
+  .th-drawer[open]>summary::before{animation:th-fade .3s}
+  .th-drawer[open] li{animation:th-rise .55s cubic-bezier(.22,1,.36,1) backwards;animation-delay:calc(60ms + sibling-index()*35ms)}
+}
+@keyframes th-slide{from{transform:translateX(100%)}}
+@keyframes th-fade{from{opacity:0}}
+@keyframes th-rise{from{opacity:0;transform:translateX(1.5rem)}}
+@media print{.th-drawer{display:none}}
+/* the bar that holds it: th-phone stands in for a wide strip, dock or ruler */
+.th-bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:3.75rem;padding-inline:var(--de-pad-x);background:var(--de-bg);color:var(--de-fg)}
+.th-bar__brand{min-width:0;padding-block:.75rem;overflow:hidden;font-family:var(--de-font-display);font-weight:var(--de-w-heading);white-space:nowrap;text-overflow:ellipsis}
+.th-phone{display:contents}
+@container pf (min-width:48rem){.th-phone{display:none}}
+@container pf (max-width:47.99rem){
+  .th-phone~header{display:none!important}
+  .th-phone--float .th-bar{margin-bottom:-3.75rem;padding-inline:.75rem;background:none;pointer-events:none}
+  .th-phone--float .th-bar__brand{display:none}
+  .th-phone--float .th-drawer{margin-left:auto;pointer-events:auto}
+  .th-phone--low{--th-low:calc(var(--pf-vh,100dvh) - 4rem - env(safe-area-inset-bottom))}
+  .pf:has(.th-phone--low) .pf-float{bottom:4rem}
+  .pf:has(.th-phone--low) .pf-sec{scroll-margin-top:.75rem}
+  .pf:has(.th-phone--float) .pf-sec{scroll-margin-top:1.75rem}
+  .th-phone--low .th-bar{align-items:flex-start;height:0;min-height:0;padding-inline:1.75rem 1rem;background:none}
+  .th-phone--low .th-bar::before{content:"";position:absolute;left:.75rem;right:.75rem;top:var(--th-low);height:3.25rem;border-radius:999px;background:var(--th-low-bg,var(--de-bg));box-shadow:0 1rem 2rem -1rem rgb(0 0 0 / .5)}
+  .th-phone--low :is(.th-bar__brand,.th-drawer){margin-top:calc(var(--th-low) + .25rem)}
+  .th-phone--low .th-bar__brand{position:relative;padding-block:.5rem}
+  .th-phone--low .th-drawer>nav{align-content:safe end;padding-block:2rem calc(6rem + env(safe-area-inset-bottom))}
+}
 
 /* ---------- work: gallery, showreel, credits, services, quotes, practice ---------- */
 .pf-figure{margin:0}

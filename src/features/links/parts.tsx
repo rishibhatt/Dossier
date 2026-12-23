@@ -2,8 +2,9 @@ import Link from "next/link"
 import type { ReactNode } from "react"
 
 import { Wordmark } from "@/components/marketing/primitives"
-import { LINKS_EDITOR, LINKS_HOME, PROFESSIONS, RIVALS } from "@/features/links/content"
-import { ClaimForm, SlideClaim } from "@/features/links/LinksClient"
+import { LINKS_EDITOR, LINKS_HOME, LINKS_LOGIN, PROFESSIONS, RIVALS } from "@/features/links/content"
+import { AccountLink, ClaimForm, SlideClaim } from "@/features/links/LinksClient"
+import { Swap } from "@/features/links/Swap"
 
 /**
  * Dossier Links' own identity, apart from Dossier's black-and-white site: Links red, Bricolage Grotesque, and a
@@ -11,22 +12,6 @@ import { ClaimForm, SlideClaim } from "@/features/links/LinksClient"
  */
 
 /** The logotype: "links", the dot over the i drawn as a pill, the same shape as every button on a link page. */
-/** Text that swaps letter by letter when its link is hovered. Screen readers get the word once. */
-export function Swap({ text }: { text: string }) {
-  return (
-    <>
-      <span className="lk-swap" aria-hidden>
-        {[...text].map((c, i) => (
-          <span key={i} style={{ "--i": i } as React.CSSProperties}>
-            {c}
-          </span>
-        ))}
-      </span>
-      <span className="sr-only">{text}</span>
-    </>
-  )
-}
-
 /**
  * The Links mark: three lanes that run down and turn right together, an "l" drawn as three link rows heading
  * somewhere. On hover a pulse runs along the lanes, one after another.
@@ -72,9 +57,7 @@ export function LinksHeader() {
           <LinksLogo />
         </Link>
         <div className="lk-head-pill lk-head-r">
-          <Link href="/login" className="lk-head-login">
-            <Swap text="Log in" />
-          </Link>
+          <AccountLink />
           <Link href={LINKS_EDITOR} className="lk-btn lk-btn-sm">
             Start free
           </Link>
@@ -126,7 +109,7 @@ export function LinksFooter() {
               ["QR code", `${LINKS_HOME}/qr-code`],
               ["Guides", `${LINKS_HOME}/blog`],
               ["Pricing", "/pricing"],
-              ["Log in", "/login"],
+              ["Your links", LINKS_LOGIN],
             ])}
             {col("For", PROFESSIONS.map((p) => [p.who[0]!.toUpperCase() + p.who.slice(1), `${LINKS_HOME}/for/${p.slug}`]))}
             {col("Compare", RIVALS.map((r) => [`vs ${r.name}`, `${LINKS_HOME}/vs/${r.slug}`]))}

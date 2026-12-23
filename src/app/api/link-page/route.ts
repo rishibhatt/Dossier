@@ -1,6 +1,7 @@
+import { dayBack, summarize } from "@/features/links/stats"
 import { apiError, resolveCaller } from "@/lib/api/guard"
-import { cleanPage, isProLook, linkPageBodySchema, readPage } from "@/features/tools/linkPage"
-import { linksPro } from "@/lib/profile/linkPage"
+import { cleanPage, isProLook, linkPageBodySchema, PAGE_SLUG, pagePath, readPage } from "@/features/tools/linkPage"
+import { linksPro, loadLinkStats } from "@/lib/profile/linkPage"
 import { shouldShowCredit } from "@/lib/portfolio/published"
 import { PRIVATE_HEADERS, isJsonRequest } from "@/lib/resume/server"
 import { createAdminSupabaseClient } from "@/lib/supabase/admin"
@@ -13,56 +14,62 @@ async function signedIn() {
   if (!caller.user) return { error: apiError("unauthorized", 401, { message: "Sign in to publish your link page." }) } as const
   const admin = createAdminSupabaseClient()
   if (!admin) return { error: apiError("not_configured", 503, { message: "Publishing is not set up on this server yet." }) } as const
-  return { user: caller.user, admin } as const
+  return { user: caller.user, limits: caller.limits, admin } as const
 }
 
-/** Views and clicks: free plans see totals for 28 days, paid plans 365 days with clicks per link. */
-async function stats(admin: NonNullable<ReturnType<typeof createAdminSupabaseClient>>, userId: string, paid: boolean) {
-  const since = new Date(Date.now() - (paid ? 365 : 28) * 864e5).toISOString().slice(0, 10)
-  const { data } = await admin.from("link_page_stats").select("link_id, hits").eq("user_id", userId).gte("day", since).limit(20000)
-  const out = { days: paid ? 365 : 28, views: 0, clicks: 0, perLink: paid ? ({} as Record<string, number>) : null }
-  for (const r of data ?? []) {
-    if (!r.link_id) out.views += r.hits
-    else {
-      out.clicks += r.hits
-      if (out.perLink) out.perLink[r.link_id] = (out.perLink[r.link_id] ?? 0) + r.hits
-    }
-  }
-  return out
+/** `?page=`: which of the account's pages. '' (the main one) when missing or not a page address. */
+const slugOf = (request: Request) => {
+  const slug = new URL(request.url).searchParams.get("page") ?? ""
+  return PAGE_SLUG.test(slug) ? slug : ""
+}
+
+/** Every page of one account. "*" and not names: `slug` is missing until migration 20261224120000 has run. */
+async function pagesOf(admin: NonNullable<ReturnType<typeof createAdminSupabaseClient>>, userId: string) {
+  const { data, error } = await admin.from("link_pages").select("*").eq("user_id", userId).order("created_at")
+  return { rows: (data ?? []).map((r) => ({ ...r, slug: r.slug ?? "" })), error }
 }
 
 /**
- * The caller's username, account photo and saved link page (null when they have not published one yet).
- * Signed out is an ordinary answer here, not an error: the free tool asks on every visit.
+ * The caller's username, account photo, the asked page (null when it has not been saved yet) and the list of all
+ * their pages. Signed out is an ordinary answer here, not an error: the free tool asks on every visit.
  */
-export async function GET() {
+export async function GET(request: Request) {
   const r = await signedIn()
   if (r.error) return r.error.status === 401 ? Response.json({ signedIn: false }, { headers: PRIVATE_HEADERS }) : r.error
-  const [{ data: me }, { data: row, error }, free, pro] = await Promise.all([
+  const slug = slugOf(request)
+  const [{ data: me }, { rows, error }, free, pro] = await Promise.all([
     r.admin.from("users").select("username, avatar_url").eq("id", r.user.id).maybeSingle(),
-    r.admin.from("link_pages").select("page, published").eq("user_id", r.user.id).maybeSingle(),
+    pagesOf(r.admin, r.user.id),
     shouldShowCredit(r.user.id),
     linksPro(r.user.id),
   ])
   if (error) return apiError("load_failed", 503, { message: "Your saved page did not load. Your draft on this device is still here." })
+  const row = rows.find((p) => p.slug === slug)
+  // The Studio shows two totals; the dashboard's Links folder has the rest.
+  const stats = row ? summarize((await loadLinkStats(r.admin, r.user.id, dayBack(27))).filter((s) => s.page === slug), 28, false) : null
   return Response.json(
     {
       signedIn: true,
+      user: r.user.id,
       username: me?.username ?? null,
       avatarUrl: me?.avatar_url ?? null,
       page: row ? readPage(row.page) : null,
+      updatedAt: row?.updated_at ?? null,
       published: row?.published ?? false,
+      pages: rows.map((p) => ({ slug: p.slug, name: readPage(p.page).name })),
+      pageLimit: r.limits.linkPages,
       paid: !free,
       pro,
-      stats: row ? await stats(r.admin, r.user.id, !free) : null,
+      stats: stats && { visits: stats.visits, clicks: stats.clicks },
     },
     { headers: PRIVATE_HEADERS }
   )
 }
 
 /**
- * Saves the page and whether it is live. Written with the service role (users cannot write the table directly),
- * so every link has passed the http(s)/mailto check before it can reach a visitor.
+ * Saves one page and whether it is live. Written with the service role (users cannot write the table directly),
+ * so every link has passed the http(s)/mailto check before it can reach a visitor. The save names the version it was
+ * edited from (`base`); when the account holds a newer one the answer is 409 with that version, and nothing is written.
  */
 export async function PUT(request: Request) {
   const r = await signedIn()
@@ -86,12 +93,46 @@ export async function PUT(request: Request) {
   const { data: me } = await r.admin.from("users").select("username").eq("id", r.user.id).maybeSingle()
   if (!me?.username) return apiError("username_required", 409, { message: "Pick a username first. It becomes your link." })
 
-  const { error } = await r.admin
-    .from("link_pages")
-    .upsert({ user_id: r.user.id, page: clean.page as unknown as Json, published: parsed.data.published })
-  if (error) {
-    console.error("[link-page] save failed:", error.message)
+  const { slug, base, published } = parsed.data
+  const page = clean.page as unknown as Json
+  const done = (updatedAt: string) => Response.json({ path: pagePath(me.username!, slug), published, page: clean.page, updatedAt }, { headers: PRIVATE_HEADERS })
+  const failed = (message: string) => {
+    console.error("[link-page] save failed:", message)
     return apiError("save_failed", 503, { message: "Your page did not save. Try again." })
   }
-  return Response.json({ path: `/@${me.username}`, published: parsed.data.published, page: clean.page }, { headers: PRIVATE_HEADERS })
+
+  if (base) {
+    const { data, error } = await r.admin.from("link_pages").update({ page, published }).eq("user_id", r.user.id).eq("slug", slug).eq("updated_at", base).select("updated_at")
+    if (error) return failed(error.message)
+    if (data[0]) return done(data[0].updated_at)
+  }
+  const { rows, error: readError } = await pagesOf(r.admin, r.user.id)
+  if (readError) return failed(readError.message)
+  const newer = rows.find((p) => p.slug === slug)
+  if (newer)
+    return apiError("newer_version", 409, { message: "This page was changed somewhere else after you opened it here.", page: readPage(newer.page), updatedAt: newer.updated_at, published: newer.published })
+
+  // The main page always has its place; the limit is on the extra ones.
+  if (slug && rows.filter((p) => p.slug).length >= r.limits.linkPages - 1)
+    return apiError("page_limit", 402, { message: r.limits.linkPages > 1 ? `You have ${r.limits.linkPages} link pages, the most Pro holds. Delete one to make room.` : "More than one link page is part of Pro." })
+  const { data, error } = await r.admin.from("link_pages").insert({ user_id: r.user.id, slug, page, published }).select("updated_at").single()
+  // 23505: the same page was created from another tab a moment ago.
+  if (error?.code === "23505") return apiError("newer_version", 409, { message: "This page was just created somewhere else. Reload to see it." })
+  return error ? failed(error.message) : done(data.updated_at)
+}
+
+/** Deletes one of the extra pages and its counts. The main page is never deleted here, only taken offline. */
+export async function DELETE(request: Request) {
+  const r = await signedIn()
+  if ("error" in r) return r.error
+  const slug = slugOf(request)
+  if (!slug) return apiError("invalid_body", 400, { message: "Your main page cannot be deleted. Take it offline in the Studio instead." })
+  const { error } = await r.admin.from("link_pages").delete().eq("user_id", r.user.id).eq("slug", slug)
+  // Counts go too, or a new page at the same address would start with the old one's numbers.
+  const stats = error ? null : await r.admin.from("link_page_stats").delete().eq("user_id", r.user.id).eq("page", slug)
+  if (error || stats?.error) {
+    console.error("[link-page] delete failed:", (error ?? stats?.error)?.message)
+    return apiError("delete_failed", 503, { message: "The page was not deleted. Try again." })
+  }
+  return Response.json({ deleted: slug }, { headers: PRIVATE_HEADERS })
 }

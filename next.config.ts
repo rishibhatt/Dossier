@@ -77,11 +77,15 @@ const nextConfig: NextConfig = {
       { source: "/tools/link-in-bio", destination: "/links/studio", permanent: true },
       // Link pages moved from /l/<name> to /@<name>; every link shared before keeps working.
       { source: "/l/:handle", destination: "/@:handle", permanent: true },
+      { source: "/l/:handle/:page", destination: "/@:handle/:page", permanent: true },
     ]
   },
   async rewrites() {
     // App Router folders cannot start with "@" (parallel routes), so /@<name> is served by app/l/[handle].
-    return [{ source: "/@:handle", destination: "/l/:handle" }]
+    return [
+      { source: "/@:handle", destination: "/l/:handle" },
+      { source: "/@:handle/:page", destination: "/l/:handle/:page" },
+    ]
   },
   images: {
     remotePatterns: [

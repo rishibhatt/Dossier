@@ -2,13 +2,16 @@ import "server-only"
 
 import { cache } from "react"
 
-import { publicLook, readPage, type LinkPage } from "@/features/tools/linkPage"
+import type { StatRow } from "@/features/links/stats"
+import { PAGE_SLUG, publicLook, readPage, type LinkPage } from "@/features/tools/linkPage"
 import { shouldShowCredit } from "@/lib/portfolio/published"
 import { USERNAME_PATTERN } from "@/lib/profile/username"
 import { createAdminSupabaseClient } from "@/lib/supabase/admin"
+import type { SupabaseClient } from "@supabase/supabase-js"
+import type { Database } from "@/types/database"
 
 /** `userId` stays on the server (stats); `credit`: show the "Made with Dossier" badge (free plans). */
-export type PublicLinkPage = { handle: string; page: LinkPage; avatarUrl: string | null; userId?: string; credit: boolean }
+export type PublicLinkPage = { handle: string; slug: string; page: LinkPage; avatarUrl: string | null; userId?: string; credit: boolean }
 
 /** Days a page keeps its Pro look after Pro ends, before it switches to the look's free fallback. */
 export const PRO_GRACE_DAYS = 7
@@ -22,9 +25,33 @@ export async function linksPro(userId: string): Promise<boolean> {
   return !data.plan_expires_at || new Date(data.plan_expires_at).getTime() + PRO_GRACE_DAYS * 864e5 > Date.now()
 }
 
+/**
+ * One owner's stat rows since `since`, for all their pages. Read in pages: Supabase answers at most 1,000 rows at a time, and a year of
+ * a busy page is more than that. Works with the owner's own client (row level security) or the service role.
+ */
+export async function loadLinkStats(client: SupabaseClient<Database>, userId: string, since: string): Promise<(StatRow & { page: string })[]> {
+  const rows: (StatRow & { page: string })[] = []
+  for (;;) {
+    const { data, error } = await client
+      .from("link_page_stats")
+      // "*" and not names: `page` is missing until migration 20261224120000 has run, and counts must still load.
+      .select("*")
+      .eq("user_id", userId)
+      .gte("day", since)
+      .order("day", { ascending: false })
+      .order("link_id")
+      .range(rows.length, rows.length + 999)
+    if (error) console.error("[link-page] stats read failed:", error.message)
+    rows.push(...(data ?? []).map((r) => ({ ...r, page: r.page ?? "" })))
+    // shortcut: 50,000 rows at most (newest first), sum in SQL if a page ever gets there.
+    if (!data || data.length < 1000 || rows.length >= 50_000) return rows
+  }
+}
+
 /** Shown at /l/sample in development only, so the page can be checked without a database row. */
 const SAMPLE: PublicLinkPage = {
   handle: "sample",
+  slug: "",
   credit: true,
   avatarUrl: null,
   page: {
@@ -48,25 +75,28 @@ const SAMPLE: PublicLinkPage = {
 }
 
 /**
- * `/l/<username>`: that person's published link page. Visitors cannot read `users` or `link_pages` (row level
+ * `/l/<username>`: that person's published link page, or `/l/<username>/<slug>` for one of their other pages. Visitors cannot read `users` or `link_pages` (row level
  * security), so the one row asked for is read with the service-role client. The account photo is returned only
  * when the owner turned it on.
  */
-export const loadLinkPage = cache(async (handle: string): Promise<PublicLinkPage | null> => {
+export const loadLinkPage = cache(async (handle: string, slug = ""): Promise<PublicLinkPage | null> => {
   const name = handle.toLowerCase()
-  if (!USERNAME_PATTERN.test(name)) return null
-  if (process.env.NODE_ENV !== "production" && name === SAMPLE.handle) return SAMPLE
+  const wanted = slug.toLowerCase()
+  if (!USERNAME_PATTERN.test(name) || (wanted && !PAGE_SLUG.test(wanted))) return null
+  if (process.env.NODE_ENV !== "production" && name === SAMPLE.handle) return wanted ? null : SAMPLE
   const admin = createAdminSupabaseClient()
   if (!admin) return null
   try {
     const { data: user } = await admin.from("users").select("id, avatar_url").eq("username", name).maybeSingle()
     if (!user) return null
-    const { data } = await admin.from("link_pages").select("page").eq("user_id", user.id).eq("published", true).maybeSingle()
+    // All of this person's live pages (five at most), so the main page also loads before the `slug` column exists.
+    const { data: rows } = await admin.from("link_pages").select("*").eq("user_id", user.id).eq("published", true)
+    const data = rows?.find((r) => (r.slug ?? "") === wanted)
     if (!data) return null
     const saved = readPage(data.page)
     const [credit, pro] = await Promise.all([shouldShowCredit(user.id), linksPro(user.id)])
     const page = publicLook(saved, pro)
-    return { handle: name, page, avatarUrl: page.photo && !page.photoUrl ? user.avatar_url : null, userId: user.id, credit }
+    return { handle: name, slug: wanted, page, avatarUrl: page.photo && !page.photoUrl ? user.avatar_url : null, userId: user.id, credit }
   } catch {
     return null
   }

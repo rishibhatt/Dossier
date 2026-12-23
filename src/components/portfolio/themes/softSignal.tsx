@@ -6,7 +6,7 @@ import { Block, Bullets, cx, has, Meta, ProjectBody } from "@/components/portfol
 import type { VariantProps } from "@/components/portfolio/sections/types"
 import type { ExperienceEntry } from "@/types/dossier"
 
-import { Cover, Fold, nameVars, PARTS_CSS, Photo, Rail } from "./parts"
+import { Cover, Fold, nameVars, PARTS_CSS, PhoneBar, Photo, Rail } from "./parts"
 import type { PortfolioTheme } from "./types"
 
 type Hero = VariantProps<"hero">
@@ -158,24 +158,27 @@ function Slides({ section, ctx }: VariantProps<"projects">) {
 /** Tabs along the bottom edge, within reach of a thumb. */
 function Tabs({ items, name }: { items: NavItem[]; name: string }) {
   return (
-    <header className="ss-tabs">
-      <nav aria-label={`${name}, sections`}>
-        <ul>
-          <li>
-            <a href="#pf-top" data-th-spy="">
-              Top
-            </a>
-          </li>
-          {items.map((it) => (
-            <li key={it.href}>
-              <a href={it.href} data-th-spy="">
-                {it.label}
+    <>
+      <PhoneBar items={items} name={name} place="low" />
+      <header className="ss-tabs">
+        <nav aria-label={`${name}, sections`}>
+          <ul>
+            <li>
+              <a href="#pf-top" data-th-spy="">
+                Top
               </a>
             </li>
-          ))}
-        </ul>
-      </nav>
-    </header>
+            {items.map((it) => (
+              <li key={it.href}>
+                <a href={it.href} data-th-spy="">
+                  {it.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </header>
+    </>
   )
 }
 
@@ -255,7 +258,15 @@ ${R} .ss-slides .th-cover{aspect-ratio:16/10;margin:-.5rem -.5rem 1.1rem;border-
 ${R} .pf-chip{padding:.55rem 1.1rem;border:0;background:var(--de-bg2);font-size:.9375rem}
 ${R} .pf-shot{border-radius:1.25rem}
 ${R} .pf-sec--contact{padding-bottom:8rem}
-${R} .ss-tabs{position:sticky;top:calc(100dvh - 4.6rem);top:calc(100dvh - 4.6rem - env(safe-area-inset-bottom));z-index:30;display:flex;justify-content:center;height:0;pointer-events:none}
+@container pf (max-width:47.99rem){
+  ${R} .th-bar{--th-low-bg:var(--de-fg);color:var(--de-bg)}
+  ${R} .th-drawer>nav{border:0;border-radius:2rem 0 0 2rem;background:var(--de-fg);color:var(--de-bg)}
+  ${R} .th-drawer nav a:is(:hover,[aria-current]){color:inherit;transform:none}
+  ${R} .th-drawer nav a{padding-inline:1.1rem;margin-inline:-1.1rem;border-radius:999px;font-size:1.375rem}
+  ${R} .th-drawer nav a[aria-current]{background:var(--de-bg);color:var(--de-fg)}
+  ${R} .th-bar :focus-visible{outline-color:var(--de-bg)}
+}
+${R} .ss-tabs{position:sticky;top:calc(var(--pf-vh,100dvh) - 4.6rem);top:calc(var(--pf-vh,100dvh) - 4.6rem - env(safe-area-inset-bottom));z-index:30;display:flex;justify-content:center;height:0;pointer-events:none}
 ${R} .ss-tabs nav{max-width:calc(100cqi - 8rem);height:max-content;overflow-x:auto;scrollbar-width:none;border-radius:999px;background:color-mix(in srgb,var(--de-fg) 94%,transparent);box-shadow:0 1rem 2rem -1rem color-mix(in srgb,var(--de-fg) 60%,transparent);pointer-events:auto}
 @container pf (max-width:47.99rem){${R} .ss-tabs nav{max-width:calc(100cqi - 1.5rem)}${R} .pf-float{bottom:4rem}}
 ${R} .ss-tabs ul{display:flex;width:max-content;padding:.3rem}

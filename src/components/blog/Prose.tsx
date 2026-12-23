@@ -57,6 +57,36 @@ export function Prose({ blocks }: { blocks: readonly Block[] }) {
                 ))}
               </ol>
             )
+          case "table":
+            return (
+              <div key={i} className="mt-6 overflow-x-auto" role="region" aria-label={`Table: ${b.head.filter(Boolean).join(", ")}`} tabIndex={0}>
+                <table className="w-full min-w-[30rem] border-collapse text-left text-base leading-normal">
+                  <thead>
+                    <tr>
+                      {b.head.map((h) => (
+                        <th key={h} scope="col" className="border-b border-[var(--site-ink)] py-3 pr-4 font-semibold">
+                          {h}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {b.rows.map((r) => (
+                      <tr key={r[0]} className="align-top">
+                        <th scope="row" className="border-b border-[var(--site-rule)] py-3 pr-4 font-semibold">
+                          {r[0]}
+                        </th>
+                        {r.slice(1).map((c, k) => (
+                          <td key={k} className="border-b border-[var(--site-rule)] py-3 pr-4 text-[var(--site-ink-2)]">
+                            <Inline text={c} />
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )
           case "tip":
             return (
               <aside key={i} className="mt-8 border-l-2 border-[var(--site-accent)] bg-[var(--site-sheet)] px-5 py-4 text-[0.9375rem] leading-relaxed">

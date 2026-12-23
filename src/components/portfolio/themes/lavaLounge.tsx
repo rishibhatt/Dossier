@@ -3,7 +3,7 @@ import { Ctas, Name, Role, Socials, Tagline } from "@/components/portfolio/secti
 import { Block, Bullets, cx, has, Meta, ProjectBody } from "@/components/portfolio/sections/primitives"
 import type { VariantProps } from "@/components/portfolio/sections/types"
 
-import { canSplit, Cover, Fold, Letters, Marquee, nameVars, PARTS_CSS, Photo, Rail, skillsOf } from "./parts"
+import { canSplit, Cover, Fold, Letters, Marquee, nameVars, PARTS_CSS, PhoneBar, Photo, Rail, skillsOf } from "./parts"
 import type { PortfolioTheme } from "./types"
 
 type Hero = VariantProps<"hero">
@@ -143,19 +143,22 @@ function Belts({ section, ctx }: VariantProps<"skills">) {
 
 function Pill({ items, name }: { items: NavItem[]; name: string }) {
   return (
-    <header className="ll-nav">
-      <nav aria-label={`${name}, sections`}>
-        <ul>
-          {[{ href: "#pf-top", label: name.split(/\s+/)[0] ?? "Top" }, ...items].map((it) => (
-            <li key={it.href}>
-              <a href={it.href} data-th-spy="">
-                {it.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    </header>
+    <>
+      <PhoneBar items={items} name={name} place="low" />
+      <header className="ll-nav">
+        <nav aria-label={`${name}, sections`}>
+          <ul>
+            {[{ href: "#pf-top", label: name.split(/\s+/)[0] ?? "Top" }, ...items].map((it) => (
+              <li key={it.href}>
+                <a href={it.href} data-th-spy="">
+                  {it.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </header>
+    </>
   )
 }
 
@@ -206,8 +209,16 @@ ${R} .pf-btn:not(.pf-btn--quiet){border:2px solid transparent;background:linear-
 @media (prefers-reduced-motion:no-preference){${R} .pf-btn:not(.pf-btn--quiet){animation:ll-turn 5s linear infinite}}
 @keyframes ll-turn{to{--ll-turn:360deg}}
 ${R} .pf-btn--quiet,${R} .pf-social__link{border-color:var(--ll-edge)}
+@container pf (max-width:47.99rem){
+  ${R} .th-bar{--th-low-bg:color-mix(in srgb,var(--de-bg) 92%,transparent)}
+  ${R} .th-bar::before{border:1px solid var(--ll-edge)}
+  ${R} .th-drawer>nav{border:0;border-radius:3rem 0 0 3rem}
+  ${R} .th-drawer nav a{padding-inline:1.25rem;margin-inline:-1.25rem;border-radius:999px;transition:background-color .3s,padding .5s cubic-bezier(.34,1.5,.5,1)}
+  ${R} .th-drawer nav a:is(:hover,[aria-current]){transform:none}
+  ${R} .th-drawer nav a[aria-current]{padding-inline:1.75rem;background:var(--de-primary);color:var(--de-on-primary)}
+}
 ${R} .ll-nav{position:sticky;top:0;z-index:30;height:0;pointer-events:none}
-${R} .ll-nav nav{position:absolute;left:50%;top:calc(100dvh - 4.25rem);max-width:min(100cqi - 2rem,56rem);translate:-50% 0;overflow-x:auto;scrollbar-width:none;border:1px solid var(--ll-edge);border-radius:999px;background:color-mix(in srgb,var(--de-bg) 88%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);pointer-events:auto}
+${R} .ll-nav nav{position:absolute;left:50%;top:calc(var(--pf-vh,100dvh) - 4.25rem);max-width:min(100cqi - 2rem,56rem);translate:-50% 0;overflow-x:auto;scrollbar-width:none;border:1px solid var(--ll-edge);border-radius:999px;background:color-mix(in srgb,var(--de-bg) 88%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);pointer-events:auto}
 ${R} .ll-nav ul{display:flex;width:max-content;padding:.25rem}
 ${R} .ll-nav a{display:flex;align-items:center;min-height:2.75rem;padding-inline:1rem;border-radius:999px;font-size:.9375rem;color:var(--de-muted);white-space:nowrap;transition:color .2s,background-color .3s,padding .5s cubic-bezier(.34,1.5,.5,1)}
 ${R} .ll-nav a:hover{color:var(--de-fg)}

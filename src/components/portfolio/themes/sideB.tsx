@@ -1,18 +1,17 @@
-import { useId } from "react"
 
 import type { NavItem } from "@/components/layouts/PortfolioShell"
 import { Ctas, Name, Role, Socials, Tagline } from "@/components/portfolio/sections/hero"
 import { Block, Bullets, cx, has, ProjectBody } from "@/components/portfolio/sections/primitives"
 import type { VariantProps } from "@/components/portfolio/sections/types"
 
-import { Cover, Fold, nameVars, PARTS_CSS, Photo } from "./parts"
+import { Cover, Fold, nameVars, PARTS_CSS, PhoneBar, Photo } from "./parts"
 import type { PortfolioTheme } from "./types"
 
 type Hero = VariantProps<"hero">
 
 /** A pressed record. With a name, it runs round the label the way a record company's would. */
 function Disc({ name, photo }: { name?: string; photo?: string }) {
-  const id = useId()
+  const id = "sb-disc-" // drawn once with a name or photo; no hooks, they break the ZIP export
   return (
     <svg className="sb-disc" viewBox="0 0 400 400" aria-hidden="true" focusable="false" data-sb-disc={name ? "" : undefined}>
       <circle cx="200" cy="200" r="199" fill="#131211" />
@@ -135,25 +134,28 @@ function Tracks({ section, ctx }: VariantProps<"experience">) {
 /** A player along the bottom: sections are the queue, the one on screen is playing. */
 function Player({ items, name }: { items: NavItem[]; name: string }) {
   return (
-    <header className="sb-player">
-      <nav aria-label={`${name}, sections`}>
-        <span className="sb-player__bar" aria-hidden="true" />
-        <ul>
-          {[{ href: "#pf-top", label: "Intro" }, ...items].map((it) => (
-            <li key={it.href}>
-              <a href={it.href} data-th-spy="">
-                <span className="sb-eq" aria-hidden="true">
-                  <i />
-                  <i />
-                  <i />
-                </span>
-                {it.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    </header>
+    <>
+      <PhoneBar items={items} name={name} place="low" />
+      <header className="sb-player">
+        <nav aria-label={`${name}, sections`}>
+          <span className="sb-player__bar" aria-hidden="true" />
+          <ul>
+            {[{ href: "#pf-top", label: "Intro" }, ...items].map((it) => (
+              <li key={it.href}>
+                <a href={it.href} data-th-spy="">
+                  <span className="sb-eq" aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                  {it.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </header>
+    </>
   )
 }
 
@@ -227,8 +229,21 @@ ${R} .sb-track .pf-item__title{font-size:1.25rem}
 ${R} .sb-track :is(.th-fold__body,.pf-bullets,.pf-desc){color:var(--de-fg)}
 ${R} .sb-track .th-fold__body{padding:0 0 1.4rem 3.5rem}
 ${R} .sb-track>.th-fold__head>svg{color:var(--de-fg)}
+@container pf (max-width:47.99rem){
+  ${R} .th-bar{--th-low-bg:#131211;color:#f7f3ea}
+  ${R} .th-bar::before{border-radius:.9rem}
+  ${R} .th-bar::after{content:"";position:absolute;left:1.5rem;right:1.5rem;top:var(--th-low);height:3px;background:var(--de-accent);transform-origin:0 50%;scale:0 1}
+  ${R} .th-drawer>nav{border:0;background:#131211;color:#f7f3ea}
+  ${R} .th-drawer nav ul{counter-reset:track}
+  ${R} .th-drawer nav li{counter-increment:track;border-top:1px solid #35312c}
+  ${R} .th-drawer nav a{min-height:3.5rem;font-size:1.375rem}
+  ${R} .th-drawer nav a::before{content:counter(track,decimal-leading-zero);width:1.75rem;font-family:var(--de-font-body);font-size:.9375rem;font-variant-numeric:tabular-nums;color:#cfc8bb}
+  ${R} .th-drawer nav a:is(:hover,[aria-current]){color:var(--de-accent)}
+  ${R} .th-bar :focus-visible{outline-color:#fff}
+}
+@supports (animation-timeline:scroll()){${R} .th-bar::after{animation:sb-play linear both;animation-timeline:scroll(nearest block)}}
 ${R} .sb-player{position:sticky;top:0;z-index:30;height:0;pointer-events:none}
-${R} .sb-player nav{position:absolute;left:50%;top:calc(100dvh - 4.5rem);max-width:min(100cqi - 1.5rem,60rem);translate:-50% 0;overflow-x:auto;scrollbar-width:none;border-radius:.9rem;background:#131211;color:#f7f3ea;pointer-events:auto;box-shadow:0 1rem 2rem -.8rem rgb(0 0 0 / .6)}
+${R} .sb-player nav{position:absolute;left:50%;top:calc(var(--pf-vh,100dvh) - 4.5rem);max-width:min(100cqi - 1.5rem,60rem);translate:-50% 0;overflow-x:auto;scrollbar-width:none;border-radius:.9rem;background:#131211;color:#f7f3ea;pointer-events:auto;box-shadow:0 1rem 2rem -.8rem rgb(0 0 0 / .6)}
 ${R} .sb-player__bar{position:sticky;display:block;left:0;width:100%;height:3px;background:var(--de-accent);transform-origin:0 50%;scale:0 1}
 @supports (animation-timeline:scroll()){${R} .sb-player__bar{animation:sb-play linear both;animation-timeline:scroll(nearest block)}}
 @keyframes sb-play{to{scale:1 1}}

@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils"
 const MAIN: Record<Exclude<PlanId, "free">, ProductId> = { starter: "starter", pro: "pro_year" }
 
 /** The live price of a plan's main product for this visitor: the same numbers /pricing, billing and checkout use. */
-function usePlanPrice(plan: Exclude<PlanId, "free">): { now: number; cur: Currency; full: number; price: number; sale: Offer | null } {
+export function usePlanPrice(plan: Exclude<PlanId, "free">): { now: number; cur: Currency; full: number; price: number; sale: Offer | null } {
   const { now, currency, offer } = useOffer()
   const cur = currency ?? DEFAULT_CURRENCY
   const full = PRODUCTS[MAIN[plan]].price[cur]

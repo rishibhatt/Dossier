@@ -140,10 +140,12 @@ ${R} .pf-item__title{font-size:clamp(1.5rem,3.6cqi,2.25rem);line-height:1.08;let
 ${R} .pf-nav{border:0;background:var(--bn-ink);color:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}
 ${R} .pf-nav__brand{text-transform:uppercase;letter-spacing:.02em}
 ${R} .pf-nav a.pf-nav__link{color:#ffffffd0;font-weight:500}
-${R} .pf-nav a.pf-nav__link:hover{color:var(--de-accent)}
-${R} .pf-nav__menu summary{border-color:#fff6;border-radius:0}
-${R} .pf-nav__menu ul{background:var(--bn-ink);border-color:#fff4;border-radius:0}
-${R} .pf-nav__menu a.pf-nav__link:hover{background:#fff1}
+${R} .pf-nav a.pf-nav__link:is(:hover,[aria-current]){color:var(--de-accent)}
+${R} .pf-nav .th-drawer>summary{border-color:#fff6;border-radius:0}
+${R} .th-drawer>nav{border:0;background:var(--bn-ink);color:#fff}
+${R} .th-drawer nav a{font-size:clamp(2rem,9cqi,2.75rem);line-height:1;text-transform:uppercase}
+${R} .th-drawer nav a:is(:hover,[aria-current]){color:var(--de-accent)}
+${R} .pf-nav :focus-visible{outline-color:var(--de-accent)}
 
 ${R} .pf-rows{display:grid;gap:clamp(1rem,2.5cqi,1.5rem)}
 ${R} .pf-rows>li{position:relative;border:0!important;padding:0;gap:0;background:var(--de-accent);color:var(--bn-ink);-webkit-mask:radial-gradient(circle at var(--cut-x) 0,#0000 .7rem,#000 .74rem) top/100% 51% no-repeat,radial-gradient(circle at var(--cut-x) 100%,#0000 .7rem,#000 .74rem) bottom/100% 51% no-repeat;mask:radial-gradient(circle at var(--cut-x) 0,#0000 .7rem,#000 .74rem) top/100% 51% no-repeat,radial-gradient(circle at var(--cut-x) 100%,#0000 .7rem,#000 .74rem) bottom/100% 51% no-repeat;--cut-x:-2rem;transition:rotate .4s var(--bn-ease),translate .4s var(--bn-ease)}

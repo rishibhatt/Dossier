@@ -18,6 +18,8 @@ export type Block =
   | { t: "ul"; items: string[] }
   | { t: "ol"; items: string[] }
   | { t: "tip"; text: string }
+  /** The first cell of each row is its heading. */
+  | { t: "table"; head: string[]; rows: string[][] }
 
 export type Post = {
   slug: string
@@ -645,7 +647,7 @@ export function getPost(slug: string): Post | undefined {
 }
 
 export function readingMinutes(post: Post): number {
-  const words = post.body.reduce((n, b) => n + ("text" in b ? b.text.split(/\s+/).length : b.items.join(" ").split(/\s+/).length), 0)
+  const words = post.body.reduce((n, b) => n + ("text" in b ? b.text.split(/\s+/).length : (b.t === "table" ? b.rows.flat() : b.items).join(" ").split(/\s+/).length), 0)
   return Math.max(2, Math.round(words / 220))
 }
 

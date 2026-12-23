@@ -6,7 +6,7 @@ import { Ctas, Name, Role, Socials, Tagline } from "@/components/portfolio/secti
 import { Block, Bullets, cx, has, Meta, ProjectBody } from "@/components/portfolio/sections/primitives"
 import type { VariantProps } from "@/components/portfolio/sections/types"
 
-import { Cover, figuresOf, Fold, Marquee, nameVars, PARTS_CSS, Photo, skillsOf } from "./parts"
+import { Cover, figuresOf, Fold, Marquee, nameVars, PARTS_CSS, PhoneBar, Photo, skillsOf } from "./parts"
 import type { PortfolioTheme } from "./types"
 
 type Hero = VariantProps<"hero">
@@ -33,13 +33,13 @@ const bento = (kind: "split" | "banner" | "card") =>
         {src ? <Photo src={src} alt={name} className="ns-tile ns-tile--photo" /> : null}
         <div className="ns-row">
           {job ? (
-            <a className="ns-tile ns-tile--link" href="#portfolio-section-experience">
+            <a className="ns-tile ns-tile--link" href={p.ctx.links.experience}>
               <span>{job.duration}</span>
               <b>{[job.role, job.company].filter(has).join(", ")}</b>
             </a>
           ) : null}
           {figures.map((f, i) => (
-            <a key={i} className="ns-tile ns-tile--fig" href="#portfolio-section-highlights">
+            <a key={i} className="ns-tile ns-tile--fig" href={p.ctx.links.highlights}>
               <b>{f.value}</b>
               <span>{f.label}</span>
             </a>
@@ -112,24 +112,27 @@ function Log({ section, ctx }: VariantProps<"experience">) {
 
 function Strip({ items, name }: { items: NavItem[]; name: string }) {
   return (
-    <header className="ns-nav">
-      <nav aria-label={`${name}, sections`}>
-        <ul>
-          <li>
-            <a href="#pf-top" data-th-spy="">
-              {name.split(/\s+/)[0]}
-            </a>
-          </li>
-          {items.map((it) => (
-            <li key={it.href}>
-              <a href={it.href} data-th-spy="">
-                {it.label}
+    <>
+      <PhoneBar items={items} name={name} />
+      <header className="ns-nav">
+        <nav aria-label={`${name}, sections`}>
+          <ul>
+            <li>
+              <a href="#pf-top" data-th-spy="">
+                {name.split(/\s+/)[0]}
               </a>
             </li>
-          ))}
-        </ul>
-      </nav>
-    </header>
+            {items.map((it) => (
+              <li key={it.href}>
+                <a href={it.href} data-th-spy="">
+                  {it.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </header>
+    </>
   )
 }
 
@@ -148,6 +151,12 @@ export const nightShift: PortfolioTheme = {
 ${R}{--de-max:76rem!important;--ns-r:1.1rem;--ns-line:color-mix(in srgb,var(--de-fg) 13%,transparent)}
 ${R} .pf-sec{background:none}
 ${R} .pf-sec+.pf-sec{border-top:0!important}
+@container pf (max-width:47.99rem){
+  ${R} .th-bar{border-bottom:1px solid var(--ns-line)}
+  ${R} .th-drawer>nav{background:var(--de-bg);border-color:var(--ns-line)}
+  ${R} .th-drawer nav li+li{border-top:1px solid var(--ns-line)}
+  ${R} .th-drawer nav a{min-height:3.5rem;font-size:1.375rem}
+}
 ${R} .ns-nav{position:sticky;top:0;z-index:30;border-bottom:1px solid var(--ns-line);background:color-mix(in srgb,var(--de-bg) 86%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 ${R} .ns-nav nav{max-width:calc(var(--de-max) + 2*var(--de-pad-x));margin-inline:auto;padding-inline:calc(var(--de-pad-x) - .75rem);overflow-x:auto;scrollbar-width:none}
 ${R} .ns-nav ul{display:flex;width:max-content}

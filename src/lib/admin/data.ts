@@ -199,7 +199,7 @@ export async function getUserDetail(admin: Admin, id: string) {
   if (!user) return null
   const recent = { ascending: false }
 
-  const [bal, ledger, portfolios, asReferrer, asReferee, subs, usage, emails, resumes, letters, linkPage, auth] = await Promise.all([
+  const [bal, ledger, portfolios, asReferrer, asReferee, subs, usage, emails, resumes, letters, linkPages, auth] = await Promise.all([
     admin.from("credit_balances").select("balance").eq("user_id", id).maybeSingle(),
     admin.from("credit_ledger").select("id, delta, reason, created_at").eq("user_id", id).order("created_at", recent).limit(20),
     admin.from("published_portfolios").select("slug, indexable, created_at, updated_at").eq("user_id", id).order("updated_at", recent),
@@ -210,7 +210,7 @@ export async function getUserDetail(admin: Admin, id: string) {
     admin.from("email_log").select("kind, created_at").eq("user_id", id).order("created_at", recent).limit(30),
     admin.from("resumes").select("title, created_at").eq("user_id", id).order("created_at", recent).limit(20),
     admin.from("cover_letters").select("title, created_at").eq("user_id", id).order("created_at", recent).limit(20),
-    admin.from("link_pages").select("published, created_at").eq("user_id", id).maybeSingle(),
+    admin.from("link_pages").select("published, created_at").eq("user_id", id).order("created_at", recent),
     admin.auth.admin.getUserById(id).then((r) => r.data.user, () => null),
   ])
 
@@ -233,7 +233,7 @@ export async function getUserDetail(admin: Admin, id: string) {
     ...(resumes.data ?? []).map((r) => ({ at: r.created_at, text: "Saved a resume", detail: r.title })),
     ...(letters.data ?? []).map((r) => ({ at: r.created_at, text: "Saved a cover letter", detail: r.title })),
     ...(portfolios.data ?? []).map((p) => ({ at: p.created_at, text: "Published a site", detail: `/p/${p.slug}` })),
-    ...(linkPage.data ? [{ at: linkPage.data.created_at, text: "Made a link page", detail: linkPage.data.published ? "live" : "not published" }] : []),
+    ...(linkPages.data ?? []).map((l) => ({ at: l.created_at, text: "Made a link page", detail: l.published ? "live" : "not published" })),
     ...(subs.data ?? []).map((s) => ({ at: s.created_at, text: `Paid for ${s.plan}`, detail: `${s.provider}, ${s.status}` })),
     ...(ledger.data ?? []).map((l) => ({ at: l.created_at, text: `${l.delta > 0 ? "Got" : "Used"} ${Math.abs(l.delta)} credit${Math.abs(l.delta) === 1 ? "" : "s"}`, detail: l.reason.replace(/_/g, " ") })),
     ...(emails.data ?? []).map((m) => ({ at: m.created_at, text: "We emailed them", detail: emailLabel(m.kind) })),
@@ -247,7 +247,7 @@ export async function getUserDetail(admin: Admin, id: string) {
     balance: bal.data?.balance ?? 0,
     portfolios: (portfolios.data ?? []).map((p) => ({ ...p, views: views.get(p.slug) ?? 0 })),
     resumes: resumes.data?.length ?? 0,
-    linkPage: Boolean(linkPage.data?.published),
+    linkPage: (linkPages.data ?? []).some((l) => l.published),
     referred,
     referredBy: asReferee.data,
     timeline,

@@ -83,7 +83,7 @@ export default async function LinksPostPage({ params }: Props) {
         {/* eslint-disable-next-line @next/next/no-img-element -- the generated share card, as a cover */}
         <img src={image(post.slug)} alt={`Cover for: ${post.title}`} width={1200} height={630} className="mb-12 h-auto w-full rounded-3xl" />
         <div className="grid gap-12 lg:grid-cols-12">
-          <article className="lk-prose lg:col-span-8">
+          <article className="lk-prose min-w-0 lg:col-span-8">
             <Prose blocks={post.body} />
             {post.faq?.length ? (
               <section aria-labelledby="post-faq" className="mt-14 max-w-[40rem] border-t border-[var(--lk-line)] pt-8">

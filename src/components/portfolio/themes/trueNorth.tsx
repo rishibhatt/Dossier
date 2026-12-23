@@ -145,10 +145,11 @@ ${R} .pf-sec+.pf-sec{border-top:0!important}
 ${R} .tn-bar{display:contents}
 ${R} .th-bar{border-bottom:1px solid var(--de-fg)}
 ${R} .tn-ruler{display:none}
+@media (pointer:coarse){${R} .tn-ruler a{min-height:2.75rem!important}}
 @container pf (min-width:64rem){
   ${R} .tn-bar{display:none}
   ${R} .tn-ruler{display:block;position:sticky;top:0;z-index:30;height:0}
-  ${R} .tn-ruler nav{display:flex;align-items:center;width:9.5rem;height:100dvh;max-height:100vh;pointer-events:none;background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--de-fg) 55%,transparent) 0 1px,transparent 1px .7rem) 0 0/.7rem 100% no-repeat}
+  ${R} .tn-ruler nav{display:flex;align-items:safe center;overflow-y:auto;scrollbar-width:none;width:9.5rem;height:var(--pf-vh,100dvh);pointer-events:none;background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--de-fg) 55%,transparent) 0 1px,transparent 1px .7rem) 0 0/.7rem 100% no-repeat}
   ${R} .tn-ruler a{display:flex;align-items:center;gap:.6rem;min-height:2rem;font-size:.875rem;color:var(--de-muted);pointer-events:auto;transition:color .2s}
   ${R} .tn-ruler a::before{content:"";width:2.6rem;height:2px;background:currentColor;transform:scaleX(.5);transform-origin:left;transition:transform .45s var(--th-ease)}
   ${R} .tn-ruler a span{transform:translateX(-1.3rem);transition:transform .45s var(--th-ease)}

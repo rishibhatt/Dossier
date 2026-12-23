@@ -49,7 +49,9 @@ export function revealSection(root: HTMLElement | null, id: string, tries = 12) 
     return
   }
   const scroller = root.querySelector<HTMLElement>("[data-canvas-scroll]") ?? root
-  const top = el.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - 24
+  const box = scroller.getBoundingClientRect()
+  // the page is drawn scaled down on desktop
+  const top = (el.getBoundingClientRect().top - box.top) / (box.width / scroller.offsetWidth || 1) + scroller.scrollTop - 24
   scroller.scrollTo({ top, behavior: reduced() ? "auto" : "smooth" })
   if (reduced()) return
   gsap.fromTo(

@@ -10,6 +10,10 @@ export const LINKS_HOME = "/links"
 export const LINKS_SITE = "Links by Dossier"
 
 export const LINKS_EDITOR = "/links/studio"
+/** The Links folder on the dashboard: the page, its visits and clicks. */
+export const LINKS_FOLDER = "/dashboard#links"
+/** Logging in from Links lands in the Links folder; someone already signed in is sent straight there. */
+export const LINKS_LOGIN = `/login?next=${encodeURIComponent(LINKS_FOLDER)}`
 /** When the comparison facts below were checked on the rivals' public pages. */
 export const RIVALS_CHECKED = "2026-12-18"
 
@@ -198,7 +202,9 @@ export const getRival = (slug: string) => RIVALS.find((r) => r.slug === slug)
 
 export const LINKS_FAQ: [string, string][] = [
   ["Is it free?", "Yes. Unlimited links, six looks, visit and click counts for 28 days, and your own link at dossier-cv.com/@yourname. A small Dossier badge sits in the corner."],
-  ["What do paid plans add?", "No badge, and clicks for each link over 365 days. Any Dossier plan counts, including the $9 one-time Starter."],
+  ["What do paid plans add?", "Any Dossier plan, including the $9 one-time Starter, removes the badge and adds clicks for each link, where visitors came from, a full year of history and a CSV download. Pro adds the seven Pro looks and up to five link pages."],
+  ["Can I have more than one link page?", "Yes, on Pro: up to five, each with its own address (such as /@yourname/shop), look and counts. If Pro ends, the pages you made stay live and editable; you just cannot add another."],
+  ["How are clicks counted?", "By visitor, not by tap. A visit counts once in 24 hours per browser and a click once an hour per link. Known bots, scripts and your own visits are left out."],
   ["Is it the same account as my Dossier portfolio?", "Yes. One account, one username: your link page is /@yourname and your portfolio is /u/yourname."],
   ["Can I sell things or collect emails on it?", "Not on the page itself. Link to your shop, booking page or newsletter sign-up."],
   ["Do the animations slow the page down?", "Your name and links rise into place once when the page opens, in about a second. If your phone is set to reduce motion, nothing moves."],

@@ -3,7 +3,7 @@ import { Ctas, Name, Role, Socials, Tagline } from "@/components/portfolio/secti
 import { Block, cx, has, photosOf, ProjectBody } from "@/components/portfolio/sections/primitives"
 import type { VariantProps } from "@/components/portfolio/sections/types"
 
-import { canSplit, Letters, Marked, nameVars, PARTS_CSS, Photo } from "./parts"
+import { canSplit, Letters, Marked, nameVars, PARTS_CSS, PhoneBar, Photo } from "./parts"
 import type { PortfolioTheme } from "./types"
 
 type Hero = VariantProps<"hero">
@@ -62,19 +62,22 @@ const About = (p: VariantProps<"about">) => (
 /** A ruler down the edge: the longest tick is where you are, and it names itself. */
 function Ruler({ items, name }: { items: NavItem[]; name: string }) {
   return (
-    <header className="ff-ruler">
-      <nav aria-label={`${name}, sections`}>
-        <ul>
-          {[{ href: "#pf-top", label: "Top" }, ...items].map((it) => (
-            <li key={it.href}>
-              <a href={it.href} data-th-spy="">
-                <span>{it.label}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    </header>
+    <>
+      <PhoneBar items={items} name={name} place="float" />
+      <header className="ff-ruler">
+        <nav aria-label={`${name}, sections`}>
+          <ul>
+            {[{ href: "#pf-top", label: "Top" }, ...items].map((it) => (
+              <li key={it.href}>
+                <a href={it.href} data-th-spy="">
+                  <span>{it.label}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </header>
+    </>
   )
 }
 
@@ -115,14 +118,22 @@ ${R} .pf-btn--quiet:hover{background:var(--de-bg);border-color:var(--de-fg)}
 @container pf (min-width:64rem){
   ${SIDE} .pf-main{display:grid;grid-template-columns:minmax(22rem,27rem) minmax(0,1fr);align-items:start}
   ${SIDE} .pf-main>*{grid-column:2;min-width:0}
-  ${SIDE} .pf-main>.pf-sec--hero{position:sticky;top:0;grid-column:1;grid-row:1/span 60;height:100dvh}
+  ${SIDE} .pf-main>.pf-sec--hero{position:sticky;top:0;grid-column:1;grid-row:1/span 60;height:var(--pf-vh,100dvh)}
   ${SIDE} .ff-pane{height:100%;padding-inline:2rem}
   ${SIDE} .ff-pane--split .ff-words{margin-top:auto}
   ${SIDE} .pf-sec:not(.pf-sec--hero){padding-inline-end:2rem}
 }
+@container pf (max-width:47.99rem){
+  ${R} .th-drawer:not([open])>summary{border-radius:999px;background:var(--de-fg);color:var(--de-bg)}
+  ${R} .th-drawer>nav{border:0;background:linear-gradient(170deg,color-mix(in oklab,var(--de-primary) 20%,var(--de-bg)),var(--de-bg2) 70%)}
+  ${R} .th-drawer nav a:is(:hover,[aria-current]){transform:none}
+  ${R} .th-drawer nav a::before{content:"";flex:none;width:1.1rem;height:2px;background:var(--de-muted);transition:width .4s var(--th-ease),background-color .2s}
+  ${R} .th-drawer nav a:is(:hover,[aria-current])::before{width:2.5rem;background:var(--de-primary)}
+}
 ${R} .ff-ruler{position:sticky;top:0;z-index:30;height:0}
-${R} .ff-ruler nav{position:absolute;right:0;top:0;height:100dvh;display:none;align-items:center;pointer-events:none}
+${R} .ff-ruler nav{position:absolute;right:0;top:0;height:var(--pf-vh,100dvh);display:none;align-items:safe center;overflow-y:auto;scrollbar-width:none;pointer-events:none}
 @container pf (min-width:48rem){${R} .ff-ruler nav{display:flex}}
+@media (pointer:coarse){${R} .ff-ruler a{min-height:2.75rem!important}}
 ${R} .ff-ruler a{display:flex;align-items:center;justify-content:flex-end;gap:.6rem;min-height:1.75rem;padding-inline:2rem .6rem;font-size:.8125rem;pointer-events:auto}
 ${R} .ff-ruler a::after{content:"";width:1.1rem;height:2px;background:var(--de-muted);transition:width .4s var(--th-ease),background-color .2s}
 ${R} .ff-ruler a span{padding:.2rem .6rem;border-radius:999px;background:var(--de-fg);color:var(--de-bg);opacity:0;transform:translateX(.5rem);transition:opacity .2s,transform .4s var(--th-ease)}

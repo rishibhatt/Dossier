@@ -12,6 +12,16 @@ import type { ThemeId } from "@/features/tools/linkPage"
 gsap.registerPlugin(useGSAP, SplitText, Draggable)
 
 const MOTION_OK = "(prefers-reduced-motion: no-preference)"
+
+/** Set by the Studio to the owner's username, so their own signed-out visits in this browser are not counted. */
+export const OWN_PAGE_KEY = "dossier_own_page"
+const stored = (key: string) => {
+  try {
+    return localStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
 const FINE_POINTER = "(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)"
 const FLAP_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
 
@@ -152,20 +162,30 @@ export function LinkPageMotion({ theme, name, children }: { theme: ThemeId; name
  * Counts the visit (once a day per browser) and every link opened, for the owner's stats. sendBeacon, so a click
  * that leaves the page is still counted and nothing waits on it. The server rate-limits and drops owner visits.
  */
-export function LinkStats({ handle }: { handle: string }) {
+export function LinkStats({ handle, page }: { handle: string; page: string }) {
   useEffect(() => {
-    const send = (link?: string) => navigator.sendBeacon?.("/api/link-page/hit", JSON.stringify({ handle, link }))
-    const key = `dossier_lp_seen_${handle}`
+    // The owner, signed out: their Studio marked this browser. Signed in, the server knows them.
+    // Not `looksAutomated()`: its zero window width check can match the in-app browsers most bio links open in.
+    if (navigator.webdriver || stored(OWN_PAGE_KEY) === handle) return
+    const send = (link?: string) => navigator.sendBeacon?.("/api/link-page/hit", JSON.stringify({ handle, page, link, ref: document.referrer.slice(0, 500) }))
+    const key = `dossier_lp_seen_${handle}${page ? `/${page}` : ""}`
     const today = new Date().toISOString().slice(0, 10)
-    try {
-      if (localStorage.getItem(key) !== today) {
+    // A page loaded ahead of time or in a background tab is a visit only once it is on screen.
+    const visit = () => {
+      if (document.visibilityState !== "visible") return
+      document.removeEventListener("visibilitychange", visit)
+      if (stored(key) === today || !send()) return
+      try {
         localStorage.setItem(key, today)
-        send()
+      } catch {
+        /* storage blocked: the server still counts one visit a day */
       }
-    } catch {
-      send()
     }
+    document.addEventListener("visibilitychange", visit)
+    visit()
     const click = (e: MouseEvent) => {
+      // Middle click opens a link, right click does not. A prevented click is a dragged sticker.
+      if (e.defaultPrevented || e.button > 1) return
       const id = (e.target as Element | null)?.closest<HTMLElement>("[data-link]")?.dataset.link
       if (id) send(id)
     }
@@ -174,8 +194,9 @@ export function LinkStats({ handle }: { handle: string }) {
     return () => {
       document.removeEventListener("click", click)
       document.removeEventListener("auxclick", click)
+      document.removeEventListener("visibilitychange", visit)
     }
-  }, [handle])
+  }, [handle, page])
   return null
 }
 

@@ -1,13 +1,13 @@
-import { Fragment, type CSSProperties, type ReactNode } from "react"
+import { Fragment, type ComponentProps, type CSSProperties, type ReactNode } from "react"
 
-import type { NavItem } from "@/components/layouts/PortfolioShell"
+import { Drawer, type NavItem } from "@/components/layouts/PortfolioShell"
 import { cx, has } from "@/components/portfolio/sections/primitives"
 import type { RenderCtx, VariantProps } from "@/components/portfolio/sections/types"
 import type { PortfolioDocument, PortfolioSectionType, ProjectEntry } from "@/types/dossier"
 
 /**
  * Pieces shared by the themes. Server-safe, and whole without JavaScript (ZIP export): `enhance.ts` adds the
- * arrows, drawer closing and section tracking, `motion.ts` the movement. Their rules are in PARTS_CSS.
+ * arrows, `navigation.ts` the scrolling and the menu, `motion.ts` the movement. Their rules are in PARTS_CSS.
  */
 
 /** Longest word, so a long surname scales the headline down instead of breaking mid-word. */
@@ -115,32 +115,27 @@ export function Marquee({ words, className }: { words: readonly string[]; classN
   )
 }
 
-/** Name on the left, side drawer on the right. A plain <details>, so it opens without a script. */
-export function DrawerBar({ items, name, label = "Menu", children }: { items: NavItem[]; name: string; label?: string; children?: ReactNode }) {
+/** Name on the left, side menu on the right. */
+export function DrawerBar({ items, name, label, icons }: { items: NavItem[]; name: string } & Pick<ComponentProps<typeof Drawer>, "label" | "icons">) {
   return (
     <header className="th-bar">
       <a className="th-bar__brand" href="#pf-top">
         {name}
       </a>
-      {children}
-      <details className="th-drawer" data-th-drawer="">
-        <summary>
-          <span className="th-drawer__open">{label}</span>
-          <span className="th-drawer__close">Close</span>
-        </summary>
-        <nav aria-label="Portfolio sections">
-          <ul>
-            {items.map((it) => (
-              <li key={it.href}>
-                <a href={it.href} data-th-spy="">
-                  {it.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </details>
+      <Drawer items={items} label={label} icons={icons} />
     </header>
+  )
+}
+
+/**
+ * For looks whose wide nav is a strip, dock or ruler: on a phone this stands in for the <header> after it.
+ * `float`: only the button, over the page. `low`: the bar sits at the bottom edge, near the thumb.
+ */
+export function PhoneBar({ place, ...bar }: ComponentProps<typeof DrawerBar> & { place?: "float" | "low" }) {
+  return (
+    <div className={cx("th-phone", place && `th-phone--${place}`)}>
+      <DrawerBar {...bar} />
+    </div>
   )
 }
 
@@ -239,18 +234,6 @@ export const PARTS_CSS = String.raw`
 .th-marquee span{display:flex;flex:none}
 .th-marquee i{flex:none;font-style:normal;white-space:nowrap}
 @keyframes th-marquee{to{transform:translateX(-50%)}}
-.th-bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:3.75rem;padding-inline:var(--de-pad-x);background:var(--de-bg);color:var(--de-fg)}
-.th-bar__brand{min-width:0;padding-block:.75rem;overflow:hidden;font-family:var(--de-font-display);font-weight:var(--de-w-heading);white-space:nowrap;text-overflow:ellipsis}
-.th-drawer>summary{position:relative;z-index:3;display:flex;align-items:center;min-height:2.75rem;padding-inline:1rem;list-style:none;cursor:pointer;font-size:.9375rem;font-weight:500}
-.th-drawer>summary::-webkit-details-marker{display:none}
-.th-drawer__close,.th-drawer[open] .th-drawer__open{display:none}
-.th-drawer[open] .th-drawer__close{display:inline}
-.th-drawer[open]>summary{position:static}
-.th-drawer[open]>summary>span{position:relative;z-index:3}
-.th-drawer[open]>summary::before{content:"";position:absolute;z-index:1;left:0;top:0;width:100%;height:100dvh;background:color-mix(in srgb,#000 48%,transparent);cursor:default}
-.th-drawer>nav{position:absolute;z-index:2;right:0;top:0;width:min(25rem,100%);height:100dvh;overflow-y:auto;overscroll-behavior:contain;padding:5.5rem clamp(1.5rem,5cqi,2.5rem) 2.5rem;background:var(--de-bg2);color:var(--de-fg);border-left:1px solid var(--de-border)}
-.th-drawer nav a{display:block;padding-block:.5rem;font-family:var(--de-font-display);font-weight:var(--de-w-heading);font-size:clamp(1.5rem,5cqi,2rem);line-height:1.2;transition:color .2s,transform .35s var(--th-ease)}
-.th-drawer nav a:hover,.th-drawer nav a[aria-current]{color:var(--de-primary);transform:translateX(.4rem)}
 .th-fold__head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.25rem 1rem;list-style:none}
 summary.th-fold__head{cursor:pointer}
 summary.th-fold__head::-webkit-details-marker{display:none}
@@ -269,12 +252,6 @@ summary.th-fold__head::-webkit-details-marker{display:none}
 @media (prefers-reduced-motion:no-preference){
   .th-marquee>div{animation:th-marquee var(--th-speed,36s) linear infinite}
   .th-marquee:hover>div{animation-play-state:paused}
-  .th-drawer[open]>nav{animation:th-slide .5s var(--th-ease)}
-  .th-drawer[open]>summary::before{animation:th-fade .3s}
-  .th-drawer[open] li{animation:th-rise .55s var(--th-ease) backwards;animation-delay:calc(60ms + sibling-index()*35ms)}
 }
 @media (prefers-reduced-motion:reduce){.pf *{transition-duration:.01ms!important}}
-@keyframes th-slide{from{transform:translateX(100%)}}
-@keyframes th-fade{from{opacity:0}}
-@keyframes th-rise{from{opacity:0;transform:translateX(1.5rem)}}
 `

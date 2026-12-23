@@ -1,4 +1,4 @@
-import { useId, type CSSProperties } from "react"
+import { type CSSProperties } from "react"
 
 import type { NavItem } from "@/components/layouts/PortfolioShell"
 import { Ctas, Name, Role, Socials, Tagline } from "@/components/portfolio/sections/hero"
@@ -6,7 +6,7 @@ import { Block, Bullets, cx, has, ProjectBody } from "@/components/portfolio/sec
 import type { VariantProps } from "@/components/portfolio/sections/types"
 
 import { factsOf } from "./cast"
-import { Cover, figuresOf, Fold, nameVars, PARTS_CSS, Photo, SECTION_ICON } from "./parts"
+import { Cover, figuresOf, Fold, nameVars, PARTS_CSS, PhoneBar, Photo, SECTION_ICON } from "./parts"
 import type { PortfolioTheme } from "./types"
 
 type Hero = VariantProps<"hero">
@@ -44,7 +44,7 @@ function Stamp({ src, name }: { src?: string; name: string }) {
 
 /** Cancels the stamp with the place on the resume, or the name when no place is given. */
 function Postmark({ text }: { text: string }) {
-  const id = useId()
+  const id = "le-postmark" // no hooks: they break the ZIP export
   return (
     <svg className="le-mark" viewBox="0 0 230 100" aria-hidden="true" focusable="false">
       <g fill="none" stroke="currentColor" strokeWidth="2.4">
@@ -216,6 +216,7 @@ function Desk({ items, name }: { items: NavItem[]; name: string }) {
           <span className="le-load__rule" />
         </div>
       </div>
+      <PhoneBar items={items} name={name} place="float" icons={SECTION_ICON} />
       <header className="le-nav">
         <nav aria-label="Portfolio sections">
           <ul>
@@ -266,7 +267,7 @@ ${R} .le-load__n{font-family:var(--de-font-display);font-size:min(34cqi,20rem);l
 ${R} .le-load__n::after{counter-reset:n var(--le-n);content:counter(n)}
 ${R} .le-load__rule{position:absolute;left:0;top:0;width:100%;height:1.6rem;background:repeating-linear-gradient(90deg,var(--de-fg) 0 1.5px,transparent 1.5px 1.2rem);transform-origin:0 50%}
 @media (prefers-reduced-motion:no-preference){
-  ${R}:not([data-pf-editing],:target,:has(:target)) .le-load>div{display:grid;animation:le-count 1.35s cubic-bezier(.5,0,.2,1) both,le-lift .7s cubic-bezier(.75,0,.2,1) 1.4s both}
+  ${R}:not([data-pf-editing],[data-pf-moved],:target,:has(:target)) .le-load>div{display:grid;animation:le-count 1.35s cubic-bezier(.5,0,.2,1) both,le-lift .7s cubic-bezier(.75,0,.2,1) 1.4s both}
   ${R} .le-load__rule{animation:le-rule 1.35s cubic-bezier(.5,0,.2,1) both}
 }
 @keyframes le-count{from{--le-n:0}to{--le-n:100}}
@@ -275,6 +276,15 @@ ${R} .le-load__rule{position:absolute;left:0;top:0;width:100%;height:1.6rem;back
 @media print{${R} .le-load{display:none}}
 
 /* nav */
+@container pf (max-width:47.99rem){
+  ${R} .th-drawer:not([open])>summary{border-radius:999px;background:var(--le-paper);color:var(--le-ink);box-shadow:var(--le-shade)}
+  ${R} .th-drawer>nav{border:0;background:var(--le-paper);color:var(--le-ink);box-shadow:var(--le-shade)}
+  ${R} .th-drawer[open]>summary{color:var(--le-ink)}
+  ${R} .th-drawer nav li+li{border-top:1px solid color-mix(in srgb,var(--le-ink) 16%,transparent)}
+  ${R} .th-drawer nav a{min-height:3.5rem;font-size:1.375rem}
+  ${R} .th-drawer nav a:is(:hover,[aria-current]){color:inherit;transform:rotate(-1.5deg) translateX(.3rem)}
+  ${R} .th-drawer nav a[aria-current] svg{color:var(--de-primary)}
+}
 ${R} .le-nav{position:sticky;top:.75rem;z-index:30;display:flex;justify-content:center;height:0;pointer-events:none}
 ${R} .le-nav nav{pointer-events:auto;height:3.25rem;max-width:calc(100% - 1.5rem);overflow-x:auto;scrollbar-width:none;border-radius:999px;background:var(--le-paper);color:var(--le-ink);box-shadow:var(--le-shade)}
 ${R} .le-nav ul{display:flex;width:max-content;padding:.25rem}

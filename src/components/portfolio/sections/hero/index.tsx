@@ -27,10 +27,10 @@ export function Tagline({ section, ctx }: P) {
 /** Real destinations only: email if present, then the first work section that exists. */
 export function Ctas({ ctx }: { ctx: P["ctx"] }) {
   const email = firstOfType(ctx.doc, "contact")?.data.email?.trim()
-  const work = firstOfType(ctx.doc, "projects")?.data.items.length
-    ? (["projects", "See projects"] as const)
-    : firstOfType(ctx.doc, "experience")?.data.items.length
-      ? (["experience", "See experience"] as const)
+  const work = ctx.links.projects
+    ? ([ctx.links.projects, "See projects"] as const)
+    : ctx.links.experience
+      ? ([ctx.links.experience, "See experience"] as const)
       : null
   if (!email && !work) return null
   return (
@@ -42,7 +42,7 @@ export function Ctas({ ctx }: { ctx: P["ctx"] }) {
         </a>
       ) : null}
       {work ? (
-        <a className="pf-btn pf-btn--quiet" href={`#portfolio-section-${work[0]}`}>
+        <a className="pf-btn pf-btn--quiet" href={work[0]}>
           <Roll>{work[1]}</Roll>
           <Arrow />
         </a>

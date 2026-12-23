@@ -179,6 +179,9 @@ export function platformOf(href: string): { name: string; key: string } | null {
   }
 }
 
+/** "instagram" to "Instagram", for a key from platformOf. */
+export const platformName = (key: string) => (key === "email" ? "Email" : PLATFORMS.find((p) => p[2] === key)?.[1])
+
 /** A title for a freshly pasted link: the platform's name, else the bare host ("rishab.design"). */
 export function guessTitle(href: string): string {
   const p = platformOf(href)
@@ -211,6 +214,9 @@ export function visibleLinks(page: LinkPage) {
   return { buttons: live.filter((l) => !(l.icon && l.platform)), icons: live.filter((l) => l.icon && l.platform) }
 }
 
+/** The last part of an extra page's address, /@name/<slug>. '' is the main page. Same rule as the database check. */
+export const PAGE_SLUG = /^[a-z0-9][a-z0-9-]{0,29}$/
+
 const linkSchema = z.object({
   id: z.string().regex(/^[\w-]{1,24}$/),
   title: z.string().trim().max(60),
@@ -234,6 +240,9 @@ export const linkPageBodySchema = z.object({
     links: z.array(linkSchema).max(MAX_LINKS),
   })),
   published: z.boolean(),
+  slug: z.string().regex(PAGE_SLUG).or(z.literal("")).default(""),
+  /** `updatedAt` of the version this draft was made from; null when the page is new. A mismatch is refused, not overwritten. */
+  base: z.string().max(40).nullable().default(null),
 })
 
 /**
@@ -253,6 +262,38 @@ export function cleanPage(page: LinkPage): { ok: true; page: LinkPage } | { ok: 
     links.push({ id: l.id, title: l.title, url: href, on: l.on, icon: l.icon, ...(favicon ? { favicon } : {}), ...(feat ? { featured: true } : {}) })
   }
   return { ok: true, page: { ...page, photoUrl: safeImageUrl(page.photoUrl) ?? "", links } }
+}
+
+/** What someone typed as a page name, as an address: "Wedding Photos" to "wedding-photos". */
+export const toPageSlug = (raw: string) => raw.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+/, "").slice(0, 30).replace(/-+$/, "")
+export const pagePath = (handle: string, slug = "") => `/@${handle}${slug ? `/${slug}` : ""}`
+
+/** Same destination: campaign tags and a trailing slash do not make a new link. */
+const target = (url: string) => {
+  const href = normalizeUrl(url) ?? url
+  try {
+    const u = new URL(href)
+    for (const k of [...u.searchParams.keys()]) if (k.startsWith("utm_")) u.searchParams.delete(k)
+    return u.href.replace(/\/$/, "")
+  } catch {
+    return href
+  }
+}
+
+/**
+ * Clicks are counted by link id, so a link that now goes somewhere else gets a new id: its count starts at zero
+ * and the old clicks are never shown against the new address. Ids used twice are split the same way.
+ */
+export function freshIds(page: LinkPage, saved: LinkPage | null, newId: () => string): LinkPage {
+  const before = new Map((saved?.links ?? []).map((l) => [l.id, target(l.url)]))
+  const used = new Set<string>()
+  const links = page.links.map((l) => {
+    const old = before.get(l.id)
+    const id = used.has(l.id) || (old !== undefined && old !== target(l.url)) ? newId() : l.id
+    used.add(id)
+    return id === l.id ? l : { ...l, id }
+  })
+  return { ...page, links }
 }
 
 /** A stored row or saved draft read back defensively: anything that no longer parses shows as a blank page. */

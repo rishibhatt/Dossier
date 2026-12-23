@@ -1,4 +1,4 @@
-import { useId, type CSSProperties, type ReactNode } from "react"
+import { type CSSProperties, type ReactNode } from "react"
 
 import type { NavItem } from "@/components/layouts/PortfolioShell"
 import { Ctas, Name, Role, Socials, Tagline } from "@/components/portfolio/sections/hero"
@@ -8,7 +8,7 @@ import type { VariantProps } from "@/components/portfolio/sections/types"
 import { linkText } from "@/lib/portfolio/links"
 
 import { factsOf } from "./cast"
-import { Cover, Fold, isNow, PARTS_CSS, Photo, SECTION_ICON } from "./parts"
+import { Cover, Fold, isNow, PARTS_CSS, PhoneBar, Photo, SECTION_ICON } from "./parts"
 import type { PortfolioTheme } from "./types"
 
 type Hero = VariantProps<"hero">
@@ -153,7 +153,7 @@ function Words({ section, ctx }: VariantProps<"skills">) {
 
 /** Seven rings of petals, each turned a little further than the one below. Scrolling turns them, pressing makes them open. */
 function Bloom() {
-  const id = useId()
+  const id = "st-petal" // no hooks: they break the ZIP export
   return (
     <button type="button" className="st-bloom" data-st-bloom="" aria-label="Spin the flower">
       <svg viewBox="-100 -100 200 200" aria-hidden="true" focusable="false">
@@ -176,9 +176,10 @@ function Bloom() {
 }
 
 /** Wide pages: a column of ticks that name themselves. Narrow pages: a row of words. The flower and the pointer dot live here too. */
-function Margin({ items }: { items: NavItem[]; name: string }) {
+function Margin({ items, name }: { items: NavItem[]; name: string }) {
   return (
     <>
+      <PhoneBar items={items} name={name} icons={SECTION_ICON} />
       <header className="st-nav">
         <nav aria-label="Portfolio sections">
           <ul>
@@ -284,6 +285,16 @@ ${R} .pf-contact__rows dt{font-size:1.0625rem}
 ${R} .pf-sec--contact{padding-bottom:clamp(6rem,20cqi,11rem)}
 
 /* margin */
+@container pf (max-width:47.99rem){
+  ${R} .th-bar{background:none;margin-bottom:-3.75rem;pointer-events:none}
+  ${R} .th-bar__brand{display:none}
+  ${R} .th-drawer{margin-left:auto;pointer-events:auto}
+  ${R} .th-drawer:not([open])>summary{border-radius:999px;background:color-mix(in srgb,var(--de-bg) 88%,transparent)}
+  ${R} .th-drawer>nav{background:var(--de-bg)}
+  ${R} .th-drawer nav a{font-size:1.375rem;color:var(--de-muted)}
+  ${R} .th-drawer nav a:is(:hover,[aria-current]){color:var(--de-fg)}
+  ${R} .th-drawer nav svg{width:1.2rem;height:1.2rem}
+}
 ${R} .st-nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--de-bg) 94%,transparent)}
 ${R} .st-nav nav{overflow-x:auto;scrollbar-width:none}
 ${R} .st-nav ul{display:flex;width:max-content;padding-inline:calc(var(--de-pad-x) - .6rem)}
@@ -294,7 +305,8 @@ ${R} .st-nav svg{width:1.1rem;height:1.1rem;fill:none;stroke:currentColor;stroke
 @container pf (max-width:67.99rem){${R} .st-nav a:not([aria-current]) svg{display:none}}
 @container pf (min-width:68rem){
   ${R} .st-nav{height:0;background:none}
-  ${R} .st-nav nav{position:absolute;left:var(--de-pad-x);top:calc(var(--pf-vh,100dvh) / 2);translate:0 -50%;overflow:visible}
+  ${R} .st-nav nav{position:absolute;left:var(--de-pad-x);top:calc(var(--pf-vh,100dvh) / 2);translate:0 -50%;max-height:calc(var(--pf-vh,100dvh) - 2rem)}
+  @media (pointer:coarse){${R} .st-nav a{min-height:2.75rem!important}}
   ${R} .st-nav ul{display:grid;padding:0}
   ${R} .st-nav a{min-height:1.9rem;padding:0;gap:.75rem}
   ${R} .st-nav a::before{content:"";width:1rem;height:1.5px;background:currentColor;transition:width .45s var(--th-ease)}

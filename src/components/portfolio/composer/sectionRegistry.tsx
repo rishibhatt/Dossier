@@ -15,5 +15,5 @@ export function renderComposerSection(
   opts?: { doc?: PortfolioDocument; T?: TextSlot; editing?: boolean }
 ) {
   const doc = opts?.doc ?? { meta: { title: "", description: "" }, sections: [section] }
-  return renderSectionVariant(section, variant, { config: designConfig, doc, T: opts?.T ?? PlainText, editing: opts?.editing ?? false })
+  return renderSectionVariant(section, variant, { config: designConfig, doc, links: {}, T: opts?.T ?? PlainText, editing: opts?.editing ?? false })
 }

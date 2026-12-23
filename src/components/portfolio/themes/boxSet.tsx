@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react"
 
-import type { NavItem } from "@/components/layouts/PortfolioShell"
+import { Drawer, type NavItem } from "@/components/layouts/PortfolioShell"
 import { Ctas, Name, Role, Socials, Tagline } from "@/components/portfolio/sections/hero"
 import { Block, Bullets, cx, has, ProjectBody } from "@/components/portfolio/sections/primitives"
 import type { VariantProps } from "@/components/portfolio/sections/types"
@@ -322,6 +322,7 @@ function Stage({ items, name }: { items: NavItem[]; name: string }) {
               <Guest key={g.id} i={i} />
             ))}
           </button>
+          <Drawer items={items} />
         </div>
       </header>
     </>
@@ -429,12 +430,22 @@ ${R} .bx-bar nav a::after{content:"";position:absolute;left:.75rem;right:.75rem;
 ${R} .bx-bar nav a[aria-current]::after{transform:none}
 ${R} .bx-bar nav a:focus-visible{outline-offset:-4px}
 ${R} .bx-bar__tools{grid-area:1/2;display:flex;gap:.25rem}
+@container pf (min-width:48rem){${R} .bx-bar .th-drawer{display:none}}
+@container pf (max-width:47.99rem){
+  ${R} .bx-bar nav[aria-label="Portfolio sections"]{display:none}
+  ${R} .bx-bar__tools{margin-right:-.75rem}
+  ${R} .bx-bar .th-drawer>nav{margin:0;grid-column:auto;background:var(--de-bg);border:0}
+  ${R} .bx-bar .th-drawer ul{display:block;width:auto;padding:0}
+  ${R} .bx-bar .th-drawer nav a{display:flex;min-height:3.25rem;padding-inline:0;font-size:1.75rem;text-transform:uppercase;white-space:normal}
+  ${R} .bx-bar .th-drawer nav a::after{left:0;right:auto;bottom:.2rem;width:3rem}
+}
 ${R} .bx-tool{display:grid;place-items:center;width:2.75rem;height:2.75rem;padding:0;border:0;border-radius:.5rem;background:none;color:var(--de-fg);cursor:pointer}
 ${R} .bx-tool[hidden]{display:none}
 ${R} .bx-tool:hover{background:var(--de-bg2)}
 ${R} [data-bx-sound] svg{width:1.35rem;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 ${R} [data-bx-sound][aria-pressed=true] .bx-mute,${R} [data-bx-sound][aria-pressed=false] .bx-wave{display:none}
 ${R} [data-bx-switch] .bx-guest{display:none;width:1.6rem}
+@container pf (min-width:48rem) and (max-width:61.99rem){${R} .pf-sec{scroll-margin-top:6.25rem}}
 @container pf (min-width:62rem){
   ${R} .bx-bar{grid-template-columns:auto minmax(0,1fr) auto}
   ${R} .bx-bar__brand{max-width:22rem}

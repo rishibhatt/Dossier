@@ -6,7 +6,7 @@ import { Ctas, Name, Role, Socials, Tagline } from "@/components/portfolio/secti
 import { Block, cx, has, ProjectBody } from "@/components/portfolio/sections/primitives"
 import type { VariantProps } from "@/components/portfolio/sections/types"
 
-import { canSplit, Cover, Letters, nameVars, PARTS_CSS, Photo, skillsOf } from "./parts"
+import { canSplit, Cover, Letters, nameVars, PARTS_CSS, PhoneBar, Photo, skillsOf } from "./parts"
 import type { PortfolioTheme } from "./types"
 
 type Hero = VariantProps<"hero">
@@ -127,24 +127,27 @@ function Stack({ section, ctx }: VariantProps<"projects">) {
 /** Links that flip to their filled side. Past the width it scrolls sideways. */
 function Flaps({ items, name }: { items: NavItem[]; name: string }) {
   return (
-    <header className="zg-nav">
-      <nav aria-label={`${name}, sections`}>
-        <ul>
-          <li>
-            <a href="#pf-top" data-th-spy="">
-              {name.split(/\s+/)[0]}
-            </a>
-          </li>
-          {items.map((it) => (
-            <li key={it.href}>
-              <a href={it.href} data-th-spy="">
-                {it.label}
+    <>
+      <PhoneBar items={items} name={name} place="float" />
+      <header className="zg-nav">
+        <nav aria-label={`${name}, sections`}>
+          <ul>
+            <li>
+              <a href="#pf-top" data-th-spy="">
+                {name.split(/\s+/)[0]}
               </a>
             </li>
-          ))}
-        </ul>
-      </nav>
-    </header>
+            {items.map((it) => (
+              <li key={it.href}>
+                <a href={it.href} data-th-spy="">
+                  {it.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </header>
+    </>
   )
 }
 
@@ -162,6 +165,12 @@ export const zeroG: PortfolioTheme = {
 ${R}{--de-max:76rem!important;--zg-shadow:0 1px 2px color-mix(in srgb,var(--de-fg) 16%,transparent),0 2.5rem 3.5rem -2rem color-mix(in srgb,var(--de-fg) 55%,transparent)}
 ${R} .pf-sec{background:none}
 ${R} .pf-sec+.pf-sec{border-top:0!important}
+@container pf (max-width:47.99rem){
+  ${R} .th-drawer:not([open])>summary{border-radius:.9rem;background:var(--de-fg);color:var(--de-bg);box-shadow:0 1rem 2rem -1.25rem color-mix(in srgb,var(--de-fg) 70%,transparent)}
+  ${R} .th-drawer>nav{border:0;border-radius:1.5rem 0 0 1.5rem}
+  ${R} .th-drawer nav a{padding-inline:1rem;margin-inline:-1rem;border-radius:.9rem;font-size:1.375rem}
+  ${R} .th-drawer nav a[aria-current]{background:var(--de-fg);color:var(--de-bg);transform:none}
+}
 ${R} .zg-nav{position:sticky;top:.75rem;z-index:30;display:flex;justify-content:center;height:0;pointer-events:none}
 ${R} .zg-nav nav{max-width:calc(100cqi - 1.5rem);height:max-content;overflow-x:auto;scrollbar-width:none;border-radius:.9rem;background:var(--de-bg2);box-shadow:0 1rem 2rem -1.25rem color-mix(in srgb,var(--de-fg) 70%,transparent);pointer-events:auto}
 ${R} .zg-nav ul{display:flex;width:max-content;padding:.25rem;perspective:30rem}

@@ -19,19 +19,19 @@ function Inside({ ctx }: { ctx: Hero["ctx"] }) {
     <ul className="su-inside" aria-label="In this issue">
       {figure ? (
         <li className="su-inside__fig">
-          <a href="#portfolio-section-highlights">
+          <a href={ctx.links.highlights}>
             <b>{figure.value}</b> {figure.label}
           </a>
         </li>
       ) : null}
       {projects.map((p, i) => (
         <li key={i}>
-          <a href="#portfolio-section-projects">{p.name}</a>
+          <a href={ctx.links.projects}>{p.name}</a>
         </li>
       ))}
       {job ? (
         <li>
-          <a href="#portfolio-section-experience">
+          <a href={ctx.links.experience}>
             {job.role}, {job.company}
           </a>
         </li>

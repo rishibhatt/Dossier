@@ -5,6 +5,7 @@ import { siteConfig } from "@/config/site"
 import Link from "next/link"
 
 import { LINKS_EDITOR, LINKS_FAQ, LINKS_HOME, SAMPLE, LINKS_SITE } from "@/features/links/content"
+import { LivePrice } from "@/features/links/LivePrice"
 import { ClaimForm, RotatingWord } from "@/features/links/LinksClient"
 import { LinksClose, Stage } from "@/features/links/parts"
 import { MotionIcon } from "@/components/marketing/MotionIcon"
@@ -21,8 +22,6 @@ export const metadata: Metadata = buildPageMetadata({
   siteName: LINKS_SITE,
   image: `${LINKS_HOME}/opengraph-image`,
 })
-
-const starter = `${formatPrice(PRODUCTS.starter.price.USD, "USD")} once`
 
 /** Made-up links for the hero river, each a button in one of the looks. */
 const RIVER: [string, string | null, keyof typeof THEMES][][] = [
@@ -225,25 +224,30 @@ export default function LinksHome() {
           {[
             {
               name: "Free",
-              price: "$0",
+              plan: "free" as const,
               note: "for as long as you like",
               items: ["Unlimited links", "Six free looks", "Visits and clicks, last 28 days", "A small Dossier badge"],
               cta: ["Start free", LINKS_EDITOR],
             },
             {
-              name: "Any paid plan",
-              price: starter.replace(" once", ""),
-              note: "one payment, from Starter",
-              items: ["Everything in Free", "No badge", "Clicks for each link, last 365 days", "Your portfolio site without the badge too", "The seven Pro looks, on Pro"],
+              name: "Starter",
+              plan: "starter" as const,
+              note: "one payment",
+              items: ["Everything in Free", "No badge", "Clicks for each link, last 365 days", "Which apps visitors come from, and a CSV download", "Your portfolio site without the badge too"],
               cta: ["See plans", "/pricing"],
               dark: true,
+            },
+            {
+              name: "Pro",
+              plan: "pro" as const,
+              note: "for a year",
+              items: ["Everything in Starter", "The seven Pro looks", "Up to five link pages, each with its own address and counts", "Up to five portfolio sites"],
+              cta: ["See plans", "/pricing"],
             },
           ].map((p) => (
             <article key={p.name} className="lk-plan" data-dark={p.dark || undefined}>
               <p className="lk-plan-name">{p.name}</p>
-              <p className="lk-plan-price">
-                <b>{p.price}</b> {p.note}
-              </p>
+              <LivePrice plan={p.plan} note={p.note} />
               <ul>
                 {p.items.map((it) => (
                   <li key={it}>
@@ -261,7 +265,7 @@ export default function LinksHome() {
             </article>
           ))}
         </div>
-        <p className="lk-fine">{formatPrice(PRODUCTS.starter.price.INR, "INR")} in India. Nothing renews by itself.</p>
+        <p className="lk-fine">In India you pay in rupees: Starter {formatPrice(PRODUCTS.starter.price.INR, "INR")}, Pro {formatPrice(PRODUCTS.pro_year.price.INR, "INR")} a year before any sale. Nothing renews by itself.</p>
       </Stage>
 
       <Stage tone="white" className="lk-faq-stage">

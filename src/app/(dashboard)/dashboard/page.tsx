@@ -1,14 +1,18 @@
 import type { Metadata } from "next"
 
 import { DashboardHome, type SiteLook } from "@/app/(dashboard)/dashboard/DashboardHome"
+import type { DashboardLinks } from "@/app/(dashboard)/dashboard/LinksFolder"
 import { messages } from "@/config/messages"
 import { buildPageMetadata } from "@/config/seo"
 import { siteConfig } from "@/config/site"
+import { dayBack, PERIODS, summarize } from "@/features/links/stats"
 import { shareFacts } from "@/features/studio/share/postDraft"
 import { ROUTES } from "@/lib/constants/routes"
 import { getDashboardContext } from "@/lib/dashboard/context"
+import { linksPro, loadLinkStats } from "@/lib/profile/linkPage"
 import { seoOf } from "@/lib/portfolio/siteSeo"
 import { knownGoogleFont } from "@/lib/design/googleFonts"
+import { publicLook, readPage } from "@/features/tools/linkPage"
 import type { PortfolioDocument } from "@/types/dossier"
 
 export const metadata: Metadata = buildPageMetadata({
@@ -53,11 +57,37 @@ function viewWindow() {
   return { since: day(29), weekAgo: day(6), days14: Array.from({ length: 14 }, (_, i) => day(13 - i)) }
 }
 
+/** The account's link pages, the main one first, each with its stats: 7 and 28 days, and a year on paid plans. */
+async function linksOf(ctx: Awaited<ReturnType<typeof getDashboardContext>>): Promise<DashboardLinks[]> {
+  const { supabase, userId, username } = ctx
+  if (!supabase || !userId || !username) return []
+  const paid = ctx.plan !== "free"
+  const [{ data: rows }, { data: me }, pro, stats] = await Promise.all([
+    // "*" and not names: `slug` is missing until migration 20261224120000 has run.
+    supabase.from("link_pages").select("*").eq("user_id", userId).order("created_at"),
+    supabase.from("users").select("avatar_url").eq("id", userId).maybeSingle(),
+    linksPro(userId),
+    // 56 days: the last 28 and the 28 before them, to compare.
+    loadLinkStats(supabase, userId, dayBack(paid ? 363 : 55)),
+  ])
+  const pages = (rows ?? []).map((r) => ({ ...r, slug: r.slug ?? "" })).sort((a, b) => Number(Boolean(a.slug)) - Number(Boolean(b.slug)))
+  return pages.map((row) => ({
+    handle: username,
+    slug: row.slug,
+    page: publicLook(readPage(row.page), pro),
+    avatarUrl: me?.avatar_url ?? null,
+    published: row.published,
+    updatedAt: row.updated_at,
+    credit: !paid,
+    stats: PERIODS.filter((p) => paid || p.days < 364).map((p) => summarize(stats.filter((s) => s.page === row.slug), p.days, paid)),
+  }))
+}
+
 export default async function DashboardHomePage() {
   const ctx = await getDashboardContext()
 
   // Sites and resumes load together. Sites read only the parts of the payload this page shows, not the whole site.
-  const [{ data: portfolios }, { data: resumeRows }, { data: letterRows }] =
+  const [{ data: portfolios }, { data: resumeRows }, { data: letterRows }, links] =
     ctx.supabase && ctx.userId
       ? await Promise.all([
           ctx.supabase
@@ -77,8 +107,9 @@ export default async function DashboardHomePage() {
             .eq("user_id", ctx.userId)
             .order("updated_at", { ascending: false })
             .limit(200),
+          linksOf(ctx),
         ])
-      : [{ data: [] }, { data: [] }, { data: [] }]
+      : [{ data: [] }, { data: [] }, { data: [] }, []]
   const resumes = resumeRows ?? []
   const resumeLimit = ctx.plan === "free" ? 2 : null
   // Empty (not an error) until the cover_letters migration has run.
@@ -106,6 +137,7 @@ export default async function DashboardHomePage() {
       plan={ctx.plan}
       planExpiresAt={ctx.planExpiresAt}
       siteLimit={limit}
+      linkLimit={ctx.limits.linkPages}
       resumeLimit={resumeLimit}
       letterLimit={letterLimit}
       shuffles={{ used: ctx.shufflesUsed, limit: ctx.limits.daily.regenerate + ctx.shuffleBonus }}
@@ -128,6 +160,7 @@ export default async function DashboardHomePage() {
       }))}
       resumes={resumes.map((r) => ({ id: r.id, title: r.title || "Untitled resume", updatedAt: r.updated_at }))}
       letters={letters.map((l) => ({ id: l.id, title: l.title || (l.company ? `Letter to ${l.company}` : "Untitled cover letter"), updatedAt: l.updated_at }))}
+      links={links}
     />
   )
 }

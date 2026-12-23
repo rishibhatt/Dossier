@@ -3,10 +3,12 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { ArrowLeft, ArrowUpRight, Check, Copy, ExternalLink, Monitor, Plus, Search, Smartphone } from "lucide-react"
+import { ArrowLeft, ArrowUpRight, Check, ExternalLink, Monitor, Plus, Search, Smartphone } from "lucide-react"
 
+import { CopyLink } from "@/app/(dashboard)/dashboard/CopyLink"
 import { DocLibrary } from "@/app/(dashboard)/dashboard/DocLibrary"
 import { DashboardNudges } from "@/app/(dashboard)/dashboard/DashboardNudges"
+import { LinksFolder, type DashboardLinks } from "@/app/(dashboard)/dashboard/LinksFolder"
 import { ShareSiteCard } from "@/app/(dashboard)/dashboard/ShareSiteCard"
 import { SiteSearch } from "@/app/(dashboard)/dashboard/SiteSearch"
 import { SiteSettings } from "@/app/(dashboard)/dashboard/SiteSettings"
@@ -14,6 +16,7 @@ import { MotionIcon, type MotionIconName } from "@/components/marketing/MotionIc
 import { LookShot } from "@/components/marketing/LookShot"
 import { UploadSlot } from "@/components/marketing/UploadSlot"
 import { openUpgrade } from "@/features/billing/useUpgrade"
+import { LINKS_EDITOR } from "@/features/links/content"
 import type { ShareFacts } from "@/features/studio/share/postDraft"
 import type { PlanId } from "@/lib/billing/plans"
 import { PLAN_CARDS } from "@/lib/billing/pricing"
@@ -56,6 +59,9 @@ export type DashboardHomeProps = {
   sites: DashboardSite[]
   resumes: DocRow[]
   letters: DocRow[]
+  /** The account's one link page; null until it is first saved. */
+  links: DashboardLinks[]
+  linkLimit: number
 }
 
 const dateFormat = new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric" })
@@ -71,7 +77,7 @@ type Tool = "preview" | (typeof TOOLS)[number]["id"]
 const MAKE: { label: string; sub: string; href: string; icon: MotionIconName; tint: string; ink: string }[] = [
   { label: "Resume PDF", sub: "Pick a layout, download", href: ROUTES.resumeNew, icon: "file", tint: "#ffd84a", ink: "#0b0b0c" },
   { label: "Cover letter", sub: "Written for one job ad", href: ROUTES.coverLetterNew, icon: "mail", tint: "#c3cde0", ink: "#0b0b0c" },
-  { label: "Link in bio", sub: "One link for your profiles", href: `${ROUTES.tools}/link-in-bio`, icon: "link", tint: "#ffb7da", ink: "#2a0716" },
+  { label: "Link in bio", sub: "One link for your profiles", href: LINKS_EDITOR, icon: "link", tint: "#ffb7da", ink: "#2a0716" },
   { label: "ATS scan", sub: "Test a resume for a job", href: `${ROUTES.tools}/ats-checker`, icon: "scan", tint: "#2148d9", ink: "#ffffff" },
 ]
 
@@ -112,25 +118,6 @@ function LiveFrame({ src, title, device }: { src: string; title: string; device:
     <div ref={box} className="dsh-frame" data-device={device}>
       <iframe key={src + device} src={src} title={`Preview of ${title}`} loading="lazy" tabIndex={-1} style={{ width }} />
     </div>
-  )
-}
-
-function CopyLink({ url }: { url: string }) {
-  const [copied, setCopied] = useState(false)
-  return (
-    <button
-      type="button"
-      className="sx-btn"
-      onClick={() =>
-        void navigator.clipboard.writeText(url).then(() => {
-          setCopied(true)
-          window.setTimeout(() => setCopied(false), 1800)
-        }, () => undefined)
-      }
-    >
-      {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
-      <span aria-live="polite">{copied ? "Copied" : "Copy link"}</span>
-    </button>
   )
 }
 
@@ -263,11 +250,12 @@ function SitePick({ site, on, pick }: { site: DashboardSite; on: boolean; pick: 
   )
 }
 
-type Folder = "sites" | "resumes" | "letters"
+type Folder = "sites" | "resumes" | "letters" | "links"
 const FOLDERS: { id: Folder; title: string; one: string; band: string; front: string; ink: string; sub: string }[] = [
   { id: "sites", title: "Sites", one: "site", band: "linear-gradient(140deg, #ffb7da 0%, #c3cde0 55%, #2148d9 100%)", front: "#2148d9", ink: "#ffffff", sub: "Edit, share, see visits" },
   { id: "resumes", title: "Resumes", one: "resume", band: "linear-gradient(140deg, #ffd84a 0%, #ffb7da 100%)", front: "#ffffff", ink: "#0b0b0c", sub: "PDFs, free to download" },
   { id: "letters", title: "Cover letters", one: "letter", band: "linear-gradient(140deg, #c3cde0 0%, #6f8f7f 45%, #14432f 100%)", front: "#0b0b0c", ink: "#ffffff", sub: "One for every job ad" },
+  { id: "links", title: "Links", one: "link page", band: "linear-gradient(140deg, #ffb7da 0%, #e8344a 60%, #160c10 100%)", front: "#c61f36", ink: "#ffffff", sub: "Your bio link, visits, clicks" },
 ]
 
 /** The open folder lives in the URL hash, so the browser Back button closes it. */
@@ -322,7 +310,7 @@ function FolderCard({ f, count, peek, onOpen }: { f: (typeof FOLDERS)[number]; c
   )
 }
 
-export function DashboardHome({ plan, planExpiresAt, siteLimit, resumeLimit, letterLimit, shuffles, origin, sites, resumes, letters }: DashboardHomeProps) {
+export function DashboardHome({ plan, planExpiresAt, siteLimit, resumeLimit, letterLimit, shuffles, origin, sites, resumes, letters, links, linkLimit }: DashboardHomeProps) {
   const router = useRouter()
   const card = PLAN_CARDS.find((p) => p.id === plan)!
   const atLimit = sites.length >= siteLimit
@@ -342,12 +330,13 @@ export function DashboardHome({ plan, planExpiresAt, siteLimit, resumeLimit, let
       ? openUpgrade("portfolio_limit", { plan, secondary: plan === "pro" ? undefined : { label: "Build one to replace my site", href: ROUTES.build } })
       : router.push(ROUTES.build)
 
-  const counts = { sites: sites.length, resumes: resumes.length, letters: letters.length }
+  const counts = { sites: sites.length, resumes: resumes.length, letters: letters.length, links: links.length }
   const paper = (t: string) => ({ label: t, bg: "#ffffff", ink: "#0b0b0c" })
   const peeks = {
     sites: sites.map((x) => ({ label: x.title, bg: x.look.bg, ink: x.look.text })),
     resumes: resumes.map((r) => paper(r.title)),
     letters: letters.map((r) => paper(r.title)),
+    links: links.flatMap((p) => p.page.links).map((l) => paper(l.title || l.url)),
   }
   const folder = FOLDERS.find((f) => f.id === open)
 
@@ -437,6 +426,8 @@ export function DashboardHome({ plan, planExpiresAt, siteLimit, resumeLimit, let
               ) : null}
               {site ? <SiteStage key={site.slug} site={site} origin={origin} /> : <FirstSite />}
             </div>
+          ) : folder.id === "links" ? (
+            <LinksFolder pages={links} limit={linkLimit} origin={origin} />
           ) : (
             <div className="dsh-canvas mt-4">
               <div className="dsh-stage">

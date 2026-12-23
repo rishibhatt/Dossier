@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from "react"
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type FormEvent } from "react"
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core"
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
@@ -10,6 +10,9 @@ import { ArrowUpRight, GripVertical, Plus, Trash2 } from "lucide-react"
 import { nanoid } from "nanoid"
 
 import { siteConfig } from "@/config/site"
+import { isBlank, pickDraft, samePage, type DraftBase } from "@/features/links/draft"
+import { LINKS_FOLDER } from "@/features/links/content"
+import { StudioSavePrompt } from "@/features/links/Nudge"
 import { CopyText } from "@/features/tools/CopyText"
 import { BrandIcon } from "@/features/tools/BrandIcon"
 import {
@@ -20,55 +23,97 @@ import {
   guessTitle,
   MAX_LINKS,
   normalizeUrl,
+  PAGE_SLUG,
+  pagePath,
   platformOf,
   safeImageUrl,
   TINT_IDS,
   FIELD_TINTS,
+  freshIds,
   isProLook,
   LOOK_TIERS,
   PRO_LOOKS,
   THEMES,
+  toPageSlug,
   upgradeDraft,
   visibleLinks,
   type LinkItem,
   type LinkPage,
 } from "@/features/tools/linkPage"
-import { LinkPageMotion, RemoteImage } from "@/features/tools/LinkPageClient"
+import { LinkPageMotion, OWN_PAGE_KEY, RemoteImage } from "@/features/tools/LinkPageClient"
 import { LinkPageView } from "@/features/tools/LinkPageView"
 import { ToolHandoff } from "@/features/tools/ToolHandoff"
 import { useSaved } from "@/features/tools/useSaved"
-import { PLAN_CARDS } from "@/lib/billing/pricing"
+import { PriceTag } from "@/features/billing/PlanPrice"
+import { track } from "@/lib/analytics/track"
 import { ROUTES } from "@/lib/constants/routes"
 import { USERNAME_PATTERN } from "@/lib/profile/username"
 
 gsap.registerPlugin(useGSAP)
 
 const SELF = "/links/studio"
-/** Where sign-in and checkout send people back to: the Studio, scrolled to the publish card. */
-const BACK = `${SELF}#lb-publish`
+/** Where sign-in and checkout send people back to: the Studio on the same page, scrolled to the publish card. */
+const backTo = (slug: string) => `${SELF}${slug ? `?page=${slug}` : ""}#lb-publish`
 const HOST = siteConfig.url.replace(/^https?:\/\//, "")
 
 type Account =
-  | { status: "loading" | "anon" }
+  | { status: "loading" | "anon" | "error" }
   | {
       status: "ready"
+      user: string
       username: string | null
       avatarUrl: string | null
       saved: LinkPage | null
+      /** When `saved` was stored. Sent back with a save, so a newer version is never overwritten. */
+      updatedAt: string | null
       published: boolean
+      pages: { slug: string; name: string }[]
+      pageLimit: number
       paid: boolean
       /** Links Pro: may publish a Pro look. */
       pro: boolean
       stats: LinkStatsSummary | null
     }
 
-/** From GET /api/link-page: totals over `days`; clicks per link id on paid plans only. */
-type LinkStatsSummary = { days: number; views: number; clicks: number; perLink: Record<string, number> | null }
+const BLANK = blankPage()
+
+/** From GET /api/link-page: totals over the last 28 days. */
+type LinkStatsSummary = { visits: number; clicks: number }
 
 /** Drafts from the first version of this tool (name, role, up to five label/url pairs) carry over. */
 type LegacyRow = { label: string; url: string }
 
+/** A newer or different version in the account, waiting for the person to pick one. */
+type Conflict = { page: LinkPage; updatedAt: string; published: boolean }
+
+const noop = () => () => {}
+
+/** The Studio on the page named in the address (`?page=work`), the main page without one. */
 export function LinkInBio() {
+  const slug = useSyncExternalStore(noop, () => new URLSearchParams(window.location.search).get("page") ?? "", () => null)
+  // Nothing until the address is known: opening the main page's draft first would load, and could write, the wrong one.
+  if (slug === null) return <div className="min-h-[60vh]" aria-hidden />
+  return <Editor slug={PAGE_SLUG.test(slug) ? slug : ""} />
+}
+
+function readJson<T>(key: string): T | null {
+  try {
+    return JSON.parse(localStorage.getItem(key) ?? "null") as T | null
+  } catch {
+    return null
+  }
+}
+function writeJson(key: string, value: unknown) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value))
+  } catch {
+    /* storage full or blocked: the server still refuses to overwrite a newer version */
+  }
+}
+
+function Editor({ slug }: { slug: string }) {
+  const draftKey = `bio_page${slug && `_${slug}`}`
+  const baseKey = `dossier_tool_${draftKey}_base`
   const [oldName] = useSaved("bio_name", "")
   const [oldRole] = useSaved("bio_role", "")
   const [oldLinks] = useSaved<LegacyRow[]>("bio_links", [])
@@ -89,33 +134,69 @@ export function LinkInBio() {
     }),
     [oldName, oldRole, oldLinks]
   )
-  const [raw, setRaw] = useSaved<LinkPage>("bio_page", legacy)
+  const [raw, setRaw] = useSaved<LinkPage>(draftKey, slug ? BLANK : legacy)
   // Drafts saved before the photo link and the five looks get the missing fields filled in.
   const page = useMemo(() => upgradeDraft(raw), [raw])
   const setPage = (u: LinkPage | ((p: LinkPage) => LinkPage)) => setRaw((p) => (typeof u === "function" ? u(upgradeDraft(p)) : u))
   const [account, setAccount] = useState<Account>({ status: "loading" })
+  const [conflict, setConflict] = useState<Conflict | null>(null)
+  const rebase = (user: string, at: string | null, saved: LinkPage | null) => writeJson(baseKey, { user, at, page: saved } satisfies DraftBase)
 
   useEffect(() => {
     let live = true
-    fetch("/api/link-page")
+    fetch(`/api/link-page${slug ? `?page=${slug}` : ""}`)
       .then(async (res) => {
-        if (!live) return
         const j = res.ok ? await res.json() : null
-        if (!j?.signedIn) return setAccount({ status: "anon" })
+        if (!live) return
+        // A failed answer is not "signed out": say so, and keep the draft.
+        if (!j) return setAccount({ status: "error" })
+        if (!j.signedIn) return setAccount({ status: "anon" })
         setAccount({
           status: "ready",
+          user: j.user,
           username: j.username,
           avatarUrl: j.avatarUrl,
           saved: j.page,
+          updatedAt: j.updatedAt,
           published: j.published,
+          pages: j.pages ?? [],
+          pageLimit: j.pageLimit ?? 1,
           paid: Boolean(j.paid),
           pro: Boolean(j.pro),
           stats: j.stats ?? null,
         })
-        // A new device: start from the saved page instead of an empty draft.
-        if (j.page && !localStorage.getItem("dossier_tool_bio_page")) setPage(j.page)
+        if (j.username) {
+          try {
+            localStorage.setItem(OWN_PAGE_KEY, j.username)
+          } catch {
+            /* the server still leaves out signed-in visits */
+          }
+        }
+        const local = readJson<LinkPage>(`dossier_tool_${draftKey}`)
+        const draft = local?.links ? upgradeDraft(local) : null
+        const base = readJson<DraftBase>(baseKey)
+        const pick = pickDraft({ draft, base, saved: j.page, at: j.updatedAt, user: j.user })
+        if (pick === "ask") return setConflict({ page: j.page, updatedAt: j.updatedAt, published: j.published })
+        if (pick === "saved" && j.page) {
+          // A look picked on /links stays on: it is all a blank draft can hold.
+          const look = new URLSearchParams(window.location.search).get("look")
+          setPage(look && look in THEMES ? { ...j.page, theme: look } : j.page)
+        }
+        if (pick === "other") {
+          // Someone else's draft on this browser: put it aside for them, and bring back this person's own if there is one.
+          if (!isBlank(draft)) writeJson(`dossier_tool_${draftKey}.${base!.user}`, { draft, base })
+          const mine = readJson<{ draft: LinkPage; base: DraftBase }>(`dossier_tool_${draftKey}.${j.user}`)
+          const back = mine && pickDraft({ draft: mine.draft, base: mine.base, saved: j.page, at: j.updatedAt, user: j.user })
+          setPage(mine && (back === "draft" || back === "ask") ? mine.draft : (j.page ?? blankPage()))
+          if (back === "ask") {
+            // Its own base, or the next visit would take it for the other account's draft again.
+            rebase(j.user, mine!.base?.at ?? null, mine!.base?.page ?? null)
+            return setConflict({ page: j.page, updatedAt: j.updatedAt, published: j.published })
+          }
+        }
+        rebase(j.user, j.updatedAt, j.page)
       })
-      .catch(() => live && setAccount({ status: "anon" }))
+      .catch(() => live && setAccount({ status: "error" }))
     return () => {
       live = false
     }
@@ -146,6 +227,8 @@ export function LinkInBio() {
 
   return (
     <div className="grid gap-16">
+      {ready?.username ? <Pages slug={slug} pages={ready.pages} limit={ready.pageLimit} handle={ready.username} /> : null}
+      {account.status === "anon" ? <StudioSavePrompt links={page.links.filter((l) => l.url.trim()).length} next={backTo(slug)} /> : null}
       <div className="lb">
         <div className="lb-main">
           <Profile page={page} edit={edit} avatarUrl={ready?.avatarUrl ?? null} />
@@ -163,11 +246,35 @@ export function LinkInBio() {
             <div className="lb-plate-cap">
               <span className="sp-data">Preview</span>
               <span className="sp-data truncate">
-                {HOST}/@{handle ?? "yourname"}
+                {HOST}
+                {pagePath(handle ?? "yourname", slug)}
               </span>
             </div>
           </div>
-          <Publish account={account} setAccount={setAccount} page={page} setPage={setPage} onBadLink={setBadLink} />
+          <Publish
+            slug={slug}
+            account={account}
+            setAccount={setAccount}
+            page={page}
+            setPage={setPage}
+            onBadLink={setBadLink}
+            onConflict={setConflict}
+            onSaved={rebase}
+            conflict={
+              conflict && ready ? (
+                <PickVersion
+                  conflict={conflict}
+                  draft={page}
+                  onPick={(theirs) => {
+                    if (theirs) setPage(conflict.page)
+                    rebase(ready.user, conflict.updatedAt, conflict.page)
+                    setAccount({ ...ready, saved: conflict.page, updatedAt: conflict.updatedAt, published: conflict.published })
+                    setConflict(null)
+                  }}
+                />
+              ) : null
+            }
+          />
           <div className="lb-publish flex items-center justify-between gap-3">
             <span className="text-xs text-[var(--site-ink-2)]">For an email signature or a CV, copy it as text.</span>
             <CopyText text={plain} label="Copy text" />
@@ -607,13 +714,102 @@ const USERNAME_ERRORS: Record<string, string> = {
   username_taken: "Someone already has that name. Try another.",
 }
 
+const when = new Intl.DateTimeFormat("en", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })
+
+/** Two versions of one page: the account's and this browser's. Both are described, so the choice is an informed one. */
+function PickVersion({ conflict, draft, onPick }: { conflict: Conflict; draft: LinkPage; onPick: (theirs: boolean) => void }) {
+  // It sits by the publish button, which is off screen when the choice comes up as the Studio opens.
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => ref.current?.scrollIntoView({ block: "center" }), [])
+  const n = (p: LinkPage) => `${p.name.trim() ? `the name ${p.name.trim()}, ` : ""}${p.links.length} ${p.links.length === 1 ? "link" : "links"}, ${THEMES[p.theme].label} look`
+  return (
+    <div ref={ref} className="lb-pick" role="alert">
+      <p>
+        <b>This page was changed somewhere else.</b> The version in your account is from {when.format(new Date(conflict.updatedAt))} and has {n(conflict.page)}. The draft in this browser has {n(draft)}. Which one do you want to work on?
+      </p>
+      <button type="button" className="site-btn site-btn-primary w-full" onClick={() => onPick(true)}>
+        <span className="site-btn-label">Use the one in my account</span>
+      </button>
+      <button type="button" className="site-btn site-btn-quiet w-full" onClick={() => onPick(false)}>
+        <span className="site-btn-label">Keep this draft</span>
+      </button>
+      <p className="text-xs text-[var(--site-ink-2)]">Nothing goes live until you publish.</p>
+    </div>
+  )
+}
+
+/** The account's pages, each with its own address, and a way to add one. Free shows what Pro adds instead of hiding it. */
+function Pages({ slug, pages, limit, handle }: { slug: string; pages: { slug: string; name: string }[]; limit: number; handle: string }) {
+  // "New page" on the dashboard lands here with the form open.
+  const [adding, setAdding] = useState(() => window.location.hash === "#new-page" && pages.filter((p) => p.slug).length < limit - 1)
+  const [name, setName] = useState("")
+  const [upsell, setUpsell] = useState(false)
+  const [error, setError] = useState("")
+  const all = [...(pages.some((p) => !p.slug) ? [] : [{ slug: "", name: "" }]), ...pages, ...(slug && !pages.some((p) => p.slug === slug) ? [{ slug, name: "" }] : [])].sort((a, b) => Number(Boolean(a.slug)) - Number(Boolean(b.slug)))
+  const full = pages.filter((p) => p.slug).length >= limit - 1
+  const wanted = toPageSlug(name)
+  function add(e: FormEvent) {
+    e.preventDefault()
+    if (!wanted) return setError("Give the page a short name, such as work or shop.")
+    if (all.some((p) => p.slug === wanted)) return setError("You already have a page with that name.")
+    // A full load on purpose: the Studio reads its page from the address once.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign(`${SELF}?page=${wanted}`)
+  }
+  return (
+    <section id="new-page" className="lb-pages" aria-label="Your link pages">
+      <nav aria-label="Pages">
+        {all.map((p) => (
+          <a key={p.slug} href={`${SELF}${p.slug ? `?page=${p.slug}` : ""}`} aria-current={p.slug === slug ? "page" : undefined}>
+            {p.slug ? `/${p.slug}` : "Main page"}
+          </a>
+        ))}
+        <button type="button" aria-expanded={full ? undefined : adding} onClick={() => (!full ? setAdding((v) => !v) : limit > 1 ? setError(`You have ${limit} link pages, the most Pro holds. Delete one from your dashboard to make room.`) : setUpsell(true))}>
+          <Plus className="size-4" aria-hidden />
+          New page
+        </button>
+      </nav>
+      {adding ? (
+        <form onSubmit={add} noValidate>
+          <label htmlFor="lb-page-name">What is this page for?</label>
+          <div className="lb-add">
+            <input id="lb-page-name" className="sp-field" value={name} onChange={(e) => { setName(e.target.value.slice(0, 40)); setError("") }} placeholder="Shop, wedding, conference talk" aria-describedby="lb-page-help" />
+            <button type="submit" className="site-btn site-btn-primary site-btn-sm shrink-0">
+              <span className="site-btn-label">Make the page</span>
+            </button>
+          </div>
+          <p id="lb-page-help">
+            Its address: {HOST}
+            {pagePath(handle, wanted || "shop")}
+          </p>
+        </form>
+      ) : null}
+      {error ? (
+        <p className="lb-error" role="alert">
+          {error}
+        </p>
+      ) : null}
+      {upsell ? <ProSheet title="Keep up to 5 link pages with Pro" slug={slug} onClose={() => setUpsell(false)} /> : null}
+    </section>
+  )
+}
+
 function Publish({
+  slug,
+  conflict,
+  onConflict,
+  onSaved,
   account,
   setAccount,
   page,
   setPage,
   onBadLink,
 }: {
+  slug: string
+  /** Shown in place of the publish button until a version is picked. */
+  conflict: React.ReactNode
+  onConflict: (c: Conflict) => void
+  onSaved: (user: string, at: string, page: LinkPage) => void
   account: Account
   setAccount: (a: Account) => void
   page: LinkPage
@@ -628,14 +824,23 @@ function Publish({
 
   if (account.status !== "ready") {
     if (account.status === "loading") return <div className="lb-publish h-12" aria-hidden />
+    if (account.status === "error")
+      return (
+        <div className="lb-publish grid gap-2">
+          <p role="alert">Your account did not load, so publishing is off for now. Your draft is safe in this browser.</p>
+          <button type="button" className="site-btn site-btn-primary w-full" onClick={() => window.location.reload()}>
+            <span className="site-btn-label">Try again</span>
+          </button>
+        </div>
+      )
     return (
       <div className="lb-publish grid gap-2">
-        <a href={`${ROUTES.signup}?next=${encodeURIComponent(BACK)}`} className="site-btn site-btn-primary w-full">
+        <a href={`${ROUTES.signup}?next=${encodeURIComponent(backTo(slug))}`} className="site-btn site-btn-primary w-full">
           <span className="site-btn-label">Publish with a free account</span>
         </a>
         <p className="text-xs text-[var(--site-ink-2)]">
           Your page goes live at {HOST}/@yourname. This draft stays in this browser while you sign up. No card.{" "}
-          <a href={`${ROUTES.login}?next=${encodeURIComponent(BACK)}`} className="underline underline-offset-2">
+          <a href={`${ROUTES.login}?next=${encodeURIComponent(backTo(slug))}`} className="underline underline-offset-2">
             Have an account? Log in
           </a>
         </p>
@@ -646,7 +851,7 @@ function Publish({
   // Narrowed once here: the handlers below close over it.
   const ready = account
   const cleaned = cleanPage(page)
-  const dirty = !account.saved || !cleaned.ok || JSON.stringify(cleaned.page) !== JSON.stringify(account.saved)
+  const dirty = !account.saved || !cleaned.ok || !samePage(page, account.saved)
 
   async function claim(e: FormEvent) {
     e.preventDefault()
@@ -670,7 +875,8 @@ function Publish({
     }
   }
 
-  async function save(published: boolean, draft: LinkPage = page) {
+  async function save(published: boolean, edited: LinkPage = page) {
+    const draft = freshIds(edited, ready.saved, () => nanoid(8))
     if (!draft.name.trim()) return setError("Add your name first.")
     // A Pro look previews free; publishing it opens the upgrade sheet, which always offers a free look too.
     if (published && isProLook(draft.theme) && !ready.pro) return setUpsell(true)
@@ -681,16 +887,27 @@ function Publish({
       const res = await fetch("/api/link-page", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ page: draft, published }),
+        body: JSON.stringify({ page: draft, published, slug, base: ready.updatedAt }),
       })
       const j = await res.json().catch(() => ({}))
       if (!res.ok) {
-        if (j.error === "pro_required") return setUpsell(true)
+        if (j.error === "pro_required" || (j.error === "page_limit" && !ready.pro)) return setUpsell(true)
+        if (j.error === "newer_version" && j.page) {
+          // Our own save, stored but never confirmed (the connection dropped): carry on from it.
+          if (samePage(j.page, draft) && j.published === published) {
+            onSaved(ready.user, j.updatedAt, j.page)
+            setPage(j.page)
+            return setAccount({ ...ready, saved: j.page, updatedAt: j.updatedAt, published })
+          }
+          return onConflict({ page: j.page, updatedAt: j.updatedAt, published: j.published })
+        }
         if (j.error === "invalid_link" && typeof j.index === "number") onBadLink(draft.links[j.index]?.id ?? null)
         return setError(j.message ?? "Your page did not save. Try again.")
       }
       setPage(j.page)
-      setAccount({ ...ready, saved: j.page, published: j.published })
+      onSaved(ready.user, j.updatedAt, j.page)
+      const pages = ready.pages.some((p) => p.slug === slug) ? ready.pages : [...ready.pages, { slug, name: j.page.name }]
+      setAccount({ ...ready, saved: j.page, updatedAt: j.updatedAt, published: j.published, pages })
     } catch {
       setError("You seem to be offline. Your draft is safe here. Try again.")
     } finally {
@@ -698,7 +915,7 @@ function Publish({
     }
   }
 
-  const url = account.username ? `${siteConfig.url}/@${account.username}` : ""
+  const url = account.username ? `${siteConfig.url}${pagePath(account.username, slug)}` : ""
 
   return (
     <div className="lb-publish grid gap-2">
@@ -735,19 +952,17 @@ function Publish({
               <CopyText text={url} label="Copy" />
             </div>
           ) : null}
+          {conflict}
           {account.published && account.stats ? (
             <p className="text-xs text-[var(--site-ink-2)]">
-              Last {account.stats.days} days: {account.stats.views} {account.stats.views === 1 ? "visit" : "visits"}, {account.stats.clicks}{" "}
+              Last 28 days: {account.stats.visits} {account.stats.visits === 1 ? "visit" : "visits"}, {account.stats.clicks}{" "}
               {account.stats.clicks === 1 ? "click" : "clicks"}.{" "}
-              {account.stats.perLink
-                ? page.links
-                    .filter((l) => account.stats!.perLink![l.id])
-                    .map((l) => `${l.title.trim() || guessTitle(l.url)} ${account.stats!.perLink![l.id]}`)
-                    .join(" · ")
-                : "Clicks for each link come with any paid plan."}
+              <a href={LINKS_FOLDER} className="underline underline-offset-2">
+                See your stats
+              </a>
             </p>
           ) : null}
-          <button
+          {conflict ? null : <button
             type="button"
             className="site-btn site-btn-primary w-full"
             disabled={busy || (account.published && !dirty)}
@@ -755,8 +970,8 @@ function Publish({
             onClick={() => save(true)}
           >
             <span className="site-btn-label">{!account.published ? "Publish my page" : dirty ? "Publish changes" : "Published and up to date"}</span>
-          </button>
-          {account.published ? (
+          </button>}
+          {account.published && !conflict ? (
             <button type="button" className="site-btn site-btn-quiet site-btn-sm w-full" disabled={busy} onClick={() => save(false)}>
               <span className="site-btn-label">Take the page offline</span>
             </button>
@@ -770,7 +985,9 @@ function Publish({
       ) : null}
       {upsell ? (
         <ProSheet
-          page={page}
+          slug={slug}
+          page={isProLook(page.theme) ? page : undefined}
+          title={isProLook(page.theme) ? undefined : "Keep up to 5 link pages with Pro"}
           onClose={() => setUpsell(false)}
           onFree={() => {
             const fall = PRO_LOOKS[page.theme]!
@@ -785,43 +1002,48 @@ function Publish({
   )
 }
 
-const PRO_CARD = PLAN_CARDS.find((c) => c.id === "pro")!
-
 /**
- * The upgrade sheet: their own page in the Pro look, what Pro adds, the price, and a way out that still publishes
- * (the look's free sibling). Never a dead end. A native dialog traps focus and closes on Escape.
+ * The upgrade sheet, opened only by asking for something Pro has: a Pro look or a second page. For a look it shows
+ * their own page wearing it and a way out that still publishes (the look's free sibling). A native dialog traps
+ * focus and closes on Escape.
  */
-function ProSheet({ page, onClose, onFree }: { page: LinkPage; onClose: () => void; onFree: () => void }) {
+function ProSheet({ slug, page, title, onClose, onFree }: { slug: string; page?: LinkPage; title?: string; onClose: () => void; onFree?: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => ref.current?.showModal(), [])
-  const look = THEMES[page.theme].label
-  const fallback = THEMES[PRO_LOOKS[page.theme]!.theme].label
+  useEffect(() => {
+    ref.current?.showModal()
+    track("upgrade_sheet_shown", { trigger: page ? "links_pro_look" : "links_pages" })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when it opens
+  }, [])
+  const fallback = page && THEMES[PRO_LOOKS[page.theme]!.theme].label
   return (
-    <dialog ref={ref} className="lb-pro-sheet" aria-labelledby="lb-pro-title" onClose={onClose} onClick={(e) => e.target === ref.current && ref.current.close()}>
-      <div className="lb-pro-shot" aria-hidden>
-        <div className="lb-pro-shot-in">
-          <LinkPageView preview page={page} handle="yourname" credit={false} />
+    <dialog ref={ref} className="lb-pro-sheet" data-plain={page ? undefined : ""} aria-labelledby="lb-pro-title" onClose={onClose} onClick={(e) => e.target === ref.current && ref.current.close()}>
+      {page ? (
+        <div className="lb-pro-shot" aria-hidden>
+          <div className="lb-pro-shot-in">
+            <LinkPageView preview page={page} handle="yourname" credit={false} />
+          </div>
         </div>
-      </div>
+      ) : null}
       <div className="grid content-start gap-4">
         <h2 id="lb-pro-title" className="lb-pro-title">
-          Publish in {look} with Links Pro
+          {title ?? `Publish in ${THEMES[page!.theme].label} with Links Pro`}
         </h2>
         <ul className="lb-pro-list">
+          <li>Up to 5 link pages, each with its own address and its own counts</li>
           <li>Every Pro look: Cover, Jaipur, Carpet, Aurora, Split-flap, Stickers and Marquee</li>
           <li>No Dossier badge on your page</li>
-          <li>Clicks for each link, kept for 365 days</li>
+          <li>Clicks for each link and where visitors came from, for a year, with a CSV download</li>
           <li>Up to 5 portfolio sites on the same account</li>
         </ul>
         <p className="text-sm text-[var(--site-ink-2)]">
-          {PRO_CARD.price} {PRO_CARD.cadence}, {PRO_CARD.inr}.
+          <PriceTag plan="pro" cadence="for a year" />. Nothing renews by itself.
         </p>
         <div className="grid gap-2">
-          <a href={`${ROUTES.billing}?buy=pro_year&next=${encodeURIComponent(BACK)}`} className="site-btn site-btn-primary w-full">
+          <a href={`${ROUTES.billing}?buy=pro_year&next=${encodeURIComponent(backTo(slug))}`} className="site-btn site-btn-primary w-full">
             <span className="site-btn-label">Get Links Pro</span>
           </a>
-          <button type="button" className="site-btn site-btn-quiet w-full" onClick={onFree}>
-            <span className="site-btn-label">Publish in {fallback} instead, free</span>
+          <button type="button" className="site-btn site-btn-quiet w-full" onClick={page ? onFree : () => ref.current?.close()}>
+            <span className="site-btn-label">{page ? `Publish in ${fallback} instead, free` : "Not now"}</span>
           </button>
         </div>
         <p className="text-xs text-[var(--site-ink-2)]">

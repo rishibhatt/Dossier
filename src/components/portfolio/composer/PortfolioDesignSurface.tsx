@@ -76,7 +76,7 @@ export function PortfolioDesignSurface({ standalone, footer, credit = "free", on
     : undefined
 
   return (
-    <div className={standalone ? "min-h-screen" : "min-h-full overflow-hidden rounded-xl border border-black/10 shadow-xl"} data-portfolio-embedded={standalone ? "false" : "true"}>
+    <div className={standalone ? "min-h-screen" : "min-h-full overflow-clip rounded-xl border border-black/10 shadow-xl"} data-portfolio-embedded={standalone ? "false" : "true"}>
       <PortfolioPage
         document={doc}
         config={designConfig}

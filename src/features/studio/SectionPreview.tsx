@@ -64,7 +64,7 @@ export function SectionPreview({ type }: { type: PortfolioSectionType }) {
         {fallback}
       </div>
     )
-  const ctx = { config: cfg, doc: { ...doc, sections: [...doc.sections, section] }, T: PlainText, editing: false }
+  const ctx = { config: cfg, doc: { ...doc, sections: [...doc.sections, section] }, links: {}, T: PlainText, editing: false }
 
   return (
     <div ref={box} className="ws-mini" aria-hidden inert>

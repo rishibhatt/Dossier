@@ -64,6 +64,16 @@ function copyFor(trigger: UpgradeTrigger, options: UpgradeOptions): Copy {
           value: "That is the most Pro holds. Unpublish one from your dashboard to make room for a new one.",
         },
       }
+    case "link_page_limit":
+      return {
+        headline: "Keep more than one link page",
+        value: "Your plan holds one link page. Pro keeps up to 5, each with its own address, look and visit counts: one for the shop, one for an event, one for a client.",
+        plan: "pro",
+        covered: {
+          headline: "You have 5 link pages",
+          value: "That is the most Pro holds. Delete one to make room for a new one.",
+        },
+      }
     case "award_motion":
       return {
         headline: "Full motion on your page",

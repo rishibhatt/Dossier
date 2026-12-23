@@ -99,7 +99,7 @@ export const PLAN_CARDS: readonly PlanCard[] = [
     features: [
       { text: "Everything in Free" },
       { text: "Dossier badge removed, on your link page too" },
-      { text: "Clicks for each link on your link page, 365 days" },
+      { text: "Clicks and sources for each link page, 365 days, with CSV" },
       { text: "Shuffle designs as much as you like" },
       { text: "Download your site as a ZIP and host it anywhere" },
       { text: "Up to 200 saved resumes" },
@@ -115,7 +115,7 @@ export const PLAN_CARDS: readonly PlanCard[] = [
     summary: "For people who keep several portfolios.",
     features: [
       { text: "Everything in Starter" },
-      { text: "Up to 5 portfolios" },
+      { text: "Up to 5 portfolios and 5 link pages" },
       { text: "Pro portfolio looks: Box Set, Small Talk and Loose Ends" },
       { text: "Every Pro look on your link page" },
       { text: "Visit counts for each page" },

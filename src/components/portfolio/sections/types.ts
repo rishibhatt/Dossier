@@ -28,6 +28,8 @@ export type TextSlot = ComponentType<TextProps>
 export type RenderCtx = {
   config: DesignConfig
   doc: PortfolioDocument
+  /** `#id` of the first section of each type that is on the page. Hidden and empty sections are not, so nothing links to them. */
+  links: Partial<Record<PortfolioSectionType, string>>
   T: TextSlot
   /** Studio edit mode: render empty fields as prompts instead of hiding them. */
   editing: boolean
