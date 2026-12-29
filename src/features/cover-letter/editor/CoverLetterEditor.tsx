@@ -6,6 +6,8 @@ import { useRouter, useSearchParams } from "next/navigation"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 
+import { claimShow } from "@/features/next-step/kit"
+import { NextStepDialog } from "@/features/next-step/NextStep"
 import { siteBtnClass } from "@/components/marketing/primitives"
 import { typesetLetter, useLetterPreview } from "@/features/cover-letter/useLetterPreview"
 import { DownloadDialog, type DownloadDialogState } from "@/features/resume/editor/DownloadDialog"
@@ -123,6 +125,8 @@ export function CoverLetterEditor() {
   const [tab, setTab] = useState<Tab>("content")
   const [missing, setMissing] = useState(false)
   const [dialog, setDialog] = useState<DownloadDialogState>({ kind: "closed" })
+  /** The file just downloaded, while the next-step window is up. */
+  const [done, setDone] = useState<string | null>(null)
   const [downloading, setDownloading] = useState(false)
   const [resumeHref, setResumeHref] = useState<string | null>(null)
   const tabScroll = useRef<Partial<Record<Tab, number>>>({})
@@ -201,7 +205,8 @@ export function CoverLetterEditor() {
       }
       track("pdf_downloaded", { doc: "cover_letter", template: d.design.templateId, preset: d.design.preset })
       setResumeHref(linkedResumeHref(d))
-      setDialog({ kind: "done", fileName })
+      if (claimShow("letter")) setDone(fileName)
+      else toast.success("Your letter is downloading", { description: fileName, action: { label: "What next?", onClick: () => setDone(fileName) } })
     } catch {
       toast.error("Couldn't make the PDF. Try again.")
     } finally {
@@ -234,7 +239,7 @@ export function CoverLetterEditor() {
     const d = useLetterEditor.getState().draft
     if (!d) return
     const next = duplicateForAnotherJob(d)
-    setDialog({ kind: "closed" })
+    setDone(null)
     router.push(`/cover-letter/edit?id=${next}`)
   }, [router])
 
@@ -264,41 +269,6 @@ export function CoverLetterEditor() {
   const paper = draft ? (draft.design.paper ?? PRESETS[draft.design.preset].paper) : "a4"
   const desktopTab: Exclude<Tab, "preview"> = tab === "preview" ? "content" : tab
   const peekUrl = preview.status === "ready" ? preview.url : preview.status === "error" ? preview.lastUrl : null
-  const buildResumeHref = draft ? `/resume/new?template=${encodeURIComponent(draft.design.templateId)}&format=${draft.design.preset}` : "/resume/new"
-
-  const afterDownload = (
-    <>
-      <p>{resumeHref ? "It uses the same design as your resume, so they look like a set." : "Make the resume to go with it. It opens in the same design."}</p>
-      <div className="rz-dialog-actions">
-        <Link
-          className={siteBtnClass({ variant: "primary" })}
-          href={resumeHref ?? buildResumeHref}
-          onClick={() => track("letter_to_resume_click", { linked: Boolean(resumeHref) })}
-        >
-          <span className="site-btn-label">
-            {resumeHref ? (
-              <>
-                <span className="rz-hide-phone">Download the matching resume</span>
-                <span className="rz-only-phone">Download resume</span>
-              </>
-            ) : (
-              "Build the matching resume"
-            )}
-          </span>
-        </Link>
-        <button type="button" className={siteBtnClass({ variant: "secondary" })} onClick={anotherJob}>
-          <span className="site-btn-label">
-            <span className="rz-hide-phone">Write one for another job</span>
-            <span className="rz-only-phone">Another job</span>
-          </span>
-        </button>
-      </div>
-      <button type="button" className={siteBtnClass({ variant: "quiet", size: "sm" })} onClick={() => setDialog({ kind: "closed" })} style={{ alignSelf: "flex-start" }}>
-        <span className="site-btn-label">Back to editing</span>
-      </button>
-    </>
-  )
-
   return (
     <>
       <header className="rz-bar">
@@ -404,8 +374,26 @@ export function CoverLetterEditor() {
         state={dialog}
         onClose={() => setDialog({ kind: "closed" })}
         noun="letter"
-        doneTitle="Your letter is downloading"
-        afterDownload={afterDownload}
+      />
+      <NextStepDialog
+        open={done !== null}
+        onClose={() => setDone(null)}
+        title="Your letter is downloading"
+        detail={done}
+        moment="letter"
+        resumeId={draft?.doc.source.resumeDraftId ?? undefined}
+        extra={
+          <>
+            {resumeHref ? (
+              <Link href={resumeHref} onClick={() => track("letter_to_resume_click", { linked: true })}>
+                Download the matching resume
+              </Link>
+            ) : null}
+            <button type="button" onClick={anotherJob}>
+              Write one for another job
+            </button>
+          </>
+        }
       />
     </>
   )

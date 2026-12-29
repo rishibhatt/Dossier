@@ -65,7 +65,7 @@ export function GalleryOptIn({ slug, source }: { slug: string; source: "publish_
       <label className="flex cursor-pointer items-start gap-3 rounded-[1.25rem] bg-[var(--site-paper-deep)] p-4 text-[0.9375rem]">
         <input
           type="checkbox"
-          className="mt-0.5 size-5 shrink-0 accent-[var(--site-ink)]"
+          className="tick"
           checked={checked}
           disabled={status === "loading" || saving}
           onChange={(e) => void toggle(e.target.checked)}

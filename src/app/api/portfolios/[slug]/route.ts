@@ -3,6 +3,7 @@ import { z } from "zod"
 import { apiError, resolveCaller } from "@/lib/api/guard"
 import { siteSeoSchema } from "@/lib/portfolio/siteSeo"
 import { SLUG_PATTERN } from "@/lib/portfolio/published"
+import { sitePageKey } from "@/lib/analytics/hit"
 import { createAdminSupabaseClient } from "@/lib/supabase/admin"
 import type { Json } from "@/types/database"
 
@@ -82,6 +83,9 @@ export async function DELETE(_request: Request, ctx: Ctx) {
   const { data, error } = await admin.from("published_portfolios").delete().eq("slug", o.slug).eq("user_id", o.user.id).select("slug")
   if (error) return apiError("delete_failed", 503, { message: "The site is still online. Try again." })
   if (!data?.length) return apiError("not_found", 404)
-  await admin.from("portfolio_views").delete().eq("slug", o.slug)
+  await Promise.all([
+    admin.from("portfolio_views").delete().eq("slug", o.slug),
+    admin.from("link_page_stats").delete().eq("user_id", o.user.id).eq("page", sitePageKey(o.slug)),
+  ])
   return new Response(null, { status: 204 })
 }

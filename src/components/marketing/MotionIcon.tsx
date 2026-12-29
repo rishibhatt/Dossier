@@ -1,3 +1,5 @@
+import type { ReactNode } from "react"
+
 import { cn } from "@/lib/utils"
 
 import "@/styles/motion-icon.css"
@@ -34,6 +36,17 @@ const GLYPHS = {
   settings: (<g className="mi-spin"><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.900l2.1 2.100M17 17l2.1 2.100M4.9 19.1 7 17M17 7l2.1-2.1" /></g>),
   plus: <path className="mi-plus" d="M12 5v14M5 12h14" />,
   heart: <path className="mi-pop" d="M19 14c1.5-1.5 3-3.2 3-5.500A5.5 5.5 0 0 0 12 5a5.5 5.5 0 0 0-10 3.500c0 2.3 1.5 4 3 5.500l7 7Z" />,
+  back: <path className="mi-left" d="M19 12H5m7 7-7-7 7-7" />,
+  open: (<><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /><path className="mi-out" d="M15 3h6v6M10 14 21 3" /></>),
+  out: <path className="mi-out" d="M7 17 17 7M8 7h9v9" />,
+  close: <path className="mi-plus" d="M18 6 6 18M6 6l12 12" />,
+  star: <path className="mi-star" d="m12 2.500 2.900 6 6.600.9-4.800 4.600 1.200 6.500L12 17.400l-5.900 3.100 1.200-6.500L2.500 9.400l6.600-.9Z" />,
+  chat: (<><path d="M7.900 20A9 9 0 1 0 4 16.100L2 22Z" />{[8, 12, 16].map((cx, i) => <circle key={cx} className="mi-pop" style={{ animationDelay: `${i * 90}ms` }} cx={cx} cy="12" r="0.6" fill="currentColor" />)}</>),
+  send: <g className="mi-fly"><path d="M21.500 2.500 14.500 21.500a.5.5 0 0 1-.9 0L10 14 2.500 10.400a.5.5 0 0 1 0-.9Z" /><path d="M21.500 2.500 10 14" /></g>,
+  qr: (<>{[[3, 3], [16, 3], [3, 16]].map(([x, y], i) => <rect key={i} className="mi-pop" style={{ animationDelay: `${i * 80}ms` }} x={x} y={y} width="5" height="5" rx="1" />)}<path className="mi-pop" style={{ animationDelay: "240ms" }} d="M21 16h-3a2 2 0 0 0-2 2v3M21 21v.01M12 7v3a2 2 0 0 1-2 2H7M3 12h.01M12 3h.01M12 16v.01M16 12h1M21 12v.01M12 21v-1" /></>),
+  desktop: (<><rect x="2" y="3" width="20" height="14" rx="2.500" />{D("M12 17v4")}{D("M8 21h8", 120)}</>),
+  lock: (<><rect x="4" y="11" width="16" height="10" rx="2.500" /><path className="mi-up" d="M8 11V7a4 4 0 0 1 8 0v4" /></>),
+  at: (<><circle className="mi-pop" cx="12" cy="12" r="4" />{D("M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8")}</>),
 } as const
 
 export type MotionIconName = keyof typeof GLYPHS
@@ -43,5 +56,14 @@ export function MotionIcon({ name, className }: { name: MotionIconName; classNam
     <svg className={cn("mi", className)} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden focusable="false">
       {GLYPHS[name]}
     </svg>
+  )
+}
+
+/** For company marks, which must not be redrawn: the mark leaves at the top and comes back from below. */
+export function RollIcon({ children }: { children: ReactNode }) {
+  return (
+    <span className="mi-roll" aria-hidden>
+      {children}
+    </span>
   )
 }

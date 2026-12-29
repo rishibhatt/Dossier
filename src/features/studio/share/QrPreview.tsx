@@ -1,7 +1,10 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Download, Loader2 } from "lucide-react"
+import { Loader2 } from "lucide-react"
+
+import { MotionIcon } from "@/components/marketing/MotionIcon"
+import { LINKS_HOME } from "@/features/links/content"
 
 const COLORS = { dark: "#111111", light: "#ffffff" }
 
@@ -63,14 +66,17 @@ export function QrPreview({ url, onDownload }: { url: string; onDownload: (forma
         <p className="break-all text-[0.9375rem]">{url.replace(/^https?:\/\//, "")}</p>
         <div className="grid grid-cols-2 gap-2">
           <button type="button" disabled={!png} onClick={() => png && (save(png, "portfolio-qr.png"), onDownload("png"))} className="site-btn site-btn-primary site-btn-sm !px-2">
-            <Download className="size-4" aria-hidden />
+            <MotionIcon name="download" className="size-4" />
             <span className="site-btn-label">PNG</span>
           </button>
           <button type="button" disabled={!png} onClick={() => void downloadSvg()} className="sh-btn sh-btn-grey">
-            <Download className="size-4" aria-hidden />
+            <MotionIcon name="download" className="size-4" />
             <span className="site-btn-label">SVG</span>
           </button>
         </div>
+        <a href={`${LINKS_HOME}/qr-code#link=${encodeURIComponent(url)}`} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center text-[0.9375rem] font-semibold underline underline-offset-4">
+          Put it on a design, free
+        </a>
       </figcaption>
     </figure>
   )

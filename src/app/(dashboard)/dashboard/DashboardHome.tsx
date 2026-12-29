@@ -3,25 +3,33 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { ArrowLeft, ArrowUpRight, Check, ExternalLink, Monitor, Plus, Search, Smartphone } from "lucide-react"
+import { ArrowUpRight, Check, Plus, Search } from "lucide-react"
 
 import { CopyLink } from "@/app/(dashboard)/dashboard/CopyLink"
+import { FolderPanel } from "@/app/(dashboard)/dashboard/FolderPanel"
 import { DocLibrary } from "@/app/(dashboard)/dashboard/DocLibrary"
 import { DashboardNudges } from "@/app/(dashboard)/dashboard/DashboardNudges"
 import { LinksFolder, type DashboardLinks } from "@/app/(dashboard)/dashboard/LinksFolder"
 import { ShareSiteCard } from "@/app/(dashboard)/dashboard/ShareSiteCard"
 import { SiteSearch } from "@/app/(dashboard)/dashboard/SiteSearch"
+import { StatsPanel } from "@/app/(dashboard)/dashboard/StatsPanel"
 import { SiteSettings } from "@/app/(dashboard)/dashboard/SiteSettings"
 import { MotionIcon, type MotionIconName } from "@/components/marketing/MotionIcon"
 import { LookShot } from "@/components/marketing/LookShot"
 import { UploadSlot } from "@/components/marketing/UploadSlot"
 import { openUpgrade } from "@/features/billing/useUpgrade"
+import { FeedbackCard } from "@/features/feedback/FeedbackCard"
+import { MakerNoteOnce } from "@/features/feedback/MakerNote"
 import { LINKS_EDITOR } from "@/features/links/content"
+import { openedName, weekLine, type LinkPageSummary } from "@/features/links/stats"
+import { platformName } from "@/features/tools/linkPage"
 import type { ShareFacts } from "@/features/studio/share/postDraft"
 import type { PlanId } from "@/lib/billing/plans"
 import { PLAN_CARDS } from "@/lib/billing/pricing"
 import { ROUTES } from "@/lib/constants/routes"
+import { OWN_SITES_KEY } from "@/lib/analytics"
 import { googleFontsHref } from "@/lib/design/googleFonts"
+import { firstName } from "@/lib/firstName"
 import type { SiteSeo } from "@/lib/portfolio/siteSeo"
 
 export type SiteLook = { bg: string; text: string; font: string }
@@ -41,6 +49,8 @@ export type DashboardSite = {
   month: number
   /** Visits per day for the last 14 days, oldest first. Null outside Pro. */
   days: number[] | null
+  /** One per period the plan includes, as on link pages. */
+  stats: LinkPageSummary[]
   seo: SiteSeo
   hasPhoto: boolean
 }
@@ -62,15 +72,20 @@ export type DashboardHomeProps = {
   /** The account's one link page; null until it is first saved. */
   links: DashboardLinks[]
   linkLimit: number
+  /** The account holder's name; empty when unknown. */
+  name: string
+  /** They have not answered the feedback question yet, and it can be saved. */
+  askFeedback: boolean
 }
 
 const dateFormat = new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric" })
 const day = (iso: string) => dateFormat.format(new Date(iso))
 
-const TOOLS: { id: "share" | "search" | "settings"; label: string; sub: string; icon: MotionIconName }[] = [
+const TOOLS: { id: "stats" | "share" | "search" | "settings"; label: string; sub: string; icon: MotionIconName }[] = [
+  { id: "stats", label: "Visits & clicks", sub: "Countries, sources, what they open", icon: "chart" },
   { id: "share", label: "Share", sub: "Post, QR code, share card", icon: "link" },
   { id: "search", label: "Search & previews", sub: "How it shows in Google", icon: "search" },
-  { id: "settings", label: "Settings", sub: "Address, offline, delete", icon: "settings" },
+  { id: "settings", label: "Settings", sub: "Take the site offline", icon: "settings" },
 ]
 type Tool = "preview" | (typeof TOOLS)[number]["id"]
 
@@ -122,7 +137,7 @@ function LiveFrame({ src, title, device }: { src: string; title: string; device:
 }
 
 /** One site: the live preview (or the tool picked) on the left, its card on the right: who, link, actions, visits, tools. */
-function SiteStage({ site, origin }: { site: DashboardSite; origin: string }) {
+function SiteStage({ site, origin, first }: { site: DashboardSite; origin: string; first: string }) {
   const [tool, setTool] = useState<Tool>("preview")
   const [device, setDevice] = useState<"desktop" | "phone">("desktop")
   const url = `${origin}${site.path}`
@@ -150,7 +165,7 @@ function SiteStage({ site, origin }: { site: DashboardSite; origin: string }) {
           </Link>
           <CopyLink url={url} />
           <a href={site.path} target="_blank" rel="noopener noreferrer" className="sx-btn sx-btn-icon" aria-label="Open the site in a new tab">
-            <ExternalLink aria-hidden />
+            <MotionIcon name="open" />
           </a>
         </div>
 
@@ -191,7 +206,7 @@ function SiteStage({ site, origin }: { site: DashboardSite; origin: string }) {
                   <b>{t.label}</b>
                   <span>{t.sub}</span>
                 </span>
-                <ArrowUpRight className="sx-tool-go" aria-hidden />
+                <MotionIcon name="out" className="sx-tool-go" />
               </button>
             </li>
           ))}
@@ -203,26 +218,40 @@ function SiteStage({ site, origin }: { site: DashboardSite; origin: string }) {
 
       <section id={`${site.slug}-view`} className="sx-view" aria-label={open ? open.label : "Preview"}>
         {open ? (
-          <div key={open.id} className="sx-panel">
-            <div className="sx-panel-bar">
-              <button type="button" className="dsh-back" onClick={() => setTool("preview")}>
-                <ArrowLeft aria-hidden />
-                Preview
-              </button>
-              <h3 className="sx-panel-h">{open.label}</h3>
-            </div>
+          <FolderPanel key={open.id} title={open.label} icon={open.icon} front="#2148d9" onBack={() => setTool("preview")}>
+            {tool === "stats" ? (
+              <StatsPanel
+                first={first}
+                what="site"
+                stats={site.stats}
+                opened={(perLink) => Object.entries(perLink).sort((a, b) => b[1] - a[1]).map(([id, hits]) => ({ id, title: openedName(id), hits, icon: platformName(id) ? id : undefined }))}
+                openedTitle="What people opened"
+                openedEmpty="Nobody has opened a link in this time. Email, phone, profiles and project links all count here."
+                nameOf={openedName}
+                empty={
+                  <>
+                    <p>
+                      <b>No visits in this time.</b> Add the link to your LinkedIn profile, your resume and your email signature. Your own visits are not counted.
+                    </p>
+                    <CopyLink url={url} />
+                  </>
+                }
+                csv={`/api/link-page/stats?site=${encodeURIComponent(site.slug)}`}
+                chart={site.days !== null}
+              />
+            ) : null}
             {tool === "share" ? <ShareSiteCard origin={origin} path={site.path} slug={site.slug} facts={site.facts} /> : null}
             {tool === "search" ? (
               <SiteSearch slug={site.slug} url={url} seo={site.seo} indexable={site.indexable} hasPhoto={site.hasPhoto} fallback={{ title: site.facts.name || "Portfolio", description: site.facts.role ? `${site.facts.name}, ${site.facts.role}.` : `${site.facts.name}'s portfolio.` }} />
             ) : null}
             {tool === "settings" ? <SiteSettings slug={site.slug} /> : null}
-          </div>
+          </FolderPanel>
         ) : (
           <div className="sx-screen">
             <div role="radiogroup" aria-label="Preview size" className="sx-seg">
               {(["desktop", "phone"] as const).map((d) => (
                 <button key={d} type="button" role="radio" aria-checked={device === d} onClick={() => setDevice(d)}>
-                  {d === "desktop" ? <Monitor aria-hidden /> : <Smartphone aria-hidden />}
+                  <MotionIcon name={d} />
                   {d === "desktop" ? "Desktop" : "Phone"}
                 </button>
               ))}
@@ -310,16 +339,28 @@ function FolderCard({ f, count, peek, onOpen }: { f: (typeof FOLDERS)[number]; c
   )
 }
 
-export function DashboardHome({ plan, planExpiresAt, siteLimit, resumeLimit, letterLimit, shuffles, origin, sites, resumes, letters, links, linkLimit }: DashboardHomeProps) {
+export function DashboardHome({ plan, planExpiresAt, siteLimit, resumeLimit, letterLimit, shuffles, origin, sites, resumes, letters, links, linkLimit, name, askFeedback }: DashboardHomeProps) {
   const router = useRouter()
   const card = PLAN_CARDS.find((p) => p.id === plan)!
   const atLimit = sites.length >= siteLimit
   const fonts = sites.map((s) => s.look.font).filter(Boolean)
   const first = sites[0]
+  const person = name || first?.facts.name || ""
+  const me = firstName(person)
+  const week = (all: { stats: LinkPageSummary[] }[]) => (all.length ? all.reduce((n, x) => n + (x.stats.find((s) => s.days === 7)?.visits ?? 0), 0) : null)
+  const line = weekLine(me, week(sites), week(links))
   const [open, setOpen] = useFolder()
   const [chosen, setChosen] = useState(first?.slug ?? "")
   const [query, setQuery] = useState("")
   const site = sites.find((s) => s.slug === chosen) ?? first
+  const slugs = sites.map((s) => s.slug).join(",")
+  useEffect(() => {
+    try {
+      localStorage.setItem(OWN_SITES_KEY, slugs)
+    } catch {
+      /* storage blocked: signed-in visits are still left out by the server */
+    }
+  }, [slugs])
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase()
     return q ? sites.filter((s) => `${s.title} ${s.job ?? ""} ${s.path}`.toLowerCase().includes(q)) : sites
@@ -343,11 +384,15 @@ export function DashboardHome({ plan, planExpiresAt, siteLimit, resumeLimit, let
   return (
     <>
       {fonts.length ? <link rel="stylesheet" href={googleFontsHref(fonts)} precedence="default" /> : null}
-      <DashboardNudges latest={first ? { slug: first.slug, updatedAt: first.updatedAt, latestJob: first.job } : null} resumeId={resumes[0]?.id ?? null} />
+      <FeedbackCard ask={askFeedback} hasSite={Boolean(first)} name={person} role={first?.facts.role ?? ""}>
+        <DashboardNudges latest={first ? { slug: first.slug, updatedAt: first.updatedAt, latestJob: first.job } : null} resumeId={resumes[0]?.id ?? null} />
+      </FeedbackCard>
+      {first ? <MakerNoteOnce name={person} /> : null}
 
       {!folder ? (
         <div key="home" className="dsh-page">
           <h1 className="dsh-title">Your work</h1>
+          {line ? <p className="dsh-line">{line}</p> : null}
           <ul className="dsh-folders" aria-label="Folders">
             {FOLDERS.map((f) => (
               <FolderCard key={f.id} f={f} count={counts[f.id]} peek={peeks[f.id]} onOpen={() => setOpen(f.id)} />
@@ -391,7 +436,7 @@ export function DashboardHome({ plan, planExpiresAt, siteLimit, resumeLimit, let
         <div key={folder.id} className="dsh-page">
           <div className="dsh-crumb">
             <button type="button" className="dsh-back" onClick={() => setOpen(null)}>
-              <ArrowLeft aria-hidden />
+              <MotionIcon name="back" />
               All work
             </button>
             <span className="dsh-crumb-dot" style={{ background: folder.front === "#ffffff" ? "#ffb7da" : folder.front }} aria-hidden />
@@ -424,10 +469,10 @@ export function DashboardHome({ plan, planExpiresAt, siteLimit, resumeLimit, let
                   {shown.length ? null : <li className="px-2 py-3 text-[var(--site-ink-2)]">Nothing called &ldquo;{query}&rdquo;.</li>}
                 </ul>
               ) : null}
-              {site ? <SiteStage key={site.slug} site={site} origin={origin} /> : <FirstSite />}
+              {site ? <SiteStage key={site.slug} site={site} origin={origin} first={me} /> : <FirstSite />}
             </div>
           ) : folder.id === "links" ? (
-            <LinksFolder pages={links} limit={linkLimit} origin={origin} />
+            <LinksFolder pages={links} limit={linkLimit} origin={origin} first={me} />
           ) : (
             <div className="dsh-canvas mt-4">
               <div className="dsh-stage">

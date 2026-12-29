@@ -3,9 +3,10 @@
 .mi { width: 1.25rem; height: 1.25rem; flex: none; overflow: visible; }
 .mi * { transform-box: fill-box; transform-origin: center; }
 .mi .mi-draw { stroke-dasharray: 1; }
+.mi-roll { display: grid; flex: none; overflow: clip; overflow-clip-margin: 1px; }
 
 @media (prefers-reduced-motion: no-preference) {
-  :is(a, button, summary, label, [data-mi]):is(:hover, :focus-visible, :active), [data-play="true"] {
+  :is(a, button, summary, label, [data-mi]):is(:hover, :focus-visible, :active), .sh-step:hover > .sh-icon, [data-play="true"] {
     .mi-up { animation: mi-up 520ms ease-out; }
     .mi-down { animation: mi-down 520ms ease-out; }
     .mi-right { animation: mi-right 520ms ease-out; }
@@ -22,6 +23,11 @@
     .mi-write { animation: mi-write 700ms ease-in-out; }
     .mi-globe { animation: mi-globe 900ms ease-in-out; }
     .mi-spin { animation: mi-spin 800ms cubic-bezier(0.34, 1.4, 0.64, 1); }
+    .mi-left { animation: mi-left 520ms ease-out; }
+    .mi-out { animation: mi-out-in 560ms ease-out; }
+    .mi-star { animation: mi-star 800ms cubic-bezier(0.34, 1.4, 0.64, 1); }
+    .mi-fly { animation: mi-fly 760ms ease-in-out; }
+    .mi-roll > * { animation: mi-roll 480ms cubic-bezier(0.65, 0, 0.35, 1); }
     .mi-plus { animation: mi-plus 520ms cubic-bezier(0.34, 1.56, 0.64, 1); }
   }
 }
@@ -42,3 +48,8 @@
 @keyframes mi-globe { 50% { scale: 0.2 1; } }
 @keyframes mi-spin { to { rotate: 90deg; } }
 @keyframes mi-plus { to { rotate: 90deg; } }
+@keyframes mi-left { 35% { translate: -4px 0; } 65% { translate: 1px 0; } }
+@keyframes mi-out-in { 35% { translate: 3px -3px; } 65% { translate: -1px 1px; } }
+@keyframes mi-star { 50% { scale: 1.15; } to { rotate: 72deg; } }
+@keyframes mi-fly { 25% { translate: -2px 2px; } 60% { translate: 4px -4px; } }
+@keyframes mi-roll { 49% { translate: 0 -120%; opacity: 1; } 50% { translate: 0 -120%; opacity: 0; } 51% { translate: 0 120%; opacity: 0; } 52% { translate: 0 120%; opacity: 1; } }

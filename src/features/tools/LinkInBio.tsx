@@ -11,6 +11,8 @@ import { nanoid } from "nanoid"
 
 import { siteConfig } from "@/config/site"
 import { isBlank, pickDraft, samePage, type DraftBase } from "@/features/links/draft"
+import { claimShow, loadKit } from "@/features/next-step/kit"
+import { NextStepDialog } from "@/features/next-step/NextStep"
 import { LINKS_FOLDER } from "@/features/links/content"
 import { StudioSavePrompt } from "@/features/links/Nudge"
 import { CopyText } from "@/features/tools/CopyText"
@@ -195,6 +197,14 @@ function Editor({ slug }: { slug: string }) {
           }
         }
         rebase(j.user, j.updatedAt, j.page)
+        // ?add=site (next step after publishing a site): put it first in the draft. Nothing goes live until they publish.
+        const params = new URLSearchParams(window.location.search)
+        if (params.get("add") !== "site") return
+        window.history.replaceState(null, "", window.location.pathname)
+        const path = (await loadKit()).site
+        if (!path || !live) return
+        const url = `${siteConfig.url}${path}`
+        setPage((p) => (p.links.some((l) => l.url === url) || p.links.length >= MAX_LINKS ? p : { ...p, links: [{ id: nanoid(8), title: "My website", url, on: true, icon: false }, ...p.links] }))
       })
       .catch(() => live && setAccount({ status: "error" }))
     return () => {
@@ -819,6 +829,7 @@ function Publish({
   // A name typed on /links ("claim your link") arrives as ?name= and fills the claim field.
   const [name, setName] = useState(() => (typeof window === "undefined" ? "" : (new URLSearchParams(window.location.search).get("name") ?? "").slice(0, 30)))
   const [busy, setBusy] = useState(false)
+  const [live, setLive] = useState(false)
   const [error, setError] = useState("")
   const [upsell, setUpsell] = useState(false)
 
@@ -908,6 +919,8 @@ function Publish({
       onSaved(ready.user, j.updatedAt, j.page)
       const pages = ready.pages.some((p) => p.slug === slug) ? ready.pages : [...ready.pages, { slug, name: j.page.name }]
       setAccount({ ...ready, saved: j.page, updatedAt: j.updatedAt, published: j.published, pages })
+      // The first time this page goes live, not every change to it.
+      if (published && !ready.published && claimShow("links")) setLive(true)
     } catch {
       setError("You seem to be offline. Your draft is safe here. Try again.")
     } finally {
@@ -983,6 +996,18 @@ function Publish({
           {error}
         </p>
       ) : null}
+      <NextStepDialog
+        open={live}
+        onClose={() => setLive(false)}
+        title="Your link page is live"
+        detail={
+          <a href={url} target="_blank" rel="noopener">
+            {url.replace(/^https?:\/\//, "")}
+          </a>
+        }
+        extra={<CopyText text={url} label="Copy link" />}
+        moment="links"
+      />
       {upsell ? (
         <ProSheet
           slug={slug}

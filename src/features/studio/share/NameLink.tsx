@@ -1,8 +1,9 @@
 "use client"
 
 import { useEffect, useId, useRef, useState } from "react"
-import { AtSign, Check, Loader2, X } from "lucide-react"
+import { Loader2 } from "lucide-react"
 
+import { MotionIcon } from "@/components/marketing/MotionIcon"
 import { track } from "@/lib/analytics/track"
 import { toUsername, USERNAME_PATTERN } from "@/lib/profile/username"
 
@@ -127,7 +128,9 @@ export function NameLink({
   if (done) {
     return (
       <p role="status" className="flex items-start gap-2 rounded-2xl bg-[var(--site-paper-deep)] p-4 text-[0.9375rem]">
-        <Check className="mt-0.5 size-4 shrink-0 text-[var(--site-ok)]" aria-hidden />
+        <span className="mt-0.5 text-[var(--site-ok)]" data-play="true">
+          <MotionIcon name="check" className="size-4" />
+        </span>
         <span className="min-w-0">
           Your name is set: <span className="break-all font-semibold">{origin}/u/{done.name}</span>.{" "}
           {done.path.startsWith("/u/")
@@ -156,7 +159,7 @@ export function NameLink({
           {origin}/u/
         </span>
         <span className="flex shrink-0 items-center pl-2.5 text-[var(--site-ink-3)] @[20rem]:hidden" aria-hidden>
-          <AtSign className="size-4" />
+          <MotionIcon name="at" className="size-4" />
         </span>
         <input
           id={id}
@@ -175,9 +178,9 @@ export function NameLink({
           {check?.status === "checking" ? (
             <Loader2 className="size-4 animate-spin text-[var(--site-ink-3)] motion-reduce:animate-none" />
           ) : ready ? (
-            <Check className="size-4 text-[var(--site-ok)]" />
+            <MotionIcon name="check" className="size-4 text-[var(--site-ok)]" />
           ) : check ? (
-            <X className="size-4 text-[var(--site-danger)]" />
+            <MotionIcon name="close" className="size-4 text-[var(--site-danger)]" />
           ) : null}
         </span>
       </div>

@@ -6,6 +6,9 @@ import { Check, Copy, ExternalLink, Gift, Loader2 } from "lucide-react"
 
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import { useAccountSummary } from "@/features/billing/useAccountSummary"
+import { MakerNote } from "@/features/feedback/MakerNote"
+import { claimMakerNote } from "@/features/feedback/turn"
+import { NextStep } from "@/features/next-step/NextStep"
 import { GalleryOptIn } from "@/features/studio/share/GalleryOptIn"
 import { HeardFrom } from "@/features/studio/share/HeardFrom"
 import { NameLink } from "@/features/studio/share/NameLink"
@@ -69,7 +72,7 @@ function InvitePrompt() {
 
 /**
  * Shown after a first publish, the proudest moment in the product: their share card, the link, then where to put
- * it (ShareSteps), the gallery opt-in, one optional "how did you hear" tap and the invite.
+ * it (ShareSteps), the next piece to make, the gallery opt-in, one optional "how did you hear" tap and the invite.
  */
 export function PublishDialog() {
   const open = useStudioStatus((s) => s.publishDialogOpen)
@@ -88,10 +91,24 @@ export function PublishDialog() {
     if (open) void refresh()
   }, [open, refresh])
 
+  // Once, when the first publish window closes: who made this, in the corner, out of the way.
+  const [note, setNote] = useState(false)
+  const close = () => {
+    setOpen(false)
+    setCopied(false)
+    setCardFailed(false)
+    if (claimMakerNote()) {
+      track("maker_note_shown", { source: "publish" })
+      setNote(true)
+    }
+  }
+
   const full = path && typeof window !== "undefined" ? `${window.location.origin}${path}` : ""
 
+  if (note && !open) return <MakerNote name={facts.name} onClose={() => setNote(false)} />
+
   return (
-    <Dialog open={open && Boolean(full)} onOpenChange={(o) => (setOpen(o), o || (setCopied(false), setCardFailed(false)))}>
+    <Dialog open={open && Boolean(full)} onOpenChange={(o) => (o ? setOpen(true) : close())}>
       <DialogContent className="site !min-h-0 overflow-y-auto overscroll-contain !bg-white p-6 text-[var(--site-ink)] sm:p-8 sm:max-w-[min(100%,32rem)]">
         <div className="pr-8">
           <DialogTitle className="text-[2.25rem] font-semibold leading-[1] tracking-[-0.045em]" style={{ fontFamily: "var(--site-display)" }}>
@@ -141,6 +158,10 @@ export function PublishDialog() {
           <ShareSteps url={full} source="publish_dialog" facts={facts} />
         </section>
 
+        <section aria-label="Next step" className="border-t border-[var(--site-rule)] pt-6">
+          <NextStep moment="site" beforeLeave={() => persistNow()} />
+        </section>
+
         {summary.signedIn && slug ? (
           <div className="grid gap-4 pt-4">
             <GalleryOptIn slug={slug} source="publish_dialog" />
@@ -149,7 +170,7 @@ export function PublishDialog() {
         ) : null}
         {summary.signedIn ? <InvitePrompt /> : null}
 
-        <button type="button" onClick={() => (setOpen(false), setCopied(false))} className="ws-quiet-btn self-center">
+        <button type="button" onClick={close} className="ws-quiet-btn self-center">
           Back to editing
         </button>
       </DialogContent>

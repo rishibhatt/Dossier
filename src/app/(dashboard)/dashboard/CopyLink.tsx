@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Check, Copy } from "lucide-react"
+import { MotionIcon } from "@/components/marketing/MotionIcon"
 
 export function CopyLink({ url }: { url: string }) {
   const [copied, setCopied] = useState(false)
@@ -16,7 +16,9 @@ export function CopyLink({ url }: { url: string }) {
         }, () => undefined)
       }
     >
-      {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
+      <span key={String(copied)} className="grid" data-play={copied || undefined}>
+        <MotionIcon name={copied ? "check" : "copy"} />
+      </span>
       <span aria-live="polite">{copied ? "Copied" : "Copy link"}</span>
     </button>
   )

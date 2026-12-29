@@ -1,6 +1,6 @@
 "use client"
 
-import { Images, Inbox, LayoutDashboard, ScrollText, Send, Users } from "lucide-react"
+import { Images, Inbox, LayoutDashboard, MessageSquareQuote, ScrollText, Send, Users } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 
@@ -11,14 +11,15 @@ const LINKS = [
   { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/emails", label: "Emails", icon: Send },
   { href: "/admin/gallery", label: "Gallery", icon: Images, badge: "gallery" },
+  { href: "/admin/feedback", label: "Feedback", icon: MessageSquareQuote, badge: "feedback" },
   { href: "/admin/messages", label: "Messages", icon: Inbox, badge: "messages" },
   { href: "/admin/audit", label: "Audit log", icon: ScrollText },
 ] as const
 
-export function AdminNav({ inbox }: { inbox: { messages: number; gallery: number } }) {
+export function AdminNav({ inbox }: { inbox: { messages: number; gallery: number; feedback: number } }) {
   const path = usePathname()
   return (
-    <nav aria-label="Admin" className="flex gap-0.5 overflow-x-auto lg:grid">
+    <nav aria-label="Admin" className="-m-1 flex gap-0.5 overflow-x-auto p-1 lg:grid">
       {LINKS.map((l) => {
         const active = l.href === "/admin" ? path === "/admin" : path.startsWith(l.href)
         const count = "badge" in l ? inbox[l.badge] : 0

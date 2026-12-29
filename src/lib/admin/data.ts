@@ -4,6 +4,7 @@ import type { SupabaseClient, User } from "@supabase/supabase-js"
 
 import { adminIds } from "@/lib/admin/auth"
 import { isTestEnv } from "@/config/site"
+import { pagePath } from "@/features/tools/linkPage"
 import { NO_LANDING, sourceLabel, toSignupSource } from "@/lib/attribution"
 import { createAdminSupabaseClient } from "@/lib/supabase/admin"
 import type { Database, Json, PlanId } from "@/types/database"
@@ -101,11 +102,12 @@ export async function getSources(admin: Admin, days: number, includeTest = false
 
 /** Work waiting on an admin, for the sidebar badges. */
 export async function getInbox(admin: Admin) {
-  const [m, g] = await Promise.all([
+  const [m, g, f] = await Promise.all([
     admin.from("contact_messages").select("id", { count: "exact", head: true }).eq("status", "new"),
     admin.from("published_portfolios").select("id", { count: "exact", head: true }).eq("gallery_status", "pending"),
+    admin.from("feedback").select("id", { count: "exact", head: true }).eq("status", "new"),
   ])
-  return { messages: m.count ?? 0, gallery: g.count ?? 0 }
+  return { messages: m.count ?? 0, gallery: g.count ?? 0, feedback: f.count ?? 0 }
 }
 
 export async function emailsFor(admin: Admin, ids: string[]): Promise<Map<string, string | null>> {
@@ -210,7 +212,7 @@ export async function getUserDetail(admin: Admin, id: string) {
     admin.from("email_log").select("kind, created_at").eq("user_id", id).order("created_at", recent).limit(30),
     admin.from("resumes").select("title, created_at").eq("user_id", id).order("created_at", recent).limit(20),
     admin.from("cover_letters").select("title, created_at").eq("user_id", id).order("created_at", recent).limit(20),
-    admin.from("link_pages").select("published, created_at").eq("user_id", id).order("created_at", recent),
+    admin.from("link_pages").select("*").eq("user_id", id).order("created_at", recent),
     admin.auth.admin.getUserById(id).then((r) => r.data.user, () => null),
   ])
 
@@ -218,6 +220,11 @@ export async function getUserDetail(admin: Admin, id: string) {
   const { data: viewRows } = slugs.length ? await admin.from("portfolio_views").select("slug, views").in("slug", slugs) : { data: [] }
   const views = new Map<string, number>()
   for (const v of viewRows ?? []) views.set(v.slug, (views.get(v.slug) ?? 0) + v.views)
+
+  // The addresses their visitors use: /u/<name> only when it is the person's one site (the rule in `canonicalPathFor`).
+  const sites = (portfolios.data ?? []).map((p) => ({ ...p, views: views.get(p.slug) ?? 0, path: user.username && slugs.length === 1 ? `/u/${user.username}` : `/p/${p.slug}` }))
+  // `slug` is missing until migration 20261224120000 has run. Without a username a page has no address yet.
+  const pages = (linkPages.data ?? []).map((l) => ({ created_at: l.created_at, published: l.published, path: user.username ? pagePath(user.username, l.slug ?? "") : null }))
 
   const referred: Record<string, number> = {}
   for (const r of asReferrer.data ?? []) referred[r.status] = (referred[r.status] ?? 0) + 1
@@ -232,8 +239,8 @@ export async function getUserDetail(admin: Admin, id: string) {
     ...(usage.data ?? []).map((u) => ({ at: u.created_at, text: DID[u.kind] })),
     ...(resumes.data ?? []).map((r) => ({ at: r.created_at, text: "Saved a resume", detail: r.title })),
     ...(letters.data ?? []).map((r) => ({ at: r.created_at, text: "Saved a cover letter", detail: r.title })),
-    ...(portfolios.data ?? []).map((p) => ({ at: p.created_at, text: "Published a site", detail: `/p/${p.slug}` })),
-    ...(linkPages.data ?? []).map((l) => ({ at: l.created_at, text: "Made a link page", detail: l.published ? "live" : "not published" })),
+    ...sites.map((p) => ({ at: p.created_at, text: "Published a site", detail: p.path })),
+    ...pages.map((l) => ({ at: l.created_at, text: "Made a link page", detail: l.published && l.path ? l.path : "not published" })),
     ...(subs.data ?? []).map((s) => ({ at: s.created_at, text: `Paid for ${s.plan}`, detail: `${s.provider}, ${s.status}` })),
     ...(ledger.data ?? []).map((l) => ({ at: l.created_at, text: `${l.delta > 0 ? "Got" : "Used"} ${Math.abs(l.delta)} credit${Math.abs(l.delta) === 1 ? "" : "s"}`, detail: l.reason.replace(/_/g, " ") })),
     ...(emails.data ?? []).map((m) => ({ at: m.created_at, text: "We emailed them", detail: emailLabel(m.kind) })),
@@ -245,7 +252,8 @@ export async function getUserDetail(admin: Admin, id: string) {
     confirmed: auth ? Boolean(auth.email_confirmed_at) : null,
     lastSeen: auth?.last_sign_in_at ?? null,
     balance: bal.data?.balance ?? 0,
-    portfolios: (portfolios.data ?? []).map((p) => ({ ...p, views: views.get(p.slug) ?? 0 })),
+    portfolios: sites,
+    linkPages: pages,
     resumes: resumes.data?.length ?? 0,
     linkPage: (linkPages.data ?? []).some((l) => l.published),
     referred,

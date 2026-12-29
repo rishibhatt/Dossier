@@ -4,6 +4,7 @@ import { FAQ_ITEMS } from "@/components/marketing/Faq"
 import { MarketingPage } from "@/components/marketing/MarketingPage"
 import { BRAND, buildPageMetadata, SCHEMA_IDS } from "@/config/seo"
 import { siteConfig } from "@/config/site"
+import { listQuotes } from "@/features/feedback/quotes"
 import { type ProductId, PRODUCTS } from "@/lib/billing/pricing"
 import { ROUTES } from "@/lib/constants/routes"
 
@@ -118,12 +119,16 @@ const faqLd = {
   })),
 }
 
-export default function MarketingHomePage() {
+// Approving words in the console refreshes this page at once; the hour is a backstop.
+export const revalidate = 3600
+
+export default async function MarketingHomePage() {
+  const quotes = await listQuotes()
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(brandLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
-      <MarketingPage />
+      <MarketingPage quotes={quotes} />
     </>
   )
 }

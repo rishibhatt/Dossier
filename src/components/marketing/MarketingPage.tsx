@@ -11,8 +11,10 @@ import { LOOKS, type Look } from "@/components/marketing/looks"
 import { LooksDeck } from "@/components/marketing/LooksDeck"
 import { MotionIcon } from "@/components/marketing/MotionIcon"
 import { Pricing } from "@/components/marketing/Pricing"
+import { Quotes } from "@/components/marketing/Quotes"
 import { SiteButton } from "@/components/marketing/primitives"
 import { UploadSlot } from "@/components/marketing/UploadSlot"
+import type { Quote } from "@/features/feedback/feedback"
 import { ROUTES } from "@/lib/constants/routes"
 
 import "@/styles/home.css"
@@ -494,7 +496,7 @@ function Kit() {
 }
 
 /** The public home page. FAQ stays visible because the page carries FAQ structured data. */
-export function MarketingPage() {
+export function MarketingPage({ quotes }: { quotes: Quote[] }) {
   return (
     <>
       <div className="hm">
@@ -503,6 +505,7 @@ export function MarketingPage() {
         <Looks />
         <ThumbStudio />
         <Kit />
+        <Quotes quotes={quotes} />
       </div>
       <Pricing />
       <Faq />

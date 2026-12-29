@@ -24,6 +24,12 @@ export type Database = {
         Update: { user_id?: string; page?: string; day?: string; link_id?: string; hits?: number }
         Relationships: []
       }
+      feedback: {
+        Row: { id: string; user_id: string; rating: number; words: string; name: string; role: string; can_show: boolean; status: "new" | "approved" | "rejected"; created_at: string }
+        Insert: { user_id: string; rating: number; words?: string; name?: string; role?: string; can_show?: boolean }
+        Update: { rating?: number; words?: string; name?: string; role?: string; can_show?: boolean; status?: "new" | "approved" | "rejected" }
+        Relationships: []
+      }
       portfolio_views: {
         Row: { slug: string; day: string; views: number }
         Insert: { slug: string; day?: string; views?: number }

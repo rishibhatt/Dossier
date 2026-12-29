@@ -173,6 +173,21 @@ export async function adminSignOutAction(): Promise<void> {
   redirect("/admin/login")
 }
 
+/** Puts someone's words on the home page, or keeps them private. Without their permission the update matches no row. */
+export async function setFeedbackStatusAction(formData: FormData): Promise<void> {
+  const { user, admin } = await requireAdminAction()
+  const id = uuid.safeParse(formData.get("id"))
+  const status = z.enum(["approved", "rejected"]).safeParse(formData.get("status"))
+  if (!id.success || !status.success) return
+  let query = admin.from("feedback").update({ status: status.data }).eq("id", id.data)
+  if (status.data === "approved") query = query.eq("can_show", true)
+  const { data } = await query.select("user_id").maybeSingle()
+  if (!data) return
+  await audit(admin, user.id, "feedback_status", data.user_id, { status: status.data })
+  revalidatePath("/admin/feedback")
+  revalidatePath("/")
+}
+
 const galleryStatus = z.enum(["approved", "rejected", "pending"])
 
 /** Gallery review: approve (shown on /portfolio-examples), reject, or send back to the queue. */

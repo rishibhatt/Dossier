@@ -55,7 +55,9 @@ export default async function PostPage({ params }: Props) {
   // Inline offer goes before the second section heading: after the reader got the first answer.
   const h2s = post.body.flatMap((b, i) => (b.t === "h2" ? [i] : []))
   const ctaAt = h2s[1] ?? -1
-  const others = POSTS.filter((p) => p.slug !== post.slug)
+  // Start after this post and wrap around, so every post gets linked from others instead of the same first three.
+  const at = POSTS.indexOf(post)
+  const others = [...POSTS.slice(at + 1), ...POSTS.slice(0, at)]
   const related = [...others.filter((p) => p.category === post.category), ...others.filter((p) => p.category !== post.category)].slice(0, 3)
 
   const ld: Record<string, unknown>[] = [
@@ -115,7 +117,10 @@ export default async function PostPage({ params }: Props) {
                     <span className="site-btn-label">{tool.cta}</span>
                   </Link>
                 </aside>
-                <Prose blocks={post.body.slice(ctaAt)} />
+                {/* The aside above is hidden on desktop, so the first heading here needs its own gap. */}
+                <div className="lg:mt-12">
+                  <Prose blocks={post.body.slice(ctaAt)} />
+                </div>
               </>
             ) : (
               <Prose blocks={post.body} />

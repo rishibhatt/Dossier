@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 
+import { MotionIcon } from "@/components/marketing/MotionIcon"
 import { ConfirmDialog } from "@/components/molecules/ConfirmDialog"
 
 /** Per-site owner controls on the dashboard: taking it offline. Search settings live in SiteSearch. */
@@ -36,15 +37,21 @@ export function SiteSettings({ slug }: { slug: string }) {
   }
 
   return (
-    <div className="grid max-w-xl gap-4">
-      <div>
-        <p className="font-semibold">Take this site offline</p>
-        <p className="text-[var(--site-ink-2)]">The link stops working for everyone. You can publish again from the editor.</p>
+    <div className="grid gap-4">
+      <div className="sh-step">
+        <span className="sh-icon" data-tint="slate" aria-hidden>
+          <MotionIcon name="globe" />
+        </span>
+        <div className="grid min-w-0 items-center gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
+          <div>
+            <p className="font-semibold">Take this site offline</p>
+            <p className="mt-0.5 text-[0.9375rem] text-[var(--site-ink-2)]">The link stops working for everyone. You can publish again from the editor.</p>
+          </div>
+          <button type="button" className="sh-btn justify-self-start" disabled={busy} onClick={() => setConfirming(true)}>
+            {busy ? "Taking it offline…" : "Take offline"}
+          </button>
+        </div>
       </div>
-
-      <button type="button" className="dx-btn dx-btn-outline justify-self-start" disabled={busy} onClick={() => setConfirming(true)}>
-        {busy ? "Taking it offline…" : "Take offline"}
-      </button>
       <ConfirmDialog
         open={confirming}
         onOpenChange={setConfirming}

@@ -74,11 +74,8 @@ export default async function AdminUser({ params }: { params: Promise<{ id: stri
             <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-[var(--site-ink-2)]">
               {user.full_name && user.email ? <span className="break-all">{user.email}</span> : null}
               <Stage of={{ confirmed: d.confirmed, resumes: d.resumes, portfolios: d.portfolios.length, linkPage: d.linkPage }} />
-              {user.username ? (
-                <a href={site(`/u/${user.username}`)} target="_blank" rel="noopener noreferrer" className={linkClass}>
-                  @{user.username}
-                </a>
-              ) : null}
+              {/* Plain text: a username is not an address. Their real pages are listed under Live sites and Link pages. */}
+              {user.username ? <span>@{user.username}</span> : null}
               {user.is_test ? <Tag>test account</Tag> : null}
             </p>
           </div>
@@ -155,8 +152,8 @@ export default async function AdminUser({ params }: { params: Promise<{ id: stri
               <ul className="-my-2 divide-y divide-[var(--site-rule)] text-sm">
                 {d.portfolios.map((p) => (
                   <li key={p.slug} className="flex items-center justify-between gap-3 py-2.5">
-                    <a href={site(`/p/${p.slug}`)} target="_blank" rel="noopener noreferrer" className={`min-w-0 truncate ${linkClass}`}>
-                      /p/{p.slug}
+                    <a href={site(p.path)} target="_blank" rel="noopener noreferrer" className={`min-w-0 truncate ${linkClass}`}>
+                      {p.path}
                     </a>
                     <span className="sp-no shrink-0 text-[var(--site-ink-2)]">
                       {p.views} visit{p.views === 1 ? "" : "s"}
@@ -166,6 +163,27 @@ export default async function AdminUser({ params }: { params: Promise<{ id: stri
               </ul>
             ) : (
               <p className="text-sm text-[var(--site-ink-2)]">Nothing published yet.</p>
+            )}
+          </Panel>
+
+          <Panel title="Link pages">
+            {d.linkPages.length ? (
+              <ul className="-my-2 divide-y divide-[var(--site-rule)] text-sm">
+                {d.linkPages.map((l) => (
+                  <li key={l.path ?? l.created_at} className="flex items-center justify-between gap-3 py-2.5">
+                    {l.published && l.path ? (
+                      <a href={site(l.path)} target="_blank" rel="noopener noreferrer" className={`min-w-0 truncate ${linkClass}`}>
+                        {l.path}
+                      </a>
+                    ) : (
+                      <span className="min-w-0 truncate text-[var(--site-ink-2)]">{l.path ?? "No address yet"}</span>
+                    )}
+                    <span className="shrink-0 text-[var(--site-ink-2)]">{l.published ? "Live" : "Not published"}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-[var(--site-ink-2)]">No link page yet.</p>
             )}
           </Panel>
 

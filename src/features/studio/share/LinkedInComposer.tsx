@@ -1,8 +1,8 @@
 "use client"
 
 import { useId, useState } from "react"
-import { Copy } from "lucide-react"
 
+import { MotionIcon, RollIcon } from "@/components/marketing/MotionIcon"
 import { SocialIcon } from "@/components/portfolio/sections/SocialIcon"
 import { LINKEDIN_POST_LIMIT, linkedInComposeUrl, postDraft, type PostTone, type ShareFacts } from "@/features/studio/share/postDraft"
 import { copyText } from "@/features/studio/studioActions"
@@ -74,11 +74,13 @@ export function LinkedInComposer({ url, facts, onPost }: { url: string; facts: S
       </div>
       <div className="grid gap-2 @[22rem]:grid-cols-2">
         <button type="button" onClick={() => void open()} disabled={over || !text.trim()} className="site-btn site-btn-primary site-btn-sm">
-          <SocialIcon platform="linkedin" className="size-4" />
+          <RollIcon>
+            <SocialIcon platform="linkedin" className="size-4" />
+          </RollIcon>
           <span className="site-btn-label">Open LinkedIn</span>
         </button>
         <button type="button" onClick={() => void copyText(text, "Post copied")} className="sh-btn sh-btn-grey">
-          <Copy className="size-4" aria-hidden />
+          <MotionIcon name="copy" className="size-4" />
           <span className="site-btn-label">Copy text</span>
         </button>
       </div>

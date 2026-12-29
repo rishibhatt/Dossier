@@ -14,6 +14,8 @@ export type DashboardContext = {
   userId: string | null
   email: string | null
   username: string | null
+  /** Full name from sign-up, when they gave one. */
+  name: string | null
   plan: PlanId
   /** End of the current Pro pass; null for Free and Starter. */
   planExpiresAt: string | null
@@ -31,6 +33,7 @@ export const getDashboardContext = cache(async (): Promise<DashboardContext> => 
     userId: null,
     email: null,
     username: null,
+    name: null,
     plan: "free",
     planExpiresAt: null,
     limits: PLAN_LIMITS.free,
@@ -77,6 +80,7 @@ export const getDashboardContext = cache(async (): Promise<DashboardContext> => 
     userId: user.id,
     email: user.email ?? null,
     username: profile?.username ?? null,
+    name: typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name : null,
     plan,
     planExpiresAt: plan === "pro" ? (profile?.plan_expires_at ?? null) : null,
     limits: PLAN_LIMITS[plan],

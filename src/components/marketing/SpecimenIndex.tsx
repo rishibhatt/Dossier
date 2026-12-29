@@ -26,7 +26,7 @@ export function SpecimenIndex({ specimens }: { specimens: Specimen[] }) {
 
   return (
     <section aria-label="Every look" className="site-wrap">
-      <div role="toolbar" aria-label="Filter looks" className="-mx-5 flex gap-2 overflow-x-auto px-5 py-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
+      <div role="toolbar" aria-label="Filter looks" className="-mx-5 flex gap-2 overflow-x-auto px-5 py-1 [scrollbar-width:none] sm:-mx-1 sm:flex-wrap sm:px-1">
         {FILTERS.map((f) => (
           <button key={f.id} type="button" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)} className="sp-chip shrink-0">
             {f.label}

@@ -6,14 +6,8 @@ import { ArrowUpRight } from "lucide-react"
 import { BuilderAvatar } from "@/components/marketing/BuilderAvatar"
 import { FooterWordmark } from "@/components/marketing/FooterWordmark"
 import { MotionIcon } from "@/components/marketing/MotionIcon"
+import { MAKER } from "@/config/maker"
 import { ROUTES } from "@/lib/constants/routes"
-
-const BUILDER = {
-  name: "Rishab Bhatt",
-  url: "https://rishieee.netlify.app",
-  avatar: "/brand/builder.webp",
-  initials: "RB",
-} as const
 
 const COLUMNS = [
   {
@@ -109,9 +103,9 @@ export function SiteFooter({ signedIn = false }: { signedIn?: boolean }) {
           ))}
         </ul>
         <p>Sample people and sites on these pages are made with Dossier.</p>
-        <a href={BUILDER.url} target="_blank" rel="noopener noreferrer" className="group inline-flex min-h-11 items-center gap-3 font-medium text-white">
-          <BuilderAvatar src={BUILDER.avatar} initials={BUILDER.initials} className="builder-pic size-9 !rounded-full" />
-          Built by {BUILDER.name}
+        <a href={MAKER.url} target="_blank" rel="noopener noreferrer" className="group inline-flex min-h-11 items-center gap-3 font-medium text-white">
+          <BuilderAvatar src={MAKER.avatar} initials={MAKER.initials} className="builder-pic size-9 !rounded-full" />
+          Built by {MAKER.name}
           <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
           <span className="sr-only">(opens in a new tab)</span>
         </a>

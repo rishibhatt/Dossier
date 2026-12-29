@@ -46,6 +46,8 @@ export const HUMAN_EVENTS = ["pointerdown", "keydown", "touchstart", "wheel"] as
 export function looksAutomated(): boolean {
   return navigator.webdriver || BOT_UA.test(navigator.userAgent) || !navigator.languages?.length || window.outerWidth === 0
 }
+/** Set by the dashboard to the owner's site slugs, so their own signed-out visits in this browser are not counted. */
+export const OWN_SITES_KEY = "dossier_own_sites"
 const TEST_HOST = /^(localhost|127\.|0\.0\.0\.0|\[::1\]|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)|\.local$|\.localhost$|^deploy-preview-|--/
 const OPT_OUT_KEY = "dossier_notrack"
 

@@ -1,6 +1,6 @@
 # Link page stats: what others show, and what we show
 
-Checked 2026-12-23 from public help pages. "Not seen" means not mentioned on the page read, not that it is missing.
+Ours updated 2026-12-29 (built, not deployed); see STATS_AND_FLOW_PLAN_2026-12-29.md. Others checked 2026-12-23 from public help pages. "Not seen" means not mentioned on the page read, not that it is missing.
 
 | | Linktree | Beacons | Later | Links (ours) |
 |---|---|---|---|---|
@@ -10,8 +10,8 @@ Checked 2026-12-23 from public help pages. "Not seen" means not mentioned on the
 | Clicks for each link | Starter and up (more on Pro) | By link in the "traffic out" view | Yes | Starter and up |
 | Where visitors came from | Pro and up | Yes | Not seen | Starter and up, with a click rate for each source |
 | Phone or computer | Pro and up | Not seen | Not seen | Starter and up |
-| Country and city | Pro and up | Not seen | Yes | Not built |
-| CSV export | Premium | Not seen | Yes | Not built |
+| Country and city | Pro and up | Not seen | Yes | Country only: top one free, full list Starter and up |
+| CSV export | Premium | Not seen | Yes | Starter and up |
 | Advice on what to change | Not seen | Not seen | Not seen | Starter and up: move the top link up, fix a link nobody opens |
 | History | 28, 90, 365 days, lifetime | 7, 30 days, lifetime | 3 months free, 1 year paid | 28 days free, 1 year paid |
 

@@ -2,8 +2,9 @@
 
 import { useMemo, useState } from "react"
 import Link from "next/link"
-import { Check, FileText, Loader2, Mail, MessageCircle, QrCode, Star } from "lucide-react"
+import { Loader2 } from "lucide-react"
 
+import { MotionIcon, RollIcon, type MotionIconName } from "@/components/marketing/MotionIcon"
 import { SocialIcon } from "@/components/portfolio/sections/SocialIcon"
 import { LinkedInComposer } from "@/features/studio/share/LinkedInComposer"
 import { shareFacts, signature, type ShareFacts } from "@/features/studio/share/postDraft"
@@ -23,11 +24,11 @@ export function useStudioShareFacts(): ShareFacts {
   return useMemo(() => shareFacts(doc), [doc])
 }
 
-function Step({ n, title, hint, children }: { n: number; title: string; hint: string; children: React.ReactNode }) {
+function Step({ icon, tint, done, title, hint, children }: { icon: MotionIconName; tint: "yellow" | "blue" | "pink"; done?: boolean; title: string; hint: string; children: React.ReactNode }) {
   return (
     <li className="sh-step">
-      <span className="sh-num" aria-hidden>
-        {n}
+      <span className="sh-icon" data-tint={done ? "done" : tint} key={String(done)} data-play={done || undefined} aria-hidden>
+        <MotionIcon name={done ? "check" : icon} />
       </span>
       {/* A container, not the viewport, decides the layout: the same steps sit in a ~300px panel and a wider dialog. */}
       <div className="@container min-w-0">
@@ -68,15 +69,14 @@ export function ShareSteps({ url, source, facts }: { url: string; source: ShareS
 
   return (
     <ol className="grid gap-2">
-      <Step n={1} title="Add it to your resume" hint="Recruiters who open your PDF get one click to your work.">
+      <Step icon="file" tint="yellow" done={typeof resume === "object" && resume.ok} title="Add it to your resume" hint="Recruiters who open your PDF get one click to your work.">
         {resume === "idle" || resume === "loading" ? (
           <button type="button" onClick={() => void addToResume()} disabled={resume === "loading"} className="sh-btn w-full @[22rem]:w-auto">
-            {resume === "loading" ? <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden /> : <FileText className="size-4" aria-hidden />}
+            {resume === "loading" ? <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden /> : <MotionIcon name="plus" className="size-4" />}
             <span className="site-btn-label">Add to my resume</span>
           </button>
         ) : resume.ok ? (
           <p role="status" className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.9375rem]">
-            <Check className="size-4 shrink-0 text-[var(--site-ok)]" aria-hidden />
             <span>{resume.already ? "Already on" : "Added to"} &ldquo;{resume.title}&rdquo;.</span>
             <Link href={`${ROUTES.resumeEdit}?id=${encodeURIComponent(resume.draftId)}`} onClick={() => persistNow()} className="underline underline-offset-4">
               Open resume
@@ -97,14 +97,16 @@ export function ShareSteps({ url, source, facts }: { url: string; source: ShareS
         )}
       </Step>
 
-      <Step n={2} title="Put it on LinkedIn" hint="A post reaches your network. Featured keeps the link on your profile.">
+      <Step icon="user" tint="blue" title="Put it on LinkedIn" hint="A post reaches your network. Featured keeps the link on your profile.">
         <div className="grid gap-2 @[22rem]:grid-cols-2">
           <button type="button" onClick={() => openLinkedIn("post")} aria-expanded={linkedIn === "post"} className={toggle}>
-            <SocialIcon platform="linkedin" className="size-4 shrink-0" />
+            <RollIcon>
+              <SocialIcon platform="linkedin" className="size-4" />
+            </RollIcon>
             <span className="site-btn-label min-w-0 truncate">Write a post</span>
           </button>
           <button type="button" onClick={() => openLinkedIn("featured")} aria-expanded={linkedIn === "featured"} className={toggle}>
-            <Star className="size-4 shrink-0" aria-hidden />
+            <MotionIcon name="star" className="size-4" />
             <span className="site-btn-label min-w-0 truncate">Add to Featured</span>
           </button>
         </div>
@@ -124,10 +126,10 @@ export function ShareSteps({ url, source, facts }: { url: string; source: ShareS
         ) : null}
       </Step>
 
-      <Step n={3} title="Send it anywhere" hint="Messages, your email signature, or a QR code for printed CVs.">
+      <Step icon="send" tint="pink" title="Send it anywhere" hint="Messages, your email signature, or a QR code for printed CVs.">
         <div className="grid grid-cols-1 gap-2 @[15rem]:grid-cols-2">
           <a href={`https://wa.me/?text=${encodeURIComponent(`My portfolio: ${url}`)}`} target="_blank" rel="noopener noreferrer" onClick={() => clicked("whatsapp")} className={quiet}>
-            <MessageCircle className="size-4 shrink-0" aria-hidden />
+            <MotionIcon name="chat" className="size-4" />
             <span className="site-btn-label min-w-0 truncate">WhatsApp</span>
           </a>
           <a
@@ -137,15 +139,17 @@ export function ShareSteps({ url, source, facts }: { url: string; source: ShareS
             onClick={() => clicked("x")}
             className={quiet}
           >
-            <SocialIcon platform="x" className="size-4 shrink-0" />
+            <RollIcon>
+              <SocialIcon platform="x" className="size-4" />
+            </RollIcon>
             <span className="site-btn-label min-w-0 truncate">Post on X</span>
           </a>
           <button type="button" onClick={() => (clicked("signature"), void copyText(signature(url, facts), "Signature copied. Paste it into your email settings."))} className={quiet}>
-            <Mail className="size-4 shrink-0" aria-hidden />
+            <MotionIcon name="mail" className="size-4" />
             <span className="site-btn-label min-w-0 truncate">Signature</span>
           </button>
           <button type="button" onClick={() => (setShowQr((v) => !v), showQr || clicked("qr_preview"))} aria-expanded={showQr} className={quiet}>
-            <QrCode className="size-4 shrink-0" aria-hidden />
+            <MotionIcon name="qr" className="size-4" />
             <span className="site-btn-label min-w-0 truncate">QR code</span>
           </button>
         </div>

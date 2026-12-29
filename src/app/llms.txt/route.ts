@@ -6,6 +6,7 @@ import { LINKS_HOME, RIVALS } from "@/features/links/content"
 import { LINKS_POSTS } from "@/features/links/blog"
 import { FREE_TOOLS } from "@/features/tools/catalog"
 import { formatPrice, PLAN_CARDS, PRODUCTS } from "@/lib/billing/pricing"
+import { HIGH_INTENT_POSTS } from "@/content/blog/high-intent-posts"
 import { POSTS } from "@/content/blog/posts"
 import { ROUTES } from "@/lib/constants/routes"
 import { PRESET_IDS } from "@/lib/resume/schema"
@@ -57,12 +58,12 @@ export function GET() {
     `- [Portfolio examples](${u(ROUTES.portfolioExamples)}): real portfolio sites people built from their resume and asked to show (each reviewed before listing)`,
     "",
     "## Dossier Links (link in bio)",
-    `- [Dossier Links](${u(LINKS_HOME)}): a link-in-bio page at dossier-cv.com/@<username>, same account and username as the portfolio. Free: unlimited links (fair use), six free looks, visits and clicks for 28 days, a small badge. Any paid plan (from Starter, one time): no badge, clicks per link and traffic sources for 365 days, CSV download. Pro: the seven Pro looks (Cover, Jaipur, Carpet, Aurora, Split-flap, Stickers, Marquee) and up to five link pages at /@<username>/<page>. Clicks are counted per visitor (once an hour per link), with bots and the owner left out. Every template has its own page with a live demo: ${u(`${LINKS_HOME}/templates`)}. Free tools: Linktree import (${u(`${LINKS_HOME}/import/linktree`)}) and a QR code maker (${u(`${LINKS_HOME}/qr-code`)}), no sign-up. No selling, email capture or scheduling on the page.`,
+    `- [Dossier Links](${u(LINKS_HOME)}): a link-in-bio page at dossier-cv.com/@<username>, same account and username as the portfolio. Free: unlimited links (fair use), six free looks, visits and clicks for 28 days, a small badge. Any paid plan (from Starter, one time): no badge, clicks per link and traffic sources for 365 days, CSV download. Pro: the seven Pro looks (Cover, Jaipur, Carpet, Aurora, Split-flap, Stickers, Marquee) and up to five link pages at /@<username>/<page>. Clicks are counted per visitor (once an hour per link), with bots and the owner left out. Every template has its own page with a live demo: ${u(`${LINKS_HOME}/templates`)}. Free tools: Linktree import (${u(`${LINKS_HOME}/import/linktree`)}) and a QR code maker (${u(`${LINKS_HOME}/qr-code`)}) with 20 designs (labels, tickets, business cards and drawings), each with or without your own words, plus a plain code, as PNG or SVG, no sign-up. No selling, email capture or scheduling on the page.`,
     ...RIVALS.map((r) => `- [Dossier Links vs ${r.name}](${u(`${LINKS_HOME}/vs/${r.slug}`)})`),
     ...LINKS_POSTS.map((p) => `- [${p.title}](${u(`${LINKS_HOME}/blog/${p.slug}`)}): ${p.description}`),
     "",
     "## Guides people ask AI about",
-    ...POSTS.filter((p) => ["how-to-write-a-cover-letter", "best-free-resume-builder", "best-portfolio-website-builders"].includes(p.slug)).map((p) => `- [${p.title}](${u(`${ROUTES.blog}/${p.slug}`)}): ${p.description}`),
+    ...HIGH_INTENT_POSTS.map((p) => `- [${p.title}](${u(`${ROUTES.blog}/${p.slug}`)}): ${p.description}`),
     "",
     "## Free tools",
     ...FREE_TOOLS.map((t) => `- [${t.name}](${u(`${ROUTES.tools}/${t.slug}`)}): ${t.h1}`),

@@ -135,6 +135,16 @@
 .hm-sheet input[type="range"]::-moz-range-thumb { width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--ink); border: 4px solid #fff; box-shadow: 0 0 0 1.5px var(--ink); }
 
 /* Kit */
+/* People's own words: set in two columns, or one large quote while there is only one. */
+.hm-quotes { margin-top: clamp(2.5rem, 5vw, 4.5rem); }
+.hm-quotes li { break-inside: avoid; padding-bottom: clamp(2.5rem, 4vw, 4rem); }
+.hm-quotes blockquote { font-size: clamp(1.25rem, 1.8vw, 1.625rem); line-height: 1.35; letter-spacing: -0.015em; overflow-wrap: anywhere; text-wrap: pretty; }
+.hm-quotes blockquote::before { content: "\201C"; }
+.hm-quotes blockquote::after { content: "\201D"; }
+.hm-quotes figcaption { display: grid; margin-top: 1rem; color: var(--ink-2); }
+.hm-quotes figcaption b { color: var(--ink); font-weight: 600; }
+.hm-quotes[data-one] blockquote { max-width: 24ch; font-family: var(--site-display); font-size: clamp(1.75rem, 4vw, 3.5rem); font-weight: 600; line-height: 1.1; letter-spacing: -0.035em; }
+@media (min-width: 64rem) { .hm-quotes:not([data-one]) { columns: 2; column-gap: 4rem; } }
 .hm-kit { display: grid; gap: 1rem; margin-top: clamp(2.5rem, 5vw, 4.5rem); }
 .hm-tile { position: relative; display: flex; min-height: 21rem; flex-direction: column; align-items: flex-start; overflow: hidden; border-radius: clamp(1.75rem, 3vw, 2.5rem); background: var(--t, var(--soft)); color: var(--ti, var(--ink)); padding: clamp(1.5rem, 2.5vw, 2rem); }
 .hm-tile .mi { width: 1.75rem; height: 1.75rem; }

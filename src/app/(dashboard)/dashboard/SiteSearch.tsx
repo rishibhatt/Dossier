@@ -2,7 +2,9 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { Check, Loader2 } from "lucide-react"
+import { Loader2 } from "lucide-react"
+
+import { MotionIcon } from "@/components/marketing/MotionIcon"
 
 import { SEO_LIMITS, SHARE_STYLES, type ShareStyle, type SiteSeo } from "@/lib/portfolio/siteSeo"
 
@@ -40,8 +42,8 @@ export function SiteSearch({ slug, url, seo, fallback, indexable, hasPhoto }: { 
   const shownTitle = title.trim() || fallback.title
   const shownDescription = description.trim() || fallback.description
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-      <div className="grid content-start gap-5">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 content-start gap-5">
         <label className="grid gap-2">
           <span className="flex justify-between font-semibold">
             Title in search and previews
@@ -80,8 +82,8 @@ export function SiteSearch({ slug, url, seo, fallback, indexable, hasPhoto }: { 
           </button>
           <p role="status" className="text-[var(--site-ink-2)]">
             {state === "saved" ? (
-              <span className="inline-flex items-center gap-1.5">
-                <Check className="size-4" aria-hidden /> Saved. Previews in chats can take up to an hour to change.
+              <span className="inline-flex items-center gap-1.5" data-play="true">
+                <MotionIcon name="check" className="size-4" /> Saved. Previews in chats can take up to an hour to change.
               </span>
             ) : state === "error" ? (
               <span className="text-[var(--site-danger)]">That did not save. Try again.</span>
@@ -90,7 +92,7 @@ export function SiteSearch({ slug, url, seo, fallback, indexable, hasPhoto }: { 
         </div>
       </div>
 
-      <div className="grid content-start gap-4">
+      <div className="grid grid-cols-1 content-start gap-4">
         <figure className="overflow-hidden rounded-3xl bg-white shadow-[0_0_0_1px_rgb(11_11_12/0.08)]">
           {/* eslint-disable-next-line @next/next/no-img-element -- the live card from /og/site, as chats fetch it */}
           {cardFailed === image ? (

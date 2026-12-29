@@ -33,7 +33,15 @@ export function Tag({ children }: { children: React.ReactNode }) {
 }
 
 const th = "whitespace-nowrap px-4 py-2.5 text-left text-sm font-normal text-[var(--site-ink-2)] sm:px-5"
-const td = "px-4 py-3 align-top sm:px-5"
+const td = "relative px-4 py-3 align-top sm:px-5"
+
+/**
+ * Makes one cell open the person. Each cell holds its own link, because Safari ignores `position: relative` on a
+ * table row: a link stretched over the row covered the whole page there, and every tap opened one person.
+ */
+function Open({ id }: { id: string }) {
+  return <Link href={`/admin/users/${id}`} aria-hidden tabIndex={-1} className="absolute inset-0" />
+}
 
 /** People as a table. On a phone the extra columns fold under the name, so nothing scrolls sideways. */
 export function PeopleTable({ users, empty }: { users: UserRow[]; empty: React.ReactNode }) {
@@ -55,11 +63,11 @@ export function PeopleTable({ users, empty }: { users: UserRow[]; empty: React.R
           const from = sourceLabel(source)
           const known = source && source.landing !== NO_LANDING
           return (
-            <tr key={u.id} className="relative border-b border-[var(--site-rule)] last:border-b-0 hover:bg-[var(--site-paper-deep)]">
+            <tr key={u.id} className="border-b border-[var(--site-rule)] last:border-b-0 hover:bg-[var(--site-paper-deep)]">
               <td className={cn(td, "w-full max-w-0 md:w-[36%]")}>
+                <Open id={u.id} />
                 <span className="flex items-center gap-2">
-                  {/* The link covers the whole row, so any cell opens the person. */}
-                  <Link href={`/admin/users/${u.id}`} className="truncate font-medium after:absolute after:inset-0">
+                  <Link href={`/admin/users/${u.id}`} className="truncate font-medium">
                     {u.full_name || u.email || u.id}
                   </Link>
                   {u.plan !== "free" ? <Tag>{u.plan}</Tag> : null}
@@ -72,12 +80,13 @@ export function PeopleTable({ users, empty }: { users: UserRow[]; empty: React.R
                 </span>
               </td>
               <td className={cn(td, "hidden max-w-0 md:table-cell md:w-[26%]")}>
+                <Open id={u.id} />
                 <span className={cn("block truncate", known ? null : "text-[var(--site-ink-2)]")}>{from}</span>
                 {known ? <span className="block truncate text-[var(--site-ink-2)]" title={source.landing}>{source.landing === "/" ? "Home page" : source.landing}</span> : null}
               </td>
-              <td className={cn(td, "hidden md:table-cell")}><Stage of={u} /></td>
-              <td className={cn(td, "hidden whitespace-nowrap text-[var(--site-ink-2)] xl:table-cell")}>{u.last_seen ? ago(u.last_seen) : "Never"}</td>
-              <td className={cn(td, "whitespace-nowrap text-right text-[var(--site-ink-2)]")} title={day(u.created_at)}>{ago(u.created_at)}</td>
+              <td className={cn(td, "hidden md:table-cell")}><Open id={u.id} /><Stage of={u} /></td>
+              <td className={cn(td, "hidden whitespace-nowrap text-[var(--site-ink-2)] xl:table-cell")}><Open id={u.id} />{u.last_seen ? ago(u.last_seen) : "Never"}</td>
+              <td className={cn(td, "whitespace-nowrap text-right text-[var(--site-ink-2)]")} title={day(u.created_at)}><Open id={u.id} />{ago(u.created_at)}</td>
             </tr>
           )
         })}

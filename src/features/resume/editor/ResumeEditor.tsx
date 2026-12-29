@@ -7,10 +7,13 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 
 import { siteBtnClass } from "@/components/marketing/primitives"
+import { claimShow, loadKit } from "@/features/next-step/kit"
+import { NextStepDialog } from "@/features/next-step/NextStep"
 import { setPendingUpload } from "@/features/dossier/lib/pendingUpload"
+import { siteConfig } from "@/config/site"
 import { track } from "@/lib/analytics"
 import { PRESETS } from "@/lib/resume/presets"
-import { resumeDesignSchema, resumeDocumentSchema } from "@/lib/resume/schema"
+import { newId, resumeDesignSchema, resumeDocumentSchema } from "@/lib/resume/schema"
 import { getTemplate } from "@/lib/resume/templates"
 
 import { loadDraft, saveDraft, type Draft } from "../lib/drafts"
@@ -95,6 +98,8 @@ export function ResumeEditor() {
   const wantsDownload = params.get("download") === "1"
   // ?site=1 (dashboard nudge): hand this resume to the website builder as soon as it loads.
   const wantsSite = params.get("site") === "1"
+  // ?add=links | site (next step after publishing one): put that address in the contact line.
+  const wantsLink = params.get("add")
 
   const draft = useResumeEditor((s) => s.draft)
   const open = useResumeEditor((s) => s.open)
@@ -108,6 +113,8 @@ export function ResumeEditor() {
   const [tab, setTab] = useState<Tab>("content")
   const [missing, setMissing] = useState(false)
   const [dialog, setDialog] = useState<DownloadDialogState>({ kind: "closed" })
+  /** The file just downloaded, while the next-step window is up. */
+  const [done, setDone] = useState<string | null>(null)
   const [downloading, setDownloading] = useState(false)
   const [downloaded, setDownloaded] = useState(false)
   const [makingWebsite, setMakingWebsite] = useState(false)
@@ -124,6 +131,7 @@ export function ResumeEditor() {
   )
   const autoDownloaded = useRef(false)
   const autoSite = useRef(false)
+  const autoLink = useRef(false)
 
   useAutosave(user)
   const preview = usePreview(draft?.doc ?? null, draft?.design ?? null)
@@ -195,7 +203,8 @@ export function ResumeEditor() {
         /* storage blocked */
       }
       track("pdf_downloaded", { doc: "resume", template: d.design.templateId, preset: d.design.preset })
-      setDialog({ kind: "done", fileName })
+      if (claimShow("resume")) setDone(fileName)
+      else toast.success("Your PDF is downloading", { description: fileName, action: { label: "What next?", onClick: () => setDone(fileName) } })
     } catch (e) {
       toast.error(e instanceof Error ? `Couldn't make the PDF: ${e.message}` : "Couldn't make the PDF. Try again.")
     } finally {
@@ -246,6 +255,24 @@ export function ResumeEditor() {
     autoSite.current = true
     setTimeout(() => void makeWebsite("dashboard_nudge"), 0)
   }, [wantsSite, draft, preview.status, makeWebsite])
+
+  useEffect(() => {
+    if (!draft || autoLink.current || (wantsLink !== "links" && wantsLink !== "site")) return
+    autoLink.current = true
+    router.replace(`/resume/edit?id=${encodeURIComponent(draft.id)}`)
+    void loadKit().then((kit) => {
+      const path = kit[wantsLink]
+      if (!path) return toast.error("Your link did not load. You can add it under Links.")
+      const url = `${siteConfig.url}${path}`
+      const { draft: now, edit } = useResumeEditor.getState()
+      if (now?.doc.basics.links.some((l) => l.url === url)) return toast.success("That link is already on your resume.")
+      if ((now?.doc.basics.links.length ?? 0) >= 6) return toast.error("Your resume has six links, the most that fit. Remove one, then add this one.")
+      edit("add-link", (d) => {
+        d.basics.links.push({ id: newId("l"), label: wantsLink === "links" ? "All my links" : "Website", url })
+      })
+      toast.success("Added to your contact line", { description: `${url.replace(/^https?:\/\//, "")}. Check it, then download.`, action: { label: "Undo", onClick: undo } })
+    })
+  }, [wantsLink, draft, router, undo])
 
   if (missing) {
     return (
@@ -370,10 +397,16 @@ export function ResumeEditor() {
       <DownloadDialog
         state={dialog}
         onClose={() => setDialog({ kind: "closed" })}
+      />
+      <NextStepDialog
+        open={done !== null}
+        onClose={() => setDone(null)}
+        title="Your resume is downloading"
+        detail={done}
+        moment="resume"
+        resumeId={draft?.id}
         onMakeWebsite={() => void makeWebsite("resume_download")}
         makingWebsite={makingWebsite}
-        letterHref={draft ? `/cover-letter/new?resume=${encodeURIComponent(draft.id)}` : undefined}
-        onLetterClick={() => track("resume_to_letter_click", { from: "resume_download" })}
       />
     </>
   )

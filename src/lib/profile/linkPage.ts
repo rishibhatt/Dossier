@@ -4,6 +4,7 @@ import { cache } from "react"
 
 import type { StatRow } from "@/features/links/stats"
 import { PAGE_SLUG, publicLook, readPage, type LinkPage } from "@/features/tools/linkPage"
+import { sitePageKey } from "@/lib/analytics/hit"
 import { shouldShowCredit } from "@/lib/portfolio/published"
 import { USERNAME_PATTERN } from "@/lib/profile/username"
 import { createAdminSupabaseClient } from "@/lib/supabase/admin"
@@ -47,6 +48,22 @@ export async function loadLinkStats(client: SupabaseClient<Database>, userId: st
     if (!data || data.length < 1000 || rows.length >= 50_000) return rows
   }
 }
+
+/** Visits per day for these sites since `since`. Sites keep their visit count in `portfolio_views`. */
+export async function loadSiteViews(client: SupabaseClient<Database>, slugs: string[], since: string) {
+  if (!slugs.length) return []
+  // Five sites for a year is under 2,000 rows; Supabase answers 1,000 at a time.
+  const read = (from: number) => client.from("portfolio_views").select("slug, day, views").in("slug", slugs).gte("day", since).order("day", { ascending: false }).order("slug").range(from, from + 999)
+  const [a, b] = await Promise.all([read(0), read(1000)])
+  if (a.error) console.error("[stats] site views read failed:", a.error.message)
+  return [...(a.data ?? []), ...(b.data ?? [])]
+}
+
+/** One site's rows in the shape link pages use: its visits from `portfolio_views`, the rest from the shared table. */
+export const siteRows = (slug: string, views: { slug: string; day: string; views: number }[], rows: (StatRow & { page: string })[]): StatRow[] => [
+  ...views.filter((v) => v.slug === slug).map((v) => ({ day: v.day, link_id: "", hits: v.views })),
+  ...rows.filter((r) => r.page === sitePageKey(slug)),
+]
 
 /** Shown at /l/sample in development only, so the page can be checked without a database row. */
 const SAMPLE: PublicLinkPage = {

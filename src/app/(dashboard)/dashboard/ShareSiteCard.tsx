@@ -16,9 +16,9 @@ export function ShareSiteCard({ origin, path, slug, facts }: { origin: string; p
   const url = `${origin}${current}`
   return (
     <section aria-label="Share your site" >
-      <div className="grid gap-8 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+      <div className="grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <ShareSteps url={url} source="dashboard" facts={facts} />
-        <div className="grid content-start gap-6">
+        <div className="grid grid-cols-1 content-start gap-6">
           <NameLink url={url} slug={slug} fullName={facts.name} onClaimed={setCurrent} />
           <GalleryOptIn slug={slug} source="dashboard" />
         </div>
